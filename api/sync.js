@@ -5,8 +5,27 @@ const TTL_SECONDS = 60 * 60 * 24 * 180; // 180 ngày (tự gia hạn mỗi lần
 const MAX_PAYLOAD_BYTES = 64 * 1024;
 
 function getRedisConfig() {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "";
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "";
+  let url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "";
+  let token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "";
+
+  if (!url || !token) {
+    for (const [k, v] of Object.entries(process.env)) {
+      if (!v) continue;
+      if (k.endsWith("_REST_URL") || k.endsWith("_REST_API_URL")) {
+        const prefix = k.replace(/_REST(_API)?_URL$/, "");
+        const matchingToken =
+          process.env[`${prefix}_REST_TOKEN`] ||
+          process.env[`${prefix}_REST_API_TOKEN`] ||
+          "";
+        if (matchingToken) {
+          url = v;
+          token = matchingToken;
+          break;
+        }
+      }
+    }
+  }
+
   return { url: url.replace(/\/+$/, ""), token };
 }
 
