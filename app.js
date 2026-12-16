@@ -220,23 +220,23 @@
       last_completed_day: null,
       settings: { reset_hour: 5, reset_minute: 0 },
       tasks: [
-        { id: "neighbors", title: "Nói chuyện & tặng quà Hàng Xóm", note: "Lần trò chuyện và tặng quà đầu mỗi ngày tăng Độ Thân Thiết, mở Quà Kỷ Niệm.", group: "core", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "memo_tasks", title: "Làm nhiệm vụ Sổ Ghi Chú", note: "Mở Sổ Ghi Chú trả nhiệm vụ và yêu cầu lấy kinh nghiệm, mở cốt truyện.", group: "core", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "farm_flowers", title: "Chăm vườn & Lai Tạo Hoa", note: "Thu hoạch cây trồng bán kiếm Xu. Tưới hoa trồng sát nhau để lai màu mới.", group: "core", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "snowfall_event", title: "Nhiệm vụ Mùa Tuyết Phủ", note: "Làm nhiệm vụ mùa để gom Archiboo Suối Tuyết đổi Quà Kỷ Niệm.", group: "core", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "gather_resources", title: "Thu thập nguyên liệu quanh đảo", note: "Câu cá, bắt côn trùng, hái hoa để tích Dấu Chân và chế tạo nội thất.", group: "core", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "daily_footprints", title: "Cày Dấu Chân Hàng Ngày (9 vòng)", note: "Vòng 1: 400 + 25 Mầm Luca. Tổng 9 vòng đạt 2.300 Dấu Chân.", group: "stars", priority: true, completed: false, progress: 0, target: 9, unit: "vòng", custom: false },
-        { id: "shooting_drifting_stars", title: "Vợt Sao Băng & nhặt Sao Trôi", note: "Vợt sao băng trên trời và nhặt sao trôi bờ biển lấy công thức, nội thất.", group: "stars", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "glenns_goods", title: "Ghé Tiệm Của Glenn & Chợ Xanh", note: "Đổi hàng lúc 05:00. Giá Chợ Xanh Hôm Nay đổi lúc 12:00 và 20:00.", group: "shops", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "loomix_anchors", title: "Mua Mỏ Neo Sao ở Mua Sắm Loomix", note: "Chừa ít nhất 500 Dấu Chân để gom đủ 3 Mỏ Neo Sao mỗi ngày.", group: "shops", priority: true, completed: false, progress: 0, target: 3, unit: "mỏ neo", custom: false },
-        { id: "starsea_voyage", title: "Ra khơi Du Hành Biển Sao", note: "Dùng Mỏ Neo Sao ghé Đảo Sao kiếm nguyên liệu hiếm và gặp Hàng Xóm.", group: "shops", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "visit_planets_shop", title: "Sang Tiệm Của Glenn hành tinh khác", note: "Mua tối đa 5 món mỗi ngày ở tiệm của người chơi khác.", group: "shops", priority: false, completed: false, progress: 0, target: 5, unit: "món", custom: false },
-        { id: "star_notes", title: "Đọc & gửi Thư Sao", note: "Trao đổi thư theo giới hạn hằng ngày của cấp Thư Sao.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "decorate_home", title: "Trang trí nhà & hành tinh", note: "Tăng điểm Đánh Giá Nhà để nhận thưởng và mở rộng không gian.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "stardash_orders", title: "Chạy Đơn Hàng Sao", note: "Giao đơn kiếm Xu và tăng giới hạn đơn mỗi ngày.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "minicorner_blueprints", title: "Xem Bản Vẽ Sao ở Góc Phố Nhỏ", note: "Lướt bản vẽ mới để lên cấp kỹ năng sáng tạo.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "galactic_bazaar", title: "Chơi trò chơi Chợ Phiên Ngân Hà", note: "Gom Thạch Chợ Phiên đổi quà tại Điểm Đổi gần sân khấu.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "omni_gallery", title: "Góp tặng ở Vạn Tượng Hội Quán", note: "Đưa cá, sinh vật bờ biển và côn trùng cho Mors lấy Voucher Vạn Tượng.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "neighbors", title: "Trò chuyện & tặng quà Hàng Xóm", note: "Tăng Độ Thân Thiết, mở Quà Kỷ Niệm.", group: "core", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "memo_tasks", title: "Làm nhiệm vụ Sổ Ghi Chú", note: "Trả nhiệm vụ lấy kinh nghiệm, mở cốt truyện.", group: "core", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "farm_flowers", title: "Chăm vườn & Lai Tạo Hoa", note: "Thu hoạch bán lấy Xu, tưới hoa lai màu.", group: "core", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "snowfall_event", title: "Nhiệm vụ Mùa Tuyết Phủ", note: "Gom Archiboo Suối Tuyết đổi Quà Kỷ Niệm.", group: "core", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "gather_resources", title: "Gom nguyên liệu quanh đảo", note: "Câu cá, bắt côn trùng, hái hoa chế đồ.", group: "core", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "daily_footprints", title: "Cày Dấu Chân Hàng Ngày", note: "9 vòng tối ưu: 2.300 Dấu Chân + 25 Mầm Luca.", group: "stars", priority: true, completed: false, progress: 0, target: 9, unit: "vòng", custom: false },
+        { id: "shooting_drifting_stars", title: "Vợt Sao Băng & Sao Trôi", note: "Nhặt lấy công thức và đồ nội thất.", group: "stars", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "glenns_goods", title: "Tiệm Của Glenn & Chợ Xanh", note: "Đổi hàng 05:00 · Chợ Xanh đổi giá 12:00, 20:00.", group: "shops", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "loomix_anchors", title: "Mua Mỏ Neo Sao (Loomix)", note: "Chừa 500 Dấu Chân gom đủ 3 mỏ neo.", group: "shops", priority: true, completed: false, progress: 0, target: 3, unit: "mỏ neo", custom: false },
+        { id: "starsea_voyage", title: "Ra khơi Du Hành Biển Sao", note: "Ghé Đảo Sao kiếm nguyên liệu hiếm, gặp Hàng Xóm.", group: "shops", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "visit_planets_shop", title: "Ghé Tiệm Glenn nhà khác", note: "Mua tối đa 5 món mỗi ngày ở hành tinh khác.", group: "shops", priority: false, completed: false, progress: 0, target: 5, unit: "món", custom: false },
+        { id: "star_notes", title: "Đọc & gửi Thư Sao", note: "Trao đổi thư theo giới hạn ngày.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "decorate_home", title: "Trang trí nhà & hành tinh", note: "Tăng điểm Đánh Giá Nhà nhận thưởng.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "stardash_orders", title: "Chạy Đơn Hàng Sao", note: "Giao đơn kiếm Xu mỗi ngày.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "minicorner_blueprints", title: "Xem Bản Vẽ ở Góc Phố Nhỏ", note: "Lướt bản vẽ mới tăng cấp sáng tạo.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "galactic_bazaar", title: "Chơi Chợ Phiên Ngân Hà", note: "Gom Thạch Chợ Phiên đổi quà tại Điểm Đổi.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "omni_gallery", title: "Góp tặng Vạn Tượng Hội Quán", note: "Nộp sinh vật cho Mors lấy Voucher Vạn Tượng.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
       ],
     };
   }
@@ -722,16 +722,7 @@
           content.appendChild(noteEl);
         }
 
-        if (task.id === "daily_footprints") {
-          const fp = calcFootprints(task.progress);
-          const meta = document.createElement("div");
-          meta.className = "task-meta-pills";
-          const chip = document.createElement("span");
-          chip.className = `reward-chip ${task.progress >= 9 ? "is-done" : ""}`;
-          chip.textContent = task.progress >= 1 ? `${fp.toLocaleString("vi-VN")} / 2.300 Dấu Chân (+25 Mầm Luca)` : `0 / 2.300 Dấu Chân`;
-          meta.appendChild(chip);
-          content.appendChild(meta);
-        } else if (task.id === "glenns_goods") {
+        if (task.id === "glenns_goods") {
           const meta = document.createElement("div");
           meta.className = "task-meta-pills";
           const chip = document.createElement("span");
