@@ -41,6 +41,8 @@
   let syncCode = "";
   let cloudSyncTimer = null;
   let pendingResetMinutes = 300; // 05:00 default
+  let editingTaskId = null;
+  let deleteConfirmTimer = null;
 
   const hasGsap = () => typeof window.gsap !== "undefined";
   const hasFlip = () => typeof window.Flip !== "undefined";
@@ -250,7 +252,7 @@
         if (typeof st.settings.reset_minute !== "number") st.settings.reset_minute = 0;
         const freshDefaults = createDefaultState().tasks;
         const map = new Map(freshDefaults.map((t) => [t.id, t]));
-        st.tasks = st.tasks.map((t) => (!t.custom && map.has(t.id) ? { ...t, title: map.get(t.id).title, note: map.get(t.id).note } : t));
+        st.tasks = st.tasks.map((t) => (!t.custom && !t.edited && map.has(t.id) ? { ...t, title: map.get(t.id).title, note: map.get(t.id).note } : t));
         return st;
       }
     } catch (_) {}
@@ -379,7 +381,7 @@
       if (remote && Array.isArray(remote.tasks) && (remote.updated_at || 0) > (appState.updated_at || 0)) {
         const freshDefaults = createDefaultState().tasks;
         const map = new Map(freshDefaults.map((t) => [t.id, t]));
-        remote.tasks = remote.tasks.map((t) => (!t.custom && map.has(t.id) ? { ...t, title: map.get(t.id).title, note: map.get(t.id).note } : t));
+        remote.tasks = remote.tasks.map((t) => (!t.custom && !t.edited && map.has(t.id) ? { ...t, title: map.get(t.id).title, note: map.get(t.id).note } : t));
         appState = remote;
         ensureDailyReset(appState);
         saveLocal(appState);
@@ -449,8 +451,13 @@
   }
 
   function updateFootprintsTrackUI() {
+    const trackWrap = document.querySelector(".fp-inline-wrap");
     const fpTask = appState?.tasks.find((t) => t.id === "daily_footprints");
-    if (!fpTask) return;
+    if (!fpTask) {
+      if (trackWrap) trackWrap.hidden = true;
+      return;
+    }
+    if (trackWrap) trackWrap.hidden = false;
     const laps = Math.min(fpTask.progress, 9);
     const total = calcFootprints(fpTask.progress);
     document.getElementById("fp-track-score").textContent = `${total.toLocaleString("vi-VN")} / 2.300 Dấu Chân`;
@@ -765,14 +772,14 @@
         starBtn.addEventListener("click", () => handlePriority(task.id));
         controls.appendChild(starBtn);
 
-        if (task.custom) {
-          const delBtn = document.createElement("button");
-          delBtn.type = "button"; delBtn.className = "icon-btn is-delete";
-          delBtn.title = "Xóa việc tự thêm"; delBtn.setAttribute("aria-label", "Xóa việc tự thêm");
-          delBtn.innerHTML = `<i data-lucide="trash-2" class="ico-xs"></i>`;
-          delBtn.addEventListener("click", () => handleDeleteCustom(task.id));
-          controls.appendChild(delBtn);
-        }
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "icon-btn is-edit";
+        editBtn.title = "Sửa hoặc xóa việc";
+        editBtn.setAttribute("aria-label", `Sửa ${task.title}`);
+        editBtn.innerHTML = `<i data-lucide="pencil" class="ico-xs"></i>`;
+        editBtn.addEventListener("click", () => openTaskModal(task.id));
+        controls.appendChild(editBtn);
 
         card.append(checkBtn, emblem, content, controls);
         attachMagneticTilt(card);
@@ -862,10 +869,60 @@
     persistState();
   }
 
-  function handleDeleteCustom(id) {
-    appState.tasks = appState.tasks.filter((x) => !(x.id === id && x.custom));
+  function resetDeleteConfirm() {
+    clearTimeout(deleteConfirmTimer);
+    deleteConfirmTimer = null;
+    const btn = document.getElementById("btn-delete-task");
+    if (!btn) return;
+    btn.classList.remove("is-confirm");
+    const span = btn.querySelector("span");
+    if (span) span.textContent = "Xóa việc";
+  }
+
+  function openTaskModal(taskId = null) {
+    const form = document.getElementById("form-add-task");
+    const modalTitle = document.getElementById("modal-add-title");
+    const saveBtn = document.getElementById("btn-save-task");
+    const delBtn = document.getElementById("btn-delete-task");
+    form.reset();
+    resetDeleteConfirm();
+
+    const task = taskId ? appState?.tasks.find((x) => x.id === taskId) : null;
+    if (task) {
+      editingTaskId = task.id;
+      modalTitle.textContent = "Sửa việc";
+      saveBtn.textContent = "Lưu thay đổi";
+      delBtn.hidden = false;
+      document.getElementById("input-title").value = task.title || "";
+      document.getElementById("input-note").value = task.note || "";
+      document.getElementById("input-target").value = task.target ? String(task.target) : "";
+      document.getElementById("input-unit").value = task.unit || "";
+      document.getElementById("input-priority").checked = Boolean(task.priority);
+      selectedNewGroup = task.group || "chill";
+    } else {
+      editingTaskId = null;
+      modalTitle.textContent = "Thêm việc mới";
+      saveBtn.textContent = "Lưu việc";
+      delBtn.hidden = true;
+      selectedNewGroup = "chill";
+    }
+
+    document.querySelectorAll("#group-pills .group-pill").forEach((p) => p.classList.toggle("is-active", p.dataset.group === selectedNewGroup));
+    openModal("modal-add");
+    document.getElementById("input-title").focus();
+  }
+
+  function handleDeleteTask(id) {
+    const before = appState.tasks.length;
+    appState.tasks = appState.tasks.filter((x) => x.id !== id);
+    if (appState.tasks.length === before) return;
+    editingTaskId = null;
+    resetDeleteConfirm();
+    updateLocalStreak(appState);
+    closeModal("modal-add");
     renderFullList(true);
-    showToast("Đã xóa việc tự thêm.");
+    updateSummaryUI();
+    showToast("Đã xóa việc.");
     persistState();
   }
 
@@ -880,6 +937,10 @@
   }
 
   function closeModal(id) {
+    if (id === "modal-add") {
+      editingTaskId = null;
+      resetDeleteConfirm();
+    }
     const backdrop = document.getElementById(id);
     const card = backdrop.querySelector(".modal-card");
     if (hasGsap() && !reducedMotion()) {
@@ -1028,12 +1089,20 @@
       e.target.value = "";
     });
 
-    document.getElementById("btn-add-task").addEventListener("click", () => {
-      document.getElementById("form-add-task").reset();
-      selectedNewGroup = "chill";
-      document.querySelectorAll("#group-pills .group-pill").forEach((p) => p.classList.toggle("is-active", p.dataset.group === "chill"));
-      openModal("modal-add");
-      document.getElementById("input-title").focus();
+    document.getElementById("btn-add-task").addEventListener("click", () => openTaskModal(null));
+
+    document.getElementById("btn-delete-task").addEventListener("click", () => {
+      if (!editingTaskId) return;
+      const btn = document.getElementById("btn-delete-task");
+      if (btn.classList.contains("is-confirm")) {
+        handleDeleteTask(editingTaskId);
+        return;
+      }
+      btn.classList.add("is-confirm");
+      const span = btn.querySelector("span");
+      if (span) span.textContent = "Bấm lại để xóa";
+      clearTimeout(deleteConfirmTimer);
+      deleteConfirmTimer = setTimeout(resetDeleteConfirm, 3000);
     });
 
     document.getElementById("btn-settings").addEventListener("click", () => {
@@ -1062,7 +1131,38 @@
       const unit = document.getElementById("input-unit").value.trim() || null;
       const priority = document.getElementById("input-priority").checked;
       if (!title) return;
-      appState.tasks.push({ id: `custom_${Date.now()}`, title, note, group: selectedNewGroup || "chill", priority, completed: false, progress: 0, target, unit, custom: true });
+
+      if (editingTaskId) {
+        const task = appState.tasks.find((x) => x.id === editingTaskId);
+        if (task) {
+          task.title = title;
+          task.note = note;
+          task.group = selectedNewGroup || task.group || "chill";
+          task.priority = priority;
+          task.target = target;
+          task.unit = unit;
+          task.edited = true;
+          if (target) {
+            const cap = task.id === "daily_footprints" ? Math.max(12, target) : target;
+            task.progress = Math.min(task.progress || 0, cap);
+            task.completed = task.progress >= target;
+          } else {
+            task.progress = 0;
+          }
+        }
+        editingTaskId = null;
+        resetDeleteConfirm();
+        updateLocalStreak(appState);
+        closeModal("modal-add");
+        window.PetitFX?.SFX.check();
+        renderFullList(true);
+        updateSummaryUI();
+        showToast("Đã cập nhật việc.");
+        persistState();
+        return;
+      }
+
+      appState.tasks.push({ id: `custom_${Date.now()}`, title, note, group: selectedNewGroup || "chill", priority, completed: false, progress: 0, target, unit, custom: true, edited: true });
       closeModal("modal-add");
       window.PetitFX?.SFX.check();
       renderFullList(true);

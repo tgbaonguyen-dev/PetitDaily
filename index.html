@@ -183,17 +183,21 @@
             <input id="input-unit" type="text" maxlength="16" spellcheck="false" autocomplete="off" placeholder="lần, món, vòng..." />
           </label>
         </div>
+        <label class="pp-checkbox">
+          <input id="input-priority" type="checkbox" />
+          <span class="pp-checkbox-box" aria-hidden="true">
+            <i data-lucide="check" class="ico-xs"></i>
+          </span>
+          <span>Đánh dấu ưu tiên</span>
+        </label>
         <div class="modal-footer">
-          <label class="pp-checkbox">
-            <input id="input-priority" type="checkbox" />
-            <span class="pp-checkbox-box" aria-hidden="true">
-              <i data-lucide="check" class="ico-xs"></i>
-            </span>
-            <span>Ưu tiên</span>
-          </label>
+          <button id="btn-delete-task" type="button" class="gameta-btn gameta-btn-danger-soft" hidden>
+            <i data-lucide="trash-2" class="ico-xs"></i>
+            <span>Xóa việc</span>
+          </button>
           <div class="modal-actions">
             <button type="button" class="gameta-btn gameta-btn-soft" data-close="modal-add">Hủy</button>
-            <button type="submit" class="gameta-btn gameta-btn-gold">Lưu việc</button>
+            <button id="btn-save-task" type="submit" class="gameta-btn gameta-btn-gold">Lưu việc</button>
           </div>
         </div>
       </form>
