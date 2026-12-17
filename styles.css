@@ -534,11 +534,20 @@ button:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 2px;
 .icon-btn {
   width: 26px; height: 26px; border-radius: 50%; border: none; background: transparent; color: #b5ae93;
   display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  transition: background-color 140ms ease, color 140ms ease, opacity 140ms ease;
 }
 .icon-btn:hover { background: var(--surface-shelf); color: var(--gold-deep); }
 .icon-btn.is-starred { color: var(--gold-deep); }
 .icon-btn.is-starred svg { fill: currentColor; }
+.icon-btn.is-edit { opacity: 0.42; color: #9c957b; }
+.task-card:hover .icon-btn.is-edit,
+.icon-btn.is-edit:focus-visible { opacity: 1; }
+.icon-btn.is-edit:hover { background: var(--surface-shelf); color: var(--ink-primary); }
 .icon-btn.is-delete:hover { background: var(--berry-soft); color: var(--berry); }
+
+.gameta-btn-danger-soft { background: var(--berry-soft); color: var(--berry); }
+.gameta-btn-danger-soft:hover { background: #f8d0cf; }
+.gameta-btn-danger-soft.is-confirm { background: var(--berry); color: #ffffff; }
 
 .empty-state {
   background: var(--surface-shelf); border-radius: var(--radius-shelf); padding: 34px 20px;
@@ -592,7 +601,9 @@ button:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 2px;
 .pp-checkbox-box { width: 20px; height: 20px; border-radius: 6px; border: 2px solid #c5bea2; background: #ffffff; color: transparent; display: inline-flex; align-items: center; justify-content: center; }
 .pp-checkbox input:checked + .pp-checkbox-box { background: var(--leaf); border-color: var(--leaf); color: #ffffff; }
 
-.modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border-card); }
+.modal-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border-card); }
+.modal-footer .gameta-btn { white-space: nowrap; }
+.modal-actions { margin-left: auto; }
 .modal-actions, .backup-row, .oauth-btn-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
 .reset-clock-box, .oauth-box {
