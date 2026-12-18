@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Petit Planet Daily</title>
+  <defs>
+    <clipPath id="squircle">
+      <rect width="512" height="512" rx="116" ry="116" />
+    </clipPath>
+    <clipPath id="planet-clip">
+      <circle cx="256" cy="276" r="126" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <!-- Flat Starsea sky background -->
+    <rect width="512" height="512" fill="#1574b0" />
+    <circle cx="116" cy="96" r="260" fill="#1f8ec9" />
+    <circle cx="430" cy="448" r="240" fill="#0f5d91" />
+
+    <!-- Subtle flat decorative sky dots -->
+    <circle cx="96" cy="120" r="6" fill="#9ce6ff" />
+    <circle cx="140" cy="84" r="3.5" fill="#9ce6ff" opacity="0.7" />
+    <circle cx="428" cy="186" r="4.5" fill="#9ce6ff" opacity="0.75" />
+    <circle cx="416" cy="410" r="5" fill="#7dd3fc" opacity="0.55" />
+    <circle cx="128" cy="432" r="4" fill="#7dd3fc" opacity="0.55" />
+
+    <!-- Back half of flat golden orbit ring -->
+    <path d="M58 292 a198 56 0 0 1 396 0" transform="rotate(-22 256 292)" fill="none" stroke="#e5b33d" stroke-width="24" stroke-linecap="round" />
+
+    <!-- Flat miniature planet -->
+    <g clip-path="url(#planet-clip)">
+      <!-- Base meadow green -->
+      <circle cx="256" cy="276" r="128" fill="#52bd70" />
+      <!-- Lighter flat sunlit crown -->
+      <path d="M110 140 H402 V216 C318 176, 200 176, 110 218 Z" fill="#7ce087" />
+      <!-- Warm flat cream beach -->
+      <path d="M112 290 C192 262, 298 266, 404 310 V420 H112 Z" fill="#fff3cf" />
+      <!-- Clean flat turquoise cove -->
+      <path d="M214 418 C224 352, 274 308, 346 300 C370 298, 390 302, 406 310 V420 Z" fill="#32b5e0" />
+      <!-- Flat sea-foam stripe -->
+      <path d="M214 418 C224 352, 274 308, 346 300 C370 298, 390 302, 406 310" fill="none" stroke="#dffbff" stroke-width="7" stroke-linecap="round" />
+      <!-- Subtle flat crescent shadow on lower-right -->
+      <path d="M352 190 A126 126 0 0 1 180 376 A138 138 0 0 0 352 190 Z" fill="#0d3d66" opacity="0.16" />
+      <!-- Clean flat cutout shadow under front ring -->
+      <path d="M58 292 a198 56 0 0 0 396 0" transform="translate(0 6) rotate(-22 256 292)" fill="none" stroke="#0d3d66" stroke-opacity="0.18" stroke-width="26" />
+    </g>
+
+    <!-- Flat Luca sprout on top -->
+    <ellipse cx="256" cy="156" rx="16" ry="5" fill="#369452" />
+    <path d="M256 156 V114" fill="none" stroke="#3da85b" stroke-width="11" stroke-linecap="round" />
+    <path d="M255 128 C228 128, 208 110, 214 86 C237 82, 255 102, 255 128 Z" fill="#9ae86b" />
+    <path d="M257 122 C284 118, 304 98, 294 74 C272 72, 255 94, 257 122 Z" fill="#6cd46e" />
+    <circle cx="256" cy="108" r="7" fill="#ffe17d" />
+
+    <!-- Front half of flat golden orbit ring -->
+    <g transform="rotate(-22 256 292)">
+      <path d="M58 292 a198 56 0 0 0 396 0" fill="none" stroke="#f5c954" stroke-width="24" stroke-linecap="round" />
+      <path d="M96 322 a198 56 0 0 0 320 0" fill="none" stroke="#ffe78f" stroke-width="6" stroke-linecap="round" />
+    </g>
+
+    <!-- Single crisp flat mini-cloud -->
+    <path d="M332 192 h42 a12 12 0 0 0 0 -24 a16 16 0 0 0 -30 -4 a11 11 0 0 0 -12 28 Z" fill="#fffdf5" />
+
+    <!-- Crisp flat 4-point sparkle stars -->
+    <path fill="#ffe17d" d="M396 80 C399 108, 412 121, 440 124 C412 127, 399 140, 396 168 C393 140, 380 127, 352 124 C380 121, 393 108, 396 80 Z" />
+    <path fill="#ffe78f" d="M104 366 C106 380, 112 386, 126 388 C112 390, 106 396, 104 410 C102 396, 96 390, 82 388 C96 386, 102 380, 104 366 Z" />
+  </g>
+</svg>
