@@ -1,30 +1,289 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <title>Petit Planet Daily</title>
   <defs>
-    <radialGradient id="sky" cx="16%" cy="50%" r="85%">
-      <stop stop-color="#2ebae0" />
-      <stop offset=".48" stop-color="#1574b0" />
-      <stop offset="1" stop-color="#093e73" />
-    </radialGradient>
-    <linearGradient id="planet" x2=".30" y2="1">
-      <stop offset=".4" stop-color="#fffdf5" />
-      <stop offset="1" stop-color="#f0c865" />
-    </linearGradient>
-    <linearGradient id="ring" x1="63" y1="263" x2="435" y2="263" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#ffe17d" />
-      <stop offset="1" stop-color="#f0c865" />
-    </linearGradient>
-    <clipPath id="planet-clip">
-      <circle cx="249" cy="245" r="126" />
+    <!-- Squircle icon clip -->
+    <clipPath id="icon-clip">
+      <rect width="512" height="512" rx="116" ry="116" />
     </clipPath>
+
+    <!-- Rich Starsea sky background -->
+    <radialGradient id="sky-base" cx="24%" cy="18%" r="96%">
+      <stop offset="0%" stop-color="#56e0ff" />
+      <stop offset="32%" stop-color="#22a7d8" />
+      <stop offset="68%" stop-color="#115c9b" />
+      <stop offset="100%" stop-color="#072852" />
+    </radialGradient>
+
+    <!-- Warm golden horizon aura behind planet -->
+    <radialGradient id="sky-aura" cx="50%" cy="54%" r="44%">
+      <stop offset="0%" stop-color="#9cf2ff" stop-opacity="0.72" />
+      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#0b3b70" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Subtle warm sunset blush bottom-right -->
+    <radialGradient id="sky-blush" cx="82%" cy="86%" r="50%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#072852" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Top inner gloss on squircle -->
+    <linearGradient id="top-sheen" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.26" />
+      <stop offset="38%" stop-color="#ffffff" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Planet sphere clip -->
+    <clipPath id="planet-clip">
+      <circle cx="256" cy="276" r="124" />
+    </clipPath>
+
+    <!-- Planet ocean / creamy base -->
+    <radialGradient id="planet-base" cx="34%" cy="28%" r="76%">
+      <stop offset="0%" stop-color="#fffef9" />
+      <stop offset="46%" stop-color="#fff1c9" />
+      <stop offset="78%" stop-color="#f2cf7c" />
+      <stop offset="100%" stop-color="#d49e42" />
+    </radialGradient>
+
+    <!-- Lush meadow back hill -->
+    <linearGradient id="hill-back" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#b8f2b6" />
+      <stop offset="60%" stop-color="#69d184" />
+      <stop offset="100%" stop-color="#3ea668" />
+    </linearGradient>
+
+    <!-- Lush meadow front hill -->
+    <linearGradient id="hill-front" x1="0.1" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#9be894" />
+      <stop offset="55%" stop-color="#4ec26f" />
+      <stop offset="100%" stop-color="#2c8f56" />
+    </linearGradient>
+
+    <!-- Sparkling turquoise cove water -->
+    <linearGradient id="cove-water" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7ef0ff" />
+      <stop offset="100%" stop-color="#23a5d6" />
+    </linearGradient>
+
+    <!-- Planet 3D rim shading overlay -->
+    <radialGradient id="planet-shade" cx="32%" cy="26%" r="72%">
+      <stop offset="58%" stop-color="#0b2f5c" stop-opacity="0" />
+      <stop offset="86%" stop-color="#173d66" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0a1f3d" stop-opacity="0.52" />
+    </radialGradient>
+
+    <!-- Specular rim light on upper-left of planet -->
+    <radialGradient id="planet-spec" cx="28%" cy="22%" r="42%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Golden-green Luca sprout leaves -->
+    <linearGradient id="leaf-left" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff8b0" />
+      <stop offset="45%" stop-color="#b6f26b" />
+      <stop offset="100%" stop-color="#49b65c" />
+    </linearGradient>
+    <linearGradient id="leaf-right" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff59d" />
+      <stop offset="50%" stop-color="#8de665" />
+      <stop offset="100%" stop-color="#369e50" />
+    </linearGradient>
+    <linearGradient id="stem-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#76d663" />
+      <stop offset="100%" stop-color="#2e8b4e" />
+    </linearGradient>
+
+    <!-- Sprout warm glow -->
+    <radialGradient id="sprout-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff3a1" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#ffe066" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#ffe066" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Golden starlight orbit ring -->
+    <linearGradient id="ring-gold" x1="56" y1="292" x2="456" y2="292" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff4b8" />
+      <stop offset="30%" stop-color="#ffe074" />
+      <stop offset="68%" stop-color="#f2be49" />
+      <stop offset="100%" stop-color="#ffd966" />
+    </linearGradient>
+    <linearGradient id="ring-highlight" x1="56" y1="292" x2="456" y2="292" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff9db" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.3" />
+    </linearGradient>
+
+    <!-- Shooting star trail -->
+    <linearGradient id="shoot-trail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="70%" stop-color="#d4f6ff" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#fff7c2" stop-opacity="0.95" />
+    </linearGradient>
+
+    <!-- Star sparkle gradient -->
+    <radialGradient id="star-grad" cx="42%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="42%" stop-color="#fff2a6" />
+      <stop offset="100%" stop-color="#f5c044" />
+    </radialGradient>
+
+    <!-- Tiny cream cloud -->
+    <linearGradient id="cloud-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e3f6ff" />
+    </linearGradient>
+
+    <!-- Filters -->
+    <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="star-glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="8" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="planet-shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#041936" flood-opacity="0.52" />
+    </filter>
+    <filter id="ring-shadow" x="-20%" y="-60%" width="140%" height="220%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#062247" flood-opacity="0.38" />
+    </filter>
+    <filter id="tiny-shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#08305e" flood-opacity="0.28" />
+    </filter>
   </defs>
-  <path fill="url(#sky)" d="M150 0H362C471 0 512 41 512 150V362C512 471 471 512 362 512H150C41 512 0 471 0 362V150C0 41 41 0 150 0Z" />
-  <ellipse cx="249" cy="263" rx="186" ry="55" transform="rotate(-25 249 263)" fill="none" stroke="#f0c865" stroke-width="25" />
-  <circle cx="249" cy="245" r="126" fill="url(#planet)" />
-  <path d="M210 221l28 28 51-56" fill="none" stroke="#34312a" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
-  <g clip-path="url(#planet-clip)">
-    <path d="M63 263a186 55 0 0 0 372 0" transform="rotate(-25 249 263)" fill="none" stroke="#093e73" stroke-opacity=".28" stroke-width="37" />
+
+  <g clip-path="url(#icon-clip)">
+    <!-- Background layers -->
+    <rect width="512" height="512" fill="url(#sky-base)" />
+    <rect width="512" height="512" fill="url(#sky-aura)" />
+    <rect width="512" height="512" fill="url(#sky-blush)" />
+
+    <!-- Subtle decorative bokeh & sky dots -->
+    <g fill="#ffffff">
+      <circle cx="88" cy="108" r="5" opacity="0.65" />
+      <circle cx="132" cy="74" r="3" opacity="0.5" />
+      <circle cx="64" cy="176" r="3.2" opacity="0.45" />
+      <circle cx="442" cy="174" r="4" opacity="0.5" />
+      <circle cx="430" cy="406" r="4.5" opacity="0.45" />
+      <circle cx="118" cy="434" r="3.5" opacity="0.42" />
+      <circle cx="332" cy="68" r="3" opacity="0.55" />
+      <circle cx="404" cy="442" r="2.5" opacity="0.38" />
+      <circle cx="182" cy="412" r="2.8" opacity="0.35" />
+    </g>
+    <g fill="#9ef0ff" opacity="0.18">
+      <circle cx="96" cy="230" r="26" />
+      <circle cx="418" cy="316" r="34" />
+      <circle cx="348" cy="104" r="18" />
+    </g>
+
+    <!-- Soft shooting star -->
+    <path d="M58 66 L142 122" stroke="url(#shoot-trail)" stroke-width="5" stroke-linecap="round" />
+    <circle cx="143" cy="123" r="10" fill="#fff7b2" opacity="0.32" />
+    <circle cx="143" cy="123" r="4.5" fill="#fffdf0" />
+
+    <!-- Back half of golden orbit ring -->
+    <g transform="rotate(-22 256 292)">
+      <path d="M58 292 a198 58 0 0 1 396 0" fill="none" stroke="#ffe38a" stroke-opacity="0.32" stroke-width="28" stroke-linecap="round" />
+      <path d="M58 292 a198 58 0 0 1 396 0" fill="none" stroke="url(#ring-gold)" stroke-width="18" stroke-linecap="round" />
+    </g>
+
+    <!-- Warm halo around the Luca sprout -->
+    <circle cx="256" cy="134" r="68" fill="url(#sprout-glow)" />
+
+    <!-- Miniature Planet -->
+    <g filter="url(#planet-shadow)">
+      <circle cx="256" cy="276" r="124" fill="url(#planet-base)" />
+    </g>
+
+    <!-- Planet surface artwork -->
+    <g clip-path="url(#planet-clip)">
+      <!-- Full lush sunlit meadow covering upper & middle planet -->
+      <circle cx="256" cy="276" r="126" fill="url(#hill-back)" />
+
+      <!-- Soft layered rolling meadow hill -->
+      <path d="M110 218 C172 178, 268 176, 402 228 L402 340 L110 340 Z" fill="url(#hill-front)" />
+
+      <!-- Soft grass highlight arc -->
+      <path d="M172 198 C218 176, 272 176, 314 196" fill="none" stroke="#dcffd6" stroke-width="11" stroke-linecap="round" opacity="0.52" />
+
+      <!-- Warm curved sandy beach across lower half -->
+      <path d="M112 292 C188 264, 294 268, 402 312 L402 420 L112 420 Z" fill="#fff0c2" />
+
+      <!-- Organic curved turquoise cove water on lower-right -->
+      <path d="M214 416 C224 352, 272 308, 344 300 C368 298, 390 302, 406 310 L406 420 Z" fill="url(#cove-water)" />
+      <!-- Soft sea-foam curve along the cove edge -->
+      <path d="M220 408 C230 350, 276 310, 344 302 C366 300, 386 304, 400 310" fill="none" stroke="#e0fcff" stroke-width="6" stroke-linecap="round" opacity="0.82" />
+      <!-- Gentle water shimmer -->
+      <path d="M276 342 C302 332, 330 332, 354 342" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.58" />
+
+      <!-- Tiny cozy cottage tucked into the sunlit meadow -->
+      <g transform="translate(198 188) rotate(-14)" filter="url(#tiny-shadow)">
+        <rect x="-15" y="6" width="30" height="22" rx="6" fill="#fffdf5" />
+        <path d="M-21 10 L0 -9 L21 10 Z" fill="#f28c38" stroke="#d97024" stroke-width="2" stroke-linejoin="round" />
+        <rect x="-4.5" y="15" width="9" height="13" rx="3.5" fill="#ffd966" />
+      </g>
+
+      <!-- Planet 3D depth shading & specular highlight -->
+      <circle cx="256" cy="276" r="124" fill="url(#planet-shade)" />
+      <circle cx="256" cy="276" r="124" fill="url(#planet-spec)" />
+
+      <!-- Soft shadow cast by front ring onto planet -->
+      <path d="M58 292 a198 58 0 0 0 396 0" transform="translate(0 9) rotate(-22 256 292)" fill="none" stroke="#08284d" stroke-opacity="0.26" stroke-width="26" filter="url(#soft-glow)" />
+    </g>
+
+    <!-- Cute glowing Luca sprout crowning the planet -->
+    <g filter="url(#tiny-shadow)">
+      <!-- Little soil mound -->
+      <ellipse cx="256" cy="158" rx="18" ry="6" fill="#2e8b4e" opacity="0.6" />
+      <!-- Curved stem -->
+      <path d="M256 158 C255 138, 256 124, 258 112" fill="none" stroke="url(#stem-grad)" stroke-width="11" stroke-linecap="round" />
+      <!-- Left leaf -->
+      <path d="M256 128 C230 128, 208 110, 214 86 C236 82, 256 102, 256 128 Z" fill="url(#leaf-left)" />
+      <path d="M250 121 C238 113, 228 103, 222 94" fill="none" stroke="#fffde0" stroke-width="3.5" stroke-linecap="round" opacity="0.85" />
+      <!-- Right leaf -->
+      <path d="M257 122 C284 118, 304 98, 294 74 C272 72, 255 94, 257 122 Z" fill="url(#leaf-right)" />
+      <path d="M263 114 C274 105, 283 95, 287 84" fill="none" stroke="#fffde0" stroke-width="3.5" stroke-linecap="round" opacity="0.85" />
+      <!-- Tiny glowing golden bud -->
+      <circle cx="256" cy="108" r="7" fill="#fff7b2" filter="url(#star-glow)" />
+    </g>
+
+    <!-- Front half of golden starlight orbit ring -->
+    <g transform="rotate(-22 256 292)" filter="url(#ring-shadow)">
+      <path d="M58 292 a198 58 0 0 0 396 0" fill="none" stroke="#ffe58f" stroke-opacity="0.34" stroke-width="28" stroke-linecap="round" />
+      <path d="M58 292 a198 58 0 0 0 396 0" fill="none" stroke="url(#ring-gold)" stroke-width="18" stroke-linecap="round" />
+      <path d="M68 292 a188 53 0 0 0 376 0" fill="none" stroke="url(#ring-highlight)" stroke-width="4.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Soft floating mini-clouds -->
+    <g fill="url(#cloud-grad)" filter="url(#tiny-shadow)">
+      <path d="M332 194 h42 a12 12 0 0 0 0 -24 a16 16 0 0 0 -30 -4 a11 11 0 0 0 -12 28 Z" opacity="0.95" />
+      <path d="M98 302 h36 a10 10 0 0 0 0 -20 a13 13 0 0 0 -24 -4 a9 9 0 0 0 -12 24 Z" opacity="0.9" />
+    </g>
+
+    <!-- Crisp plump 4-point sparkle stars -->
+    <g filter="url(#star-glow)">
+      <!-- Main star upper-right -->
+      <path fill="url(#star-grad)" d="M396 78 C399 108, 412 121, 442 124 C412 127, 399 140, 396 170 C393 140, 380 127, 350 124 C380 121, 393 108, 396 78 Z" />
+      <!-- Secondary star lower-left -->
+      <path fill="url(#star-grad)" d="M104 366 C106 382, 113 389, 129 391 C113 393, 106 400, 104 416 C102 400, 95 393, 79 391 C95 389, 102 382, 104 366 Z" />
+      <!-- Tiny bead star riding the front ring -->
+      <circle cx="344" cy="314" r="10" fill="#fffdf0" />
+      <circle cx="344" cy="314" r="14" fill="#ffe066" opacity="0.45" />
+    </g>
+
+    <!-- Subtle top gloss and crisp inner border -->
+    <rect width="512" height="512" fill="url(#top-sheen)" />
+    <rect x="3" y="3" width="506" height="506" rx="113" ry="113" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="6" />
   </g>
-  <path d="M63 263a186 55 0 0 0 372 0" transform="rotate(-25 249 263)" fill="none" stroke="url(#ring)" stroke-width="25" stroke-linecap="round" />
-  <path fill="#ffe17d" d="M398 69q6 30 36 36-30 6-36 36-6-30-36-36 30-6 36-36Z" />
 </svg>
