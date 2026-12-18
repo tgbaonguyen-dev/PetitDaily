@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Petit Planet Daily</title>
+  <defs>
+    <radialGradient id="sky" cx="16%" cy="50%" r="85%">
+      <stop stop-color="#2ebae0" />
+      <stop offset=".48" stop-color="#1574b0" />
+      <stop offset="1" stop-color="#093e73" />
+    </radialGradient>
+    <linearGradient id="planet" x2=".30" y2="1">
+      <stop offset=".4" stop-color="#fffdf5" />
+      <stop offset="1" stop-color="#f0c865" />
+    </linearGradient>
+    <linearGradient id="ring" x1="63" y1="263" x2="435" y2="263" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffe17d" />
+      <stop offset="1" stop-color="#f0c865" />
+    </linearGradient>
+    <clipPath id="planet-clip">
+      <circle cx="249" cy="245" r="126" />
+    </clipPath>
+  </defs>
+  <path fill="url(#sky)" d="M150 0H362C471 0 512 41 512 150V362C512 471 471 512 362 512H150C41 512 0 471 0 362V150C0 41 41 0 150 0Z" />
+  <ellipse cx="249" cy="263" rx="186" ry="55" transform="rotate(-25 249 263)" fill="none" stroke="#f0c865" stroke-width="25" />
+  <circle cx="249" cy="245" r="126" fill="url(#planet)" />
+  <path d="M210 221l28 28 51-56" fill="none" stroke="#34312a" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
+  <g clip-path="url(#planet-clip)">
+    <path d="M63 263a186 55 0 0 0 372 0" transform="rotate(-25 249 263)" fill="none" stroke="#093e73" stroke-opacity=".28" stroke-width="37" />
+  </g>
+  <path d="M63 263a186 55 0 0 0 372 0" transform="rotate(-25 249 263)" fill="none" stroke="url(#ring)" stroke-width="25" stroke-linecap="round" />
+  <path fill="#ffe17d" d="M398 69q6 30 36 36-30 6-36 36-6-30-36-36 30-6 36-36Z" />
+</svg>
