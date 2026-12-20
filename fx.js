@@ -71,101 +71,71 @@
     const stored = localStorage.getItem(volumeKey);
     const savedVolume = stored === null ? NaN : Number(stored);
     let volume = Number.isFinite(savedVolume) && savedVolume >= 0 && savedVolume <= 1 ? savedVolume : 0.35;
-    let context, master, session;
-    const fade = 0.6;
-    const beat = 60 / 76;
-    const bars = [
-      { chord: [48, 55, 64], notes: [[0, 72], [1, 76], [2.5, 79]] },
-      { chord: [45, 52, 60], notes: [[0, 81], [1.5, 79], [3, 76]] },
-      { chord: [41, 48, 57], notes: [[0, 72], [2, 74], [3, 76]] },
-      { chord: [43, 50, 59], notes: [[0.5, 79], [2, 74]] },
-      { chord: [48, 55, 64], notes: [[0, 72], [1.5, 76], [2.5, 79]] },
-      { chord: [45, 52, 60], notes: [[0, 81], [2, 84], [3, 81]] },
-      { chord: [41, 48, 57], notes: [[0, 79], [1.5, 76], [3, 74]] },
-      { chord: [43, 50, 59], notes: [[0, 74], [2, 67]] },
-    ];
-    const hz = (note) => 440 * 2 ** ((note - 69) / 12);
+    let audio = null;
+    let playing = false;
+    let fadeRaf = 0;
 
-    function voice(bus, type, frequency, start, attack, length, level) {
-      const oscillator = context.createOscillator();
-      const envelope = context.createGain();
-      oscillator.type = type;
-      oscillator.frequency.value = frequency;
-      envelope.gain.setValueAtTime(0.0001, start);
-      envelope.gain.exponentialRampToValueAtTime(level, start + attack);
-      envelope.gain.exponentialRampToValueAtTime(0.0001, start + length);
-      oscillator.connect(envelope).connect(bus);
-      oscillator.start(start);
-      oscillator.stop(start + length);
+    function ensureAudio() {
+      if (!audio) {
+        audio = new Audio("audio/bgm-winter.mp3");
+        audio.loop = true;
+        audio.preload = "none";
+        audio.volume = 0;
+      }
+      return audio;
     }
 
-    function schedule(current) {
-      const now = context.currentTime;
-      if (current.time < now) current.time = now + 0.04;
-      while (current.time <= now + 0.16) {
-        const bar = bars[current.index];
-        const barStart = current.time;
-        bar.chord.forEach((note) => voice(current.bus, "sine", hz(note), barStart, 0.58, beat * 4.5, 0.11));
-        bar.notes.forEach(([offset, note]) => {
-          const start = barStart + offset * beat;
-          voice(current.bus, "sine", hz(note), start, 0.018, 1.6, 0.19);
-          voice(current.bus, "sine", hz(note) * 2, start, 0.01, 0.62, 0.045);
-          voice(current.bus, "sine", hz(note) * 3, start, 0.01, 0.32, 0.015);
-        });
-        current.index = (current.index + 1) % bars.length;
-        current.time = barStart + beat * 4;
+    function fadeVolume(target, durationMs, onDone) {
+      cancelAnimationFrame(fadeRaf);
+      const el = ensureAudio();
+      const startVol = el.volume;
+      const startTime = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        el.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * t));
+        if (t < 1) fadeRaf = requestAnimationFrame(step);
+        else if (onDone) onDone();
       }
+      fadeRaf = requestAnimationFrame(step);
     }
 
     async function start() {
-      if (!context) {
-        const Audio = window.AudioContext || window.webkitAudioContext;
-        if (!Audio) throw new Error("Web Audio is unavailable.");
-        context = new Audio();
-        master = context.createGain();
-        master.gain.value = volume;
-        master.connect(context.destination);
+      const el = ensureAudio();
+      playing = true;
+      try {
+        await el.play();
+        fadeVolume(volume, 450);
+      } catch (err) {
+        playing = false;
+        throw err;
       }
-      await context.resume();
-      const now = context.currentTime;
-      const bus = context.createGain();
-      bus.connect(master);
-      bus.gain.setValueAtTime(0, now);
-      bus.gain.linearRampToValueAtTime(1, now + fade);
-      const current = { bus, index: 0, time: now + 0.05, started: now, timer: 0 };
-      session = current;
-      schedule(current);
-      current.timer = setInterval(() => schedule(current), 50);
     }
 
     function stop() {
-      const current = session;
-      session = null;
-      clearInterval(current.timer);
-      const now = context.currentTime;
-      current.bus.gain.cancelScheduledValues(now);
-      current.bus.gain.setValueAtTime(Math.min(1, (now - current.started) / fade), now);
-      current.bus.gain.linearRampToValueAtTime(0, now + fade);
-      // Disconnect on the audio clock, even if timers are throttled in the background.
-      const cleanup = context.createConstantSource();
-      cleanup.onended = () => current.bus.disconnect();
-      cleanup.start();
-      cleanup.stop(now + fade);
+      playing = false;
+      if (!audio) return;
+      const el = audio;
+      fadeVolume(0, 350, () => {
+        if (!playing) el.pause();
+      });
     }
 
     return {
-      isPlaying: () => Boolean(session),
+      isPlaying: () => playing,
       getVolume: () => volume,
       setVolume(value) {
         if (!Number.isFinite(value) || value < 0 || value > 1) throw new RangeError("Music volume must be between 0 and 1.");
         volume = value;
         localStorage.setItem(volumeKey, String(value));
-        if (master) master.gain.setTargetAtTime(value, context.currentTime, 0.05);
+        if (audio && playing) {
+          cancelAnimationFrame(fadeRaf);
+          audio.volume = volume;
+        }
       },
       async toggle() {
-        if (session) stop();
+        if (playing) stop();
         else await start();
-        return Boolean(session);
+        return playing;
       },
     };
   })();

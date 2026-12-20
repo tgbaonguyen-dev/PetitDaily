@@ -54,6 +54,7 @@
   let pendingResetMinutes = 300; // 05:00 default
   let editingTaskId = null;
   let deleteConfirmTimer = null;
+  let suppressCardClickUntil = 0;
 
   const hasGsap = () => typeof window.gsap !== "undefined";
   const hasFlip = () => typeof window.Flip !== "undefined";
@@ -802,6 +803,7 @@
         card.dataset.id = task.id;
         card.dataset.flipId = `card-${task.id}`;
         card.addEventListener("click", (e) => {
+          if (Date.now() < suppressCardClickUntil) return;
           if (e.target.closest(".task-controls")) return;
           handleToggle(task.id, e);
         });
@@ -1176,9 +1178,10 @@
 
     function scrollOnDrag() {
       if (!drag?.active) return;
-      const margin = 62;
-      const bottom = drag.y - (window.innerHeight - margin);
-      const speed = bottom > 0 ? Math.min(bottom / 4, 18) : Math.max((drag.y - margin) / 4, -18);
+      const margin = 72;
+      let speed = 0;
+      if (drag.y < margin) speed = Math.max((drag.y - margin) / 5, -14);
+      else if (drag.y > window.innerHeight - margin) speed = Math.min((drag.y - (window.innerHeight - margin)) / 5, 14);
       if (speed) {
         window.scrollBy(0, speed);
         showTarget(findDropTarget(drag.x, drag.y, drag.card));
@@ -1191,36 +1194,81 @@
       showTarget(null);
       cancelAnimationFrame(scrollFrame);
       drag.card.classList.remove("is-dragging");
+      if (drag.ghost) drag.ghost.remove();
       container.classList.remove("is-reordering");
-      const { grip, pointer } = drag;
+      document.body.classList.remove("is-dragging-card");
+      const { captureEl, pointer } = drag;
       drag = null;
-      if (grip.hasPointerCapture(pointer)) grip.releasePointerCapture(pointer);
+      if (captureEl && captureEl.hasPointerCapture?.(pointer)) captureEl.releasePointerCapture(pointer);
+    }
+
+    function positionGhost(d) {
+      if (!d?.ghost) return;
+      d.ghost.style.transform = `translate3d(${d.x - d.offsetX}px, ${d.y - d.offsetY}px, 0) scale(1.03) rotate(1deg)`;
     }
 
     container.addEventListener("pointerdown", (e) => {
+      if (drag || !e.isPrimary || e.button !== 0) return;
       const grip = e.target.closest(".task-grip");
-      if (!grip || drag || !e.isPrimary || e.button !== 0) return;
-      drag = { grip, card: grip.closest(".task-card"), pointer: e.pointerId, x: e.clientX, y: e.clientY, active: false };
-      grip.setPointerCapture(e.pointerId);
+      const card = e.target.closest(".task-card");
+      if (!card) return;
+      // On touch, require grabbing the grip handle so vertical page scrolling stays natural.
+      if (e.pointerType === "touch" && !grip) return;
+      // On desktop mouse, allow dragging from anywhere on the card except action buttons/checkbox.
+      if (!grip && e.target.closest("button, input, a")) return;
+
+      const rect = card.getBoundingClientRect();
+      const captureEl = grip || card;
+      drag = {
+        captureEl,
+        card,
+        pointer: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        x: e.clientX,
+        y: e.clientY,
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+        width: rect.width,
+        height: rect.height,
+        threshold: grip ? 5 : 9,
+        ghost: null,
+        active: false,
+      };
+      if (grip) captureEl.setPointerCapture(e.pointerId);
     });
     container.addEventListener("pointermove", (e) => {
       if (!drag || drag.pointer !== e.pointerId) return;
       if (!drag.active) {
-        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < drag.threshold) return;
         drag.active = true;
+        if (!drag.captureEl.hasPointerCapture?.(e.pointerId)) {
+          try { drag.captureEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        const ghost = drag.card.cloneNode(true);
+        ghost.classList.remove("is-dragging");
+        ghost.classList.add("drag-ghost");
+        ghost.style.width = `${drag.width}px`;
+        ghost.style.height = `${drag.height}px`;
+        document.body.appendChild(ghost);
+        drag.ghost = ghost;
         drag.card.classList.add("is-dragging");
         container.classList.add("is-reordering");
+        document.body.classList.add("is-dragging-card");
         scrollFrame = requestAnimationFrame(scrollOnDrag);
       }
       drag.x = e.clientX;
       drag.y = e.clientY;
+      positionGhost(drag);
       showTarget(findDropTarget(drag.x, drag.y, drag.card));
     });
     container.addEventListener("pointerup", (e) => {
       if (!drag || drag.pointer !== e.pointerId) return;
-      const target = drag.active ? findDropTarget(e.clientX, e.clientY, drag.card) : null;
+      const wasActive = drag.active;
+      const target = wasActive ? findDropTarget(e.clientX, e.clientY, drag.card) : null;
       const id = drag.card.dataset.id;
       clearDrag();
+      if (wasActive) suppressCardClickUntil = Date.now() + 180;
       if (target) moveTask(id, target);
     });
     const cancelPointerDrag = (e) => {
