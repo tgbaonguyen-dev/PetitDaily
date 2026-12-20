@@ -1,31 +1,37 @@
 (() => {
-  const GROUPS = [
-    { key: "core", label: "Cốt lõi hằng ngày", icon: "sprout" },
-    { key: "stars", label: "Dấu Chân & Sao", icon: "sparkles" },
-    { key: "shops", label: "Cửa hàng & Chuyến đi", icon: "store" },
-    { key: "chill", label: "Thư giãn & Cộng đồng", icon: "coffee" },
+  const { ICON_LIST, TONE_LIST, renderIcon, renderControl } = window.PetitIcons;
+  const ICON_KEYS = new Set(ICON_LIST.map(({ key }) => key));
+  const TONE_KEYS = new Set(TONE_LIST.map(({ key }) => key));
+  const DEFAULT_GROUPS = [
+    { id: "core", label: "Cốt lõi hằng ngày", icon: "sprout", custom: false },
+    { id: "stars", label: "Dấu Chân & Sao", icon: "sparkles", custom: false },
+    { id: "shops", label: "Cửa hàng & Chuyến đi", icon: "store", custom: false },
+    { id: "chill", label: "Thư giãn & Cộng đồng", icon: "teacup", custom: false },
   ];
 
-  // Crisp Lucide vector icons per task (zero system emojis!)
   const TASK_EMBLEMS = {
-    neighbors: { icon: "gift", tone: "emblem-peach" },
-    memo_tasks: { icon: "clipboard-list", tone: "emblem-sky" },
-    farm_flowers: { icon: "flower-2", tone: "emblem-leaf" },
-    snowfall_event: { icon: "snowflake", tone: "emblem-sky" },
-    gather_resources: { icon: "trees", tone: "emblem-leaf" },
-    daily_footprints: { icon: "footprints", tone: "emblem-gold" },
-    shooting_drifting_stars: { icon: "sparkle", tone: "emblem-lilac" },
-    glenns_goods: { icon: "store", tone: "emblem-peach" },
-    loomix_anchors: { icon: "anchor", tone: "emblem-gold" },
-    starsea_voyage: { icon: "sailboat", tone: "emblem-sky" },
-    visit_planets_shop: { icon: "globe", tone: "emblem-lilac" },
-    star_notes: { icon: "mail", tone: "emblem-peach" },
-    decorate_home: { icon: "home", tone: "emblem-leaf" },
-    stardash_orders: { icon: "package", tone: "emblem-gold" },
-    minicorner_blueprints: { icon: "compass", tone: "emblem-sky" },
-    galactic_bazaar: { icon: "ferris-wheel", tone: "emblem-lilac" },
-    omni_gallery: { icon: "landmark", tone: "emblem-peach" },
+    neighbors: { icon: "gift", tone: "peach" },
+    memo_tasks: { icon: "checklist", tone: "sky" },
+    farm_flowers: { icon: "flower", tone: "leaf" },
+    snowfall_event: { icon: "snowflake", tone: "sky" },
+    gather_resources: { icon: "tree", tone: "leaf" },
+    daily_footprints: { icon: "footprints", tone: "gold" },
+    shooting_drifting_stars: { icon: "shooting_star", tone: "lavender" },
+    glenns_goods: { icon: "store", tone: "peach" },
+    loomix_anchors: { icon: "anchor", tone: "gold" },
+    starsea_voyage: { icon: "boat", tone: "sky" },
+    visit_planets_shop: { icon: "planet", tone: "lavender" },
+    star_notes: { icon: "mail", tone: "peach" },
+    decorate_home: { icon: "house", tone: "leaf" },
+    stardash_orders: { icon: "package", tone: "gold" },
+    minicorner_blueprints: { icon: "compass", tone: "sky" },
+    galactic_bazaar: { icon: "ferris_wheel", tone: "lavender" },
+    omni_gallery: { icon: "landmark", tone: "peach" },
   };
+
+  const GRIP_ICON = `<svg viewBox="0 0 16 16" class="ico-sm" fill="currentColor" stroke="none" aria-hidden="true">
+    ${[3, 8, 13].map((y) => `<circle cx="5" cy="${y}" r="1.25"/><circle cx="11" cy="${y}" r="1.25"/>`).join("")}
+  </svg>`;
 
   const FP_LAP_REWARDS = [400, 400, 400, 400, 200, 200, 100, 100, 100];
   const RING_CIRCUMFERENCE = 2 * Math.PI * 26;
@@ -34,15 +40,22 @@
 
   let appState = null;
   let activeFilter = "all";
-  let selectedNewGroup = "chill";
+  let selectedNewGroup = "";
+  let editingGroupId = null;
   let collapsedGroups = new Set();
+  const COLLAPSED_KEY = "pp_collapsed_groups";
+  const WINTER_KEY = "pp_christmas_enabled";
+  const THEME_KEY = "pp_theme";
   let toastTimer = null;
 
   let syncCode = "";
   let cloudSyncTimer = null;
+  let cloudUpload = Promise.resolve();
+  const modalTriggers = new Map();
   let pendingResetMinutes = 300; // 05:00 default
   let editingTaskId = null;
   let deleteConfirmTimer = null;
+  let suppressCardClickUntil = 0;
 
   const hasGsap = () => typeof window.gsap !== "undefined";
   const hasFlip = () => typeof window.Flip !== "undefined";
@@ -50,9 +63,14 @@
   const isHttp = () => location.protocol === "http:" || location.protocol === "https:";
 
   function refreshIcons() {
-    if (window.lucide && window.lucide.createIcons) {
-      window.lucide.createIcons();
-    }
+    document.querySelectorAll("[data-ui-icon]").forEach((placeholder) => {
+      const template = document.createElement("template");
+      template.innerHTML = renderControl(placeholder.dataset.uiIcon, placeholder.className);
+      const svg = template.content.firstElementChild;
+      if (placeholder.id) svg.id = placeholder.id;
+      if (placeholder.hidden) svg.setAttribute("hidden", "");
+      placeholder.replaceWith(svg);
+    });
   }
 
   function spawnFloatLabel(x, y, text) {
@@ -84,6 +102,7 @@
     const liftY = gsap.quickTo(card, "y", { duration: 0.22, ease: "power2.out" });
 
     card.addEventListener("pointermove", (e) => {
+      if (card.closest(".is-reordering") || e.target.closest(".task-grip")) return;
       const r = card.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width;
       const py = (e.clientY - r.top) / r.height;
@@ -137,7 +156,7 @@
 
     const labelWrap = document.getElementById("live-sky-label");
     if (labelWrap) {
-      labelWrap.innerHTML = `<i data-lucide="${phase.icon}" class="ico-xs"></i><span>${phase.label}</span>`;
+      labelWrap.innerHTML = `<i data-ui-icon="${phase.icon}" class="ico-xs"></i><span>${phase.label}</span>`;
       refreshIcons();
     }
   }
@@ -215,7 +234,8 @@
 
   function createDefaultState() {
     return {
-      version: 5,
+      version: 6,
+      groups: DEFAULT_GROUPS.map((group) => ({ ...group })),
       updated_at: Date.now(),
       current_game_day: getGameDayString(new Date(), 5, 0),
       streak_days: 0,
@@ -238,32 +258,60 @@
         { id: "stardash_orders", title: "Chạy Đơn Hàng Sao", note: "Giao đơn kiếm Xu mỗi ngày.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
         { id: "minicorner_blueprints", title: "Xem Bản Vẽ ở Góc Phố Nhỏ", note: "Lướt bản vẽ mới tăng cấp sáng tạo.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
         { id: "galactic_bazaar", title: "Chơi Chợ Phiên Ngân Hà", note: "Gom Thạch Chợ Phiên đổi quà tại Điểm Đổi.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "omni_gallery", title: "Góp tặng Vạn Tượng Hội Quán", note: "Nộp sinh vật cho Mors lấy Voucher Vạn Tượng.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
+        { id: "omni_gallery", title: "Góp tặng Vạn Tượng Hội Quán", note: "Nộp sinh vật cho Mors lấy Phiếu Vạn Tượng.", group: "chill", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
       ],
     };
   }
 
-  function loadLocal() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const st = JSON.parse(raw);
-        if (!st.settings) st.settings = { reset_hour: 5, reset_minute: 0 };
-        if (typeof st.settings.reset_minute !== "number") st.settings.reset_minute = 0;
-        const freshDefaults = createDefaultState().tasks;
-        const map = new Map(freshDefaults.map((t) => [t.id, t]));
-        st.tasks = st.tasks.map((t) => (!t.custom && !t.edited && map.has(t.id) ? { ...t, title: map.get(t.id).title, note: map.get(t.id).note } : t));
-        return st;
+  function migrateState(state) {
+    if (!state || !Array.isArray(state.tasks)) throw new TypeError("Danh sách việc không hợp lệ.");
+    const groups = state.groups === undefined ? DEFAULT_GROUPS : state.groups;
+    const validId = (id) => typeof id === "string" && /^[a-z0-9_-]+$/i.test(id);
+    if (!Array.isArray(groups) || groups.length === 0 || groups.some((group) =>
+      !group || !validId(group.id) || typeof group.label !== "string" || !group.label.trim() ||
+      !ICON_KEYS.has(group.icon) || typeof group.custom !== "boolean"
+    ) || new Set(groups.map(({ id }) => id)).size !== groups.length) {
+      throw new TypeError("Danh sách mục lớn không hợp lệ.");
+    }
+    const groupIds = new Set(groups.map(({ id }) => id));
+    const defaults = new Map(createDefaultState().tasks.map((task) => [task.id, task]));
+    const tasks = state.tasks.map((task) => {
+      if (!task || !validId(task.id) || typeof task.title !== "string" || typeof task.group !== "string") {
+        throw new TypeError("Việc cần có mã, tên và mục lớn hợp lệ.");
       }
-    } catch (_) {}
-    const fresh = createDefaultState();
-    saveLocal(fresh);
-    return fresh;
+      const original = defaults.get(task.id);
+      const copy = { ...task };
+      if (!task.custom && !task.edited && original) {
+        copy.title = original.title;
+        copy.note = original.note;
+      }
+      if (!groupIds.has(copy.group)) copy.group = groups[0].id;
+      return copy;
+    });
+    if (new Set(tasks.map(({ id }) => id)).size !== tasks.length) throw new TypeError("Mã việc bị trùng.");
+    return {
+      ...state,
+      version: 6,
+      settings: { reset_hour: 5, reset_minute: 0, ...state.settings },
+      groups: groups.map(({ id, label, icon, custom }) => ({ id, label, icon, custom })),
+      tasks,
+    };
+  }
+
+  function loadLocal() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const state = raw === null ? createDefaultState() : migrateState(JSON.parse(raw));
+    writeLocal(state);
+    return state;
+  }
+
+  function writeLocal(state) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
   function saveLocal(st) {
     st.updated_at = Date.now();
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
+    writeLocal(st);
   }
 
   function persistState() {
@@ -281,7 +329,6 @@
     }
     st.tasks.forEach((t) => { t.completed = false; t.progress = 0; });
     st.current_game_day = today;
-    saveLocal(st);
     return true;
   }
 
@@ -316,6 +363,8 @@
   }
 
   function saveSyncCodeLocal(code) {
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = null;
     syncCode = code || "";
     try {
       if (syncCode) localStorage.setItem(SYNC_CODE_KEY, syncCode);
@@ -349,62 +398,100 @@
     }
   }
 
-  async function pushToCloud(code = syncCode) {
-    if (!code || !isHttp()) return { ok: false, offline: !isHttp() };
-    const res = await fetch("/api/sync", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, state: appState }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.status === 503 && data.configured === false) {
-      return { ok: false, unconfigured: true };
+  async function syncRequest(url, options) {
+    for (let attempt = 1; ; attempt++) {
+      let response;
+      try {
+        response = await fetch(url, options);
+      } catch (error) {
+        if (attempt === 3) throw error;
+        console.warn("Retrying sync request", { method: options.method, attempt, error });
+        await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
+        continue;
+      }
+      const body = await response.text();
+      if (response.ok) return JSON.parse(body);
+      if (response.status === 503 && response.headers.get("content-type")?.includes("application/json")) {
+        const data = JSON.parse(body);
+        if (data.configured === false) return data;
+      }
+      const error = new Error(`Sync ${options.method} /api/sync failed (${response.status}): ${body}`);
+      if (attempt === 3 || (response.status < 500 && response.status !== 429)) throw error;
+      console.warn("Retrying sync request", { method: options.method, attempt, status: response.status });
+      await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
     }
-    if (!res.ok) throw new Error(data.error || "push failed");
-    updateSyncUI("Đã lưu cloud");
-    return { ok: true };
   }
 
-  async function pullFromCloud(code = syncCode, { silent = false } = {}) {
-    if (!code || !isHttp()) return { ok: false, offline: !isHttp() };
-    try {
-      const res = await fetch(`/api/sync?code=${encodeURIComponent(code)}`);
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 503 && data.configured === false) {
-        if (!silent) showToast("Cần nối Upstash Redis trong Vercel Storage để bật đồng bộ cloud.");
+  function pushToCloud(code) {
+    const upload = cloudUpload.then(async () => {
+      if (code !== syncCode) return { ok: false };
+      const data = await syncRequest("/api/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, state: appState }),
+      });
+      if (code !== syncCode) return { ok: false };
+      if (data.configured === false) {
         updateSyncUI("Chưa nối Redis");
         return { ok: false, unconfigured: true };
       }
-      if (!res.ok) throw new Error(data.error || "sync failed");
+      if (data.ok !== true) throw new TypeError("Sync upload did not acknowledge the saved checklist.");
+      updateSyncUI("Đã lưu lên mạng");
+      return { ok: true };
+    });
+    cloudUpload = upload.catch(() => {}); // The caller handles the rejection. Keep the queue open.
+    return upload;
+  }
 
-      const remote = data.state;
-      if (remote && Array.isArray(remote.tasks) && (remote.updated_at || 0) > (appState.updated_at || 0)) {
-        const freshDefaults = createDefaultState().tasks;
-        const map = new Map(freshDefaults.map((t) => [t.id, t]));
-        remote.tasks = remote.tasks.map((t) => (!t.custom && !t.edited && map.has(t.id) ? { ...t, title: map.get(t.id).title, note: map.get(t.id).note } : t));
+  async function pullFromCloud(code, selectState, reportFailure) {
+    try {
+      const data = await syncRequest(`/api/sync?code=${encodeURIComponent(code)}`, { method: "GET" });
+      if (code !== syncCode) return { ok: false };
+      if (data.configured === false) {
+        reportFailure("Cần kết nối Upstash Redis trong Vercel Storage để đồng bộ.");
+        updateSyncUI("Chưa nối Redis");
+        return { ok: false };
+      }
+      if (typeof data.exists !== "boolean") throw new TypeError("Sync response is missing the checklist status.");
+      const remote = data.exists ? migrateState(data.state) : null;
+      if (remote && selectState(remote)) {
         appState = remote;
-        ensureDailyReset(appState);
+        if (ensureDailyReset(appState)) persistState();
+        else writeLocal(appState);
+        renderFullList();
+        if (cloudSyncTimer === null) updateSyncUI("Đã lưu lên mạng");
+        return { ok: true, existed: true };
+      }
+      if (ensureDailyReset(appState)) {
         saveLocal(appState);
         renderFullList();
-      } else {
-        await pushToCloud(code);
       }
-      updateSyncUI("Đã lưu cloud");
-      return { ok: true, existed: Boolean(data.exists) };
-    } catch (_) {
-      updateSyncUI("Lỗi đồng bộ");
-      if (!silent) showToast("Chưa đồng bộ được, thử lại sau nhé.");
+      const result = await pushToCloud(code);
+      return { ...result, existed: data.exists };
+    } catch (error) {
+      console.error("Unable to sync checklist", { error });
+      if (code === syncCode) {
+        updateSyncUI("Lỗi đồng bộ");
+        reportFailure("Chưa đồng bộ được. Hãy thử lại.");
+      }
       return { ok: false };
     }
   }
 
+  const isRemoteNewer = (remote) => (remote.updated_at || 0) > (appState.updated_at || 0);
+
   function scheduleCloudUpload() {
     if (!syncCode || !isHttp()) return;
+    const code = syncCode;
     updateSyncUI("Đang lưu...");
     clearTimeout(cloudSyncTimer);
     cloudSyncTimer = setTimeout(async () => {
-      try { await pushToCloud(syncCode); } catch (_) { updateSyncUI("Lỗi đồng bộ"); }
-    }, 900);
+      cloudSyncTimer = null;
+      try { await pushToCloud(code); } catch (error) {
+        console.error("Unable to save checklist", { error });
+        if (code === syncCode) updateSyncUI("Lỗi đồng bộ");
+      }
+    }, 400);
   }
 
   // ===== 9-Lap Footprints Track =====
@@ -496,7 +583,7 @@
     nextReset.setHours(rh, rm, 0, 0);
     if (nextReset <= now) nextReset.setDate(nextReset.getDate() + 1);
     document.getElementById("reset-label").textContent =
-      `Reset ngày mới (${String(rh).padStart(2, "0")}:${String(rm).padStart(2, "0")})`;
+      `Ngày mới bắt đầu (${String(rh).padStart(2, "0")}:${String(rm).padStart(2, "0")})`;
     document.getElementById("reset-countdown").textContent = formatCountdown(nextReset - now);
 
     const noon = new Date(now.getTime()); noon.setHours(12, 0, 0, 0);
@@ -575,10 +662,10 @@
     moveFilterSlider(animateBump);
     updateFootprintsTrackUI();
 
-    GROUPS.forEach((g) => {
-      const badge = document.querySelector(`.section-badge[data-group="${g.key}"]`);
+    appState.groups.forEach((g) => {
+      const badge = document.querySelector(`.section-badge[data-group="${g.id}"]`);
       if (!badge) return;
-      const allInGroup = appState.tasks.filter((t) => t.group === g.key);
+      const allInGroup = appState.tasks.filter((t) => t.group === g.id);
       const doneInGroup = allInGroup.filter((t) => t.completed).length;
       const wasComplete = badge.classList.contains("is-complete");
       const nowComplete = doneInGroup === allInGroup.length && allInGroup.length > 0;
@@ -594,6 +681,7 @@
     const card = document.querySelector(`.task-card[data-id="${task.id}"]`);
     if (!card) return false;
     card.classList.toggle("is-done", task.completed);
+    card.querySelector(".task-check").setAttribute("aria-pressed", String(task.completed));
 
     if (animatePop && hasGsap() && !reducedMotion()) {
       const checkBtn = card.querySelector(".task-check");
@@ -620,6 +708,7 @@
     if (starBtn) {
       starBtn.classList.toggle("is-starred", task.priority);
       starBtn.title = task.priority ? "Bỏ ưu tiên" : "Đánh dấu ưu tiên";
+      starBtn.setAttribute("aria-label", starBtn.title);
       if (hasGsap() && !reducedMotion()) gsap.fromTo(starBtn, { rotation: -25, scale: 1.3 }, { rotation: 0, scale: 1, duration: 0.4, ease: "elastic.out(1, 0.45)" });
     }
     return true;
@@ -639,58 +728,75 @@
     const container = document.getElementById("checklist-container");
     container.innerHTML = "";
 
-    if (visibleTasks.length === 0) {
+    if (activeFilter !== "all" && visibleTasks.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
       const rh = String(appState.settings.reset_hour ?? 5).padStart(2, "0");
       const rm = String(appState.settings.reset_minute ?? 0).padStart(2, "0");
       empty.innerHTML = activeFilter === "todo" && appState.tasks.length > 0
-        ? `<h3>Hôm nay xong hết rồi</h3><p>Đợi tới ${rh}:${rm} là danh sách tự làm mới cho ngày tiếp theo.</p><button class="game-pill-btn game-pill-gold" type="button" id="empty-show-all">Xem lại danh sách</button>`
-        : `<h3>Mục này đang trống</h3><p>Thêm việc riêng hoặc quay lại danh sách đầy đủ.</p><button class="game-pill-btn game-pill-gold" type="button" id="empty-show-all">Xem tất cả</button>`;
+        ? `<h3>Hôm nay xong hết rồi</h3><p>Đợi tới ${rh}:${rm} là danh sách tự làm mới cho ngày tiếp theo.</p><button class="gameta-btn gameta-btn-gold" type="button" id="empty-show-all">Xem lại danh sách</button>`
+        : `<h3>Mục này đang trống</h3><p>Thêm việc riêng hoặc quay lại danh sách đầy đủ.</p><button class="gameta-btn gameta-btn-gold" type="button" id="empty-show-all">Xem tất cả</button>`;
       container.appendChild(empty);
       if (hasGsap() && !reducedMotion()) gsap.from(empty, { y: 14, autoAlpha: 0, duration: 0.35, ease: "back.out(1.6)" });
       document.getElementById("empty-show-all")?.addEventListener("click", () => { activeFilter = "all"; renderFullList(true); });
-      updateTimers();
-      return;
     }
 
     const frag = document.createDocumentFragment();
-    GROUPS.forEach((g) => {
-      const groupTasks = visibleTasks.filter((t) => t.group === g.key);
-      if (groupTasks.length === 0) return;
-      const allInGroup = appState.tasks.filter((t) => t.group === g.key);
+    appState.groups.forEach((g) => {
+      const groupTasks = visibleTasks.filter((t) => t.group === g.id);
+      const allInGroup = appState.tasks.filter((t) => t.group === g.id);
       const doneInGroup = allInGroup.filter((t) => t.completed).length;
 
       const section = document.createElement("section");
-      section.className = `task-section ${collapsedGroups.has(g.key) ? "is-collapsed" : ""}`;
-      section.dataset.flipId = `sec-${g.key}`;
+      section.className = `task-section ${collapsedGroups.has(g.id) ? "is-collapsed" : ""}`;
+      section.dataset.flipId = `sec-${g.id}`;
+      section.dataset.group = g.id;
 
       const head = document.createElement("div");
       head.className = "section-header";
       head.innerHTML = `
-        <div class="section-title-wrap">
-          <span class="section-dot" aria-hidden="true"></span>
-          <span class="section-icon-badge" aria-hidden="true"><i data-lucide="${g.icon}" class="ico-sm"></i></span>
-          <h2 class="section-title">${g.label}</h2>
-        </div>
-        <div class="section-right">
-          <span class="section-badge ${doneInGroup === allInGroup.length && allInGroup.length > 0 ? "is-complete" : ""}" data-group="${g.key}">${doneInGroup}/${allInGroup.length}</span>
-          <i data-lucide="chevron-down" class="section-chevron ico-sm"></i>
-        </div>
+        <h2 class="section-title-wrap">
+            <span class="section-dot" aria-hidden="true"></span>
+            <span class="section-icon-badge">${renderIcon(g.icon, "ico-md")}</span>
+            <span class="section-title"></span>
+        </h2>
+        <button class="section-toggle" type="button" aria-expanded="${!collapsedGroups.has(g.id)}" aria-controls="tasks-${g.id}">
+          <span class="section-right">
+            <span class="section-badge ${doneInGroup === allInGroup.length && allInGroup.length > 0 ? "is-complete" : ""}" data-group="${g.id}">${doneInGroup}/${allInGroup.length}</span>
+            <i data-ui-icon="chevron-down" class="section-chevron ico-sm"></i>
+          </span>
+        </button>
+        <button class="icon-btn section-edit" type="button">
+          <i data-ui-icon="pencil" class="ico-xs"></i>
+        </button>
       `;
-      head.addEventListener("click", () => {
+      head.querySelector(".section-title").textContent = g.label;
+      const edit = head.querySelector(".section-edit");
+      edit.setAttribute("aria-label", `Sửa mục ${g.label}`);
+      edit.title = "Sửa mục";
+      edit.addEventListener("click", () => openGroupModal(g.id));
+      const toggle = head.querySelector(".section-toggle");
+      toggle.setAttribute("aria-label", g.label);
+      toggle.addEventListener("click", () => {
         window.PetitFX?.SFX.click();
-        if (collapsedGroups.has(g.key)) collapsedGroups.delete(g.key);
-        else collapsedGroups.add(g.key);
-        section.classList.toggle("is-collapsed", collapsedGroups.has(g.key));
-        if (!collapsedGroups.has(g.key) && hasGsap() && !reducedMotion()) {
-          gsap.from(section.querySelectorAll(".task-card"), { y: 10, autoAlpha: 0, duration: 0.28, stagger: 0.025, ease: "power2.out", clearProps: "transform" });
-        }
+        const collapse = !collapsedGroups.has(g.id);
+        if (collapse) collapsedGroups.add(g.id);
+        else collapsedGroups.delete(g.id);
+        localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsedGroups]));
+        section.classList.toggle("is-collapsed", collapse);
+        toggle.setAttribute("aria-expanded", String(!collapse));
       });
       section.appendChild(head);
 
       const list = document.createElement("div");
       list.className = "task-list";
+      list.id = `tasks-${g.id}`;
+      if (!groupTasks.length) {
+        const empty = document.createElement("p");
+        empty.className = "section-drop-zone";
+        empty.textContent = allInGroup.length ? "Không có việc khớp bộ lọc. Kéo thả việc vào đây." : "Chưa có việc nào. Kéo thả việc vào đây.";
+        list.appendChild(empty);
+      }
 
       groupTasks.forEach((task) => {
         const card = document.createElement("article");
@@ -698,6 +804,7 @@
         card.dataset.id = task.id;
         card.dataset.flipId = `card-${task.id}`;
         card.addEventListener("click", (e) => {
+          if (Date.now() < suppressCardClickUntil) return;
           if (e.target.closest(".task-controls")) return;
           handleToggle(task.id, e);
         });
@@ -706,13 +813,14 @@
         checkBtn.type = "button";
         checkBtn.className = "task-check";
         checkBtn.setAttribute("aria-label", `Đánh dấu ${task.title}`);
-        checkBtn.innerHTML = `<i data-lucide="check" class="ico-xs"></i>`;
+        checkBtn.setAttribute("aria-pressed", String(task.completed));
+        checkBtn.innerHTML = `<i data-ui-icon="check" class="ico-xs"></i>`;
 
-        const emblemCfg = TASK_EMBLEMS[task.id] || { icon: "bookmark", tone: "emblem-gold" };
+        const emblemCfg = getTaskEmblem(task);
         const emblem = document.createElement("span");
-        emblem.className = `emblem-badge ${emblemCfg.tone}`;
+        emblem.className = `emblem-badge emblem-${emblemCfg.tone}`;
         emblem.setAttribute("aria-hidden", "true");
-        emblem.innerHTML = `<i data-lucide="${emblemCfg.icon}" class="ico-sm"></i>`;
+        emblem.innerHTML = renderIcon(emblemCfg.icon, "ico-md");
 
         const content = document.createElement("div");
         content.className = "task-content";
@@ -768,7 +876,7 @@
         starBtn.className = `icon-btn star-btn ${task.priority ? "is-starred" : ""}`;
         starBtn.title = task.priority ? "Bỏ ưu tiên" : "Đánh dấu ưu tiên";
         starBtn.setAttribute("aria-label", starBtn.title);
-        starBtn.innerHTML = `<i data-lucide="star" class="ico-sm"></i>`;
+        starBtn.innerHTML = `<i data-ui-icon="star" class="ico-sm"></i>`;
         starBtn.addEventListener("click", () => handlePriority(task.id));
         controls.appendChild(starBtn);
 
@@ -777,9 +885,17 @@
         editBtn.className = "icon-btn is-edit";
         editBtn.title = "Sửa hoặc xóa việc";
         editBtn.setAttribute("aria-label", `Sửa ${task.title}`);
-        editBtn.innerHTML = `<i data-lucide="pencil" class="ico-xs"></i>`;
+        editBtn.innerHTML = `<i data-ui-icon="pencil" class="ico-xs"></i>`;
         editBtn.addEventListener("click", () => openTaskModal(task.id));
         controls.appendChild(editBtn);
+        const grip = document.createElement("button");
+        grip.type = "button";
+        grip.className = "icon-btn task-grip";
+        grip.setAttribute("aria-label", `Di chuyển ${task.title}`);
+        grip.setAttribute("aria-describedby", "drag-help");
+        grip.title = "Kéo để di chuyển";
+        grip.innerHTML = GRIP_ICON;
+        controls.appendChild(grip);
 
         card.append(checkBtn, emblem, content, controls);
         attachMagneticTilt(card);
@@ -869,6 +985,502 @@
     persistState();
   }
 
+  function getTaskEmblem(task) {
+    const preset = Object.hasOwn(TASK_EMBLEMS, task?.id) ? TASK_EMBLEMS[task.id] : { icon: "bookmark", tone: "gold" };
+    return {
+      icon: ICON_KEYS.has(task?.icon) ? task.icon : preset.icon,
+      tone: TONE_KEYS.has(task?.tone) ? task.tone : preset.tone,
+    };
+  }
+
+  function selectPickerOption(picker, key) {
+    const option = picker.querySelector(`[data-choice="${key}"]`);
+    picker.dataset.selected = key;
+    picker.querySelectorAll("[data-choice]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button === option));
+    });
+    const selection = picker.querySelector("output");
+    if (selection) selection.value = option.getAttribute("aria-label");
+  }
+
+  function bindPicker(picker) {
+    picker.addEventListener("click", (e) => {
+      const option = e.target.closest("[data-choice]");
+      if (option) selectPickerOption(picker, option.dataset.choice);
+    });
+  }
+
+  function buildPickers() {
+    const template = document.getElementById("icon-picker-template");
+    for (const id of ["task-icon-picker", "group-icon-picker"]) {
+      const picker = document.getElementById(id);
+      picker.append(template.content.cloneNode(true));
+      picker.querySelector(".icon-options").innerHTML = ICON_LIST.map(({ key, label }) =>
+        `<button type="button" class="icon-choice" data-choice="${key}" aria-label="${label}" title="${label}">${renderIcon(key, "picker-icon")}</button>`
+      ).join("");
+      bindPicker(picker);
+    }
+    const tones = document.getElementById("task-tones");
+    tones.innerHTML = TONE_LIST.map(({ key, label }) =>
+      `<button type="button" class="emblem-badge emblem-${key} tone-choice" data-choice="${key}" aria-label="${label}" title="${label}"></button>`
+    ).join("");
+    bindPicker(tones);
+  }
+
+  function revealPickedIcon(id) {
+    const options = document.querySelector(`#${id} .icon-options`);
+    const selected = options.querySelector('[aria-pressed="true"]');
+    options.scrollTop = selected.offsetTop - options.clientHeight / 2 + selected.offsetHeight / 2;
+  }
+
+  function setGroupDropdownOpen(open) {
+    const wrap = document.getElementById("group-dropdown");
+    const trigger = document.getElementById("group-select-trigger");
+    const menu = document.getElementById("group-pills");
+    if (!wrap || !trigger || !menu) return;
+    wrap.classList.toggle("is-open", open);
+    trigger.setAttribute("aria-expanded", String(open));
+    menu.hidden = !open;
+  }
+
+  function updateGroupDropdownValue() {
+    const val = document.getElementById("group-select-value");
+    if (!val) return;
+    const current = appState.groups.find((g) => g.id === selectedNewGroup) || appState.groups[0];
+    if (!current) return;
+    selectedNewGroup = current.id;
+    val.innerHTML = `${renderIcon(current.icon, "ico-sm")}<span></span>`;
+    val.querySelector("span").textContent = current.label;
+  }
+
+  function renderGroupPills() {
+    const menu = document.getElementById("group-pills");
+    updateGroupDropdownValue();
+    menu.replaceChildren(...appState.groups.map((group) => {
+      const selected = group.id === selectedNewGroup;
+      const opt = document.createElement("button");
+      opt.type = "button";
+      opt.role = "option";
+      opt.dataset.group = group.id;
+      opt.className = "pp-select-option";
+      opt.setAttribute("aria-selected", String(selected));
+      const main = document.createElement("span");
+      main.className = "pp-select-option-main";
+      main.innerHTML = renderIcon(group.icon, "ico-sm");
+      const label = document.createElement("span");
+      label.textContent = group.label;
+      main.appendChild(label);
+      opt.appendChild(main);
+      if (selected) {
+        const chk = document.createElement("span");
+        chk.className = "pp-select-check";
+        chk.innerHTML = `<i data-ui-icon="check" class="ico-xs"></i>`;
+        opt.appendChild(chk);
+      }
+      return opt;
+    }));
+    setGroupDropdownOpen(false);
+    refreshIcons();
+  }
+
+  function openGroupModal(id) {
+    const group = appState.groups.find((item) => item.id === id);
+    editingGroupId = id;
+    document.getElementById("modal-group-title").textContent = group ? "Sửa mục" : "Thêm mục mới";
+    document.getElementById("btn-save-group").textContent = group ? "Lưu thay đổi" : "Lưu mục";
+    const input = document.getElementById("input-group-label");
+    input.value = group?.label ?? "";
+    const remove = document.getElementById("btn-delete-group");
+    const message = document.getElementById("group-delete-message");
+    const lastGroup = Boolean(group) && appState.groups.length === 1;
+    remove.hidden = !group;
+    remove.disabled = lastGroup;
+    remove.classList.remove("is-confirm");
+    remove.textContent = "Xóa mục";
+    message.hidden = !lastGroup;
+    message.textContent = lastGroup ? "Cần giữ lại ít nhất một mục." : "";
+    selectPickerOption(document.getElementById("group-icon-picker"), group?.icon ?? "sprout");
+    openModal("modal-group");
+    input.focus();
+    revealPickedIcon("group-icon-picker");
+  }
+
+  function bindGroupEditor() {
+    buildPickers();
+    document.getElementById("group-select-trigger").addEventListener("click", () => {
+      const wrap = document.getElementById("group-dropdown");
+      setGroupDropdownOpen(!wrap.classList.contains("is-open"));
+    });
+    document.getElementById("group-pills").addEventListener("click", (e) => {
+      const opt = e.target.closest(".pp-select-option");
+      if (!opt) return;
+      selectedNewGroup = opt.dataset.group;
+      renderGroupPills();
+      window.PetitFX.SFX.click();
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#group-dropdown")) setGroupDropdownOpen(false);
+    });
+    document.getElementById("btn-add-group").addEventListener("click", () => openGroupModal(null));
+    document.getElementById("form-group").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("input-group-label");
+      const label = input.value.trim();
+      if (!label) {
+        input.value = "";
+        input.reportValidity();
+        return;
+      }
+      const icon = document.getElementById("group-icon-picker").dataset.selected;
+      if (editingGroupId) {
+        appState.groups = appState.groups.map((group) => group.id === editingGroupId ? { ...group, label, icon } : group);
+      } else {
+        appState.groups = [...appState.groups, { id: `group_${crypto.randomUUID()}`, label, icon, custom: true }];
+      }
+      closeModal("modal-group");
+      persistState();
+      renderFullList(true);
+    });
+    document.getElementById("btn-delete-group").addEventListener("click", (e) => {
+      const remaining = appState.groups.filter(({ id }) => id !== editingGroupId);
+      if (!editingGroupId || remaining.length === 0 || remaining.length === appState.groups.length) return;
+      const button = e.currentTarget;
+      const destination = remaining[0];
+      if (!button.classList.contains("is-confirm")) {
+        const message = document.getElementById("group-delete-message");
+        const count = appState.tasks.filter(({ group }) => group === editingGroupId).length;
+        message.textContent = count ? `${count} việc sẽ chuyển sang mục “${destination.label}”.` : "Mục trống này sẽ bị xóa.";
+        message.hidden = false;
+        button.classList.add("is-confirm");
+        button.textContent = "Xác nhận xóa mục";
+        return;
+      }
+      appState.tasks = appState.tasks.map((task) => task.group === editingGroupId ? { ...task, group: destination.id } : task);
+      appState.groups = remaining;
+      collapsedGroups.delete(editingGroupId);
+      localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsedGroups]));
+      closeModal("modal-group");
+      persistState();
+      renderFullList(true);
+      showToast("Đã xóa mục.");
+    });
+  }
+
+  function moveTask(id, destination) {
+    const task = appState.tasks.find((item) => item.id === id);
+    if (!task || !appState.groups.some(({ id }) => id === destination.group)) return false;
+    const tasks = appState.tasks.filter((item) => item !== task);
+    let index = destination.anchor ? tasks.findIndex((item) => item.id === destination.anchor) : -1;
+    if (index >= 0) {
+      if (!destination.before) index++;
+    } else {
+      index = tasks.findLastIndex(({ group }) => group === destination.group);
+      index = index < 0 ? tasks.length : index + 1;
+    }
+    const moved = { ...task, group: destination.group };
+    tasks.splice(index, 0, moved);
+    const previousOrder = appState.tasks.filter(({ group }) => group === task.group);
+    const nextOrder = tasks.filter(({ group }) => group === task.group);
+    if (task.group === moved.group && previousOrder.every((item, i) => item.id === nextOrder[i].id)) return false;
+    appState.tasks = tasks;
+    persistState();
+    renderFullList(true);
+    return true;
+  }
+
+  function findDropTarget(x, y, source) {
+    const element = document.elementFromPoint(x, y);
+    const section = element?.closest(".task-section");
+    if (!section) return null;
+    const card = element.closest(".task-card");
+    if (card === source) return null;
+    if (!card) return { section, card: null, group: section.dataset.group, anchor: null, before: false };
+    const rect = card.getBoundingClientRect();
+    const columns = getComputedStyle(card.parentElement).gridTemplateColumns.split(" ").length;
+    const before = columns > 1 ? x < rect.left + rect.width / 2 : y < rect.top + rect.height / 2;
+    return { section, card, group: section.dataset.group, anchor: card.dataset.id, before };
+  }
+
+  function bindDragAndDrop() {
+    const container = document.getElementById("checklist-container");
+    let drag = null;
+    let hint = null;
+    let scrollFrame = 0;
+
+    function showTarget(next) {
+      if (hint?.card === next?.card && hint?.section === next?.section && hint?.before === next?.before) return;
+      hint?.card?.removeAttribute("data-drop-edge");
+      hint?.section.classList.remove("is-drop-target", "is-drop-append");
+      hint = next;
+      if (!hint) return;
+      hint.section.classList.toggle("is-drop-target", hint.section !== drag.card.closest(".task-section"));
+      hint.section.classList.toggle("is-drop-append", !hint.card);
+      if (hint.card) hint.card.dataset.dropEdge = hint.before ? "before" : "after";
+    }
+
+    function scrollOnDrag() {
+      if (!drag?.active) return;
+      const margin = 72;
+      let speed = 0;
+      if (drag.y < margin) speed = Math.max((drag.y - margin) / 5, -14);
+      else if (drag.y > window.innerHeight - margin) speed = Math.min((drag.y - (window.innerHeight - margin)) / 5, 14);
+      if (speed) {
+        window.scrollBy(0, speed);
+        showTarget(findDropTarget(drag.x, drag.y, drag.card));
+      }
+      scrollFrame = requestAnimationFrame(scrollOnDrag);
+    }
+
+    function clearDrag() {
+      if (!drag) return;
+      showTarget(null);
+      cancelAnimationFrame(scrollFrame);
+      drag.card.classList.remove("is-dragging");
+      if (drag.ghost) drag.ghost.remove();
+      container.classList.remove("is-reordering");
+      document.body.classList.remove("is-dragging-card");
+      const { captureEl, pointer } = drag;
+      drag = null;
+      if (captureEl && captureEl.hasPointerCapture?.(pointer)) captureEl.releasePointerCapture(pointer);
+    }
+
+    function positionGhost(d) {
+      if (!d?.ghost) return;
+      d.ghost.style.transform = `translate3d(${d.x - d.offsetX}px, ${d.y - d.offsetY}px, 0) scale(1.03) rotate(1deg)`;
+    }
+
+    container.addEventListener("pointerdown", (e) => {
+      if (drag || !e.isPrimary || e.button !== 0) return;
+      const grip = e.target.closest(".task-grip");
+      const card = e.target.closest(".task-card");
+      if (!card) return;
+      // On touch, require grabbing the grip handle so vertical page scrolling stays natural.
+      if (e.pointerType === "touch" && !grip) return;
+      // On desktop mouse, allow dragging from anywhere on the card except action buttons/checkbox.
+      if (!grip && e.target.closest("button, input, a")) return;
+
+      const rect = card.getBoundingClientRect();
+      const captureEl = grip || card;
+      drag = {
+        captureEl,
+        card,
+        pointer: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        x: e.clientX,
+        y: e.clientY,
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+        width: rect.width,
+        height: rect.height,
+        threshold: grip ? 5 : 9,
+        ghost: null,
+        active: false,
+      };
+      if (grip) captureEl.setPointerCapture(e.pointerId);
+    });
+    container.addEventListener("pointermove", (e) => {
+      if (!drag || drag.pointer !== e.pointerId) return;
+      if (!drag.active) {
+        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < drag.threshold) return;
+        drag.active = true;
+        if (!drag.captureEl.hasPointerCapture?.(e.pointerId)) {
+          try { drag.captureEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        const ghost = drag.card.cloneNode(true);
+        ghost.classList.remove("is-dragging");
+        ghost.classList.add("drag-ghost");
+        ghost.style.width = `${drag.width}px`;
+        ghost.style.height = `${drag.height}px`;
+        document.body.appendChild(ghost);
+        drag.ghost = ghost;
+        drag.card.classList.add("is-dragging");
+        container.classList.add("is-reordering");
+        document.body.classList.add("is-dragging-card");
+        scrollFrame = requestAnimationFrame(scrollOnDrag);
+      }
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      positionGhost(drag);
+      showTarget(findDropTarget(drag.x, drag.y, drag.card));
+    });
+    container.addEventListener("pointerup", (e) => {
+      if (!drag || drag.pointer !== e.pointerId) return;
+      const wasActive = drag.active;
+      const target = wasActive ? findDropTarget(e.clientX, e.clientY, drag.card) : null;
+      const id = drag.card.dataset.id;
+      const dropX = e.clientX;
+      const dropY = e.clientY;
+      clearDrag();
+      if (wasActive) suppressCardClickUntil = Date.now() + 180;
+      if (target) {
+        if (collapsedGroups.delete(target.group)) {
+          localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsedGroups]));
+        }
+        const didMove = moveTask(id, target);
+        if (didMove) {
+          window.PetitFX?.SFX.click();
+          window.PetitFX?.CanvasFX.burst(dropX, dropY, { count: 14 });
+          const landed = container.querySelector(`.task-card[data-id="${id}"]`);
+          if (landed && hasGsap() && !reducedMotion()) {
+            gsap.fromTo(landed, { scale: 0.94 }, { scale: 1, duration: 0.38, ease: "back.out(1.8)" });
+          }
+        }
+      }
+    });
+    const cancelPointerDrag = (e) => {
+      if (drag?.pointer === e.pointerId) clearDrag();
+    };
+    container.addEventListener("pointercancel", cancelPointerDrag);
+    container.addEventListener("lostpointercapture", cancelPointerDrag);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") clearDrag();
+    });
+    container.addEventListener("keydown", (e) => {
+      const grip = e.target.closest(".task-grip");
+      if (!grip || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      e.preventDefault();
+      const card = grip.closest(".task-card");
+      const id = card.dataset.id;
+      const section = card.closest(".task-section");
+      const group = section.dataset.group;
+      const before = e.key === "ArrowUp";
+      const sibling = before ? card.previousElementSibling : card.nextElementSibling;
+      const groupIndex = appState.groups.findIndex((item) => item.id === group);
+      const nextGroup = appState.groups[groupIndex + (e.key === "ArrowLeft" ? -1 : 1)];
+      let moved = false;
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        if (sibling) moved = moveTask(id, { group, anchor: sibling.dataset.id, before });
+      } else if (nextGroup) {
+        if (collapsedGroups.delete(nextGroup.id)) localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsedGroups]));
+        moved = moveTask(id, { group: nextGroup.id, anchor: null, before: false });
+      }
+      if (moved) {
+        container.querySelector(`[data-id="${id}"] .task-grip`).focus();
+        showToast("Đã di chuyển việc.");
+      }
+    });
+  }
+
+  function updateThemeUI() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    const btn = document.getElementById("btn-theme");
+    const iconWrap = document.getElementById("theme-icon");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(dark));
+      btn.title = dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối";
+    }
+    if (iconWrap) {
+      iconWrap.innerHTML = renderIcon(dark ? "sun" : "moon", "ico-md");
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#161513" : "#1574b0");
+  }
+
+  function updateAmbienceUI() {
+    updateThemeUI();
+    const { BGM, CanvasFX } = window.PetitFX;
+    const winterEnabled = localStorage.getItem(WINTER_KEY) !== "false";
+    const playing = BGM.isPlaying();
+    const track = BGM.getCurrentTrack();
+    const volume = Math.round(BGM.getVolume() * 100);
+    document.body.classList.toggle("is-winter", winterEnabled);
+    document.getElementById("btn-winter").setAttribute("aria-pressed", String(winterEnabled));
+    document.getElementById("winter-lights").hidden = !winterEnabled;
+    const musicBtn = document.getElementById("btn-music");
+    musicBtn.setAttribute("aria-pressed", String(playing));
+    musicBtn.title = playing ? `Đang phát: ${track.title} (bấm để tắt)` : `Bật nhạc nền (${track.title})`;
+    const nextBtn = document.getElementById("btn-music-next");
+    if (nextBtn) nextBtn.hidden = !playing;
+    document.getElementById("bgm-volume").value = String(volume);
+    document.getElementById("bgm-volume-value").value = `${volume}%`;
+    const nowTag = document.getElementById("bgm-now-playing");
+    if (nowTag) nowTag.textContent = playing ? `♪ ${track.title}` : track.title;
+    document.querySelectorAll("#bgm-track-list .bgm-track-item").forEach((el) => {
+      const active = el.dataset.track === track.id;
+      el.classList.toggle("is-active", active);
+      el.setAttribute("aria-selected", String(active));
+    });
+    CanvasFX.setWinter(winterEnabled);
+  }
+
+  function renderBgmTrackList() {
+    const list = document.getElementById("bgm-track-list");
+    if (!list || !window.PetitFX?.BGM) return;
+    const tracks = window.PetitFX.BGM.getTracks();
+    list.replaceChildren(...tracks.map((t) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.role = "option";
+      btn.className = "bgm-track-item";
+      btn.dataset.track = t.id;
+      const name = document.createElement("span");
+      name.textContent = t.title;
+      const mood = document.createElement("span");
+      mood.className = "bgm-track-mood";
+      mood.textContent = t.mood;
+      btn.append(name, mood);
+      btn.addEventListener("click", async () => {
+        try {
+          const picked = await window.PetitFX.BGM.selectTrack(t.id, true);
+          updateAmbienceUI();
+          showToast(`♪ Đang phát: ${picked.title}`);
+        } catch (_) {
+          showToast("Chưa phát được bài này, thử lại nhé.");
+        }
+      });
+      return btn;
+    }));
+  }
+
+  function bindAmbience() {
+    document.getElementById("winter-icon").innerHTML = renderIcon("snowflake", "ico-md");
+    document.getElementById("music-icon").innerHTML = renderIcon("music", "ico-md");
+    document.getElementById("winter-lights").innerHTML = "<span></span>".repeat(16);
+    renderBgmTrackList();
+    window.PetitFX?.BGM?.onChange(updateAmbienceUI);
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      const nextDark = document.documentElement.dataset.theme !== "dark";
+      if (nextDark) document.documentElement.dataset.theme = "dark";
+      else delete document.documentElement.dataset.theme;
+      try { localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light"); } catch (_) {}
+      updateThemeUI();
+      window.PetitFX?.SFX.click();
+    });
+    document.getElementById("btn-winter").addEventListener("click", (e) => {
+      localStorage.setItem(WINTER_KEY, String(e.currentTarget.getAttribute("aria-pressed") !== "true"));
+      updateAmbienceUI();
+    });
+    document.getElementById("btn-music").addEventListener("click", async (e) => {
+      const button = e.currentTarget;
+      button.disabled = true;
+      try {
+        const on = await window.PetitFX.BGM.toggle();
+        updateAmbienceUI();
+        if (on) showToast(`♪ Đang phát: ${window.PetitFX.BGM.getCurrentTrack().title}`);
+      } catch (error) {
+        console.error("Unable to start background music", { error });
+        showToast("Chưa phát được nhạc nền. Hãy thử bật lại.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+    document.getElementById("btn-music-next").addEventListener("click", async () => {
+      try {
+        const next = await window.PetitFX.BGM.nextTrack();
+        updateAmbienceUI();
+        showToast(`♪ Đang phát: ${next.title}`);
+      } catch (_) {
+        showToast("Chưa chuyển được bài nhạc.");
+      }
+    });
+    document.getElementById("bgm-volume").addEventListener("input", (e) => {
+      const value = Number(e.currentTarget.value);
+      window.PetitFX.BGM.setVolume(value / 100);
+      document.getElementById("bgm-volume-value").value = `${value}%`;
+    });
+  }
+
   function resetDeleteConfirm() {
     clearTimeout(deleteConfirmTimer);
     deleteConfirmTimer = null;
@@ -879,7 +1491,7 @@
     if (span) span.textContent = "Xóa việc";
   }
 
-  function openTaskModal(taskId = null) {
+  function openTaskModal(taskId) {
     const form = document.getElementById("form-add-task");
     const modalTitle = document.getElementById("modal-add-title");
     const saveBtn = document.getElementById("btn-save-task");
@@ -898,18 +1510,22 @@
       document.getElementById("input-target").value = task.target ? String(task.target) : "";
       document.getElementById("input-unit").value = task.unit || "";
       document.getElementById("input-priority").checked = Boolean(task.priority);
-      selectedNewGroup = task.group || "chill";
+      selectedNewGroup = task.group;
     } else {
       editingTaskId = null;
       modalTitle.textContent = "Thêm việc mới";
       saveBtn.textContent = "Lưu việc";
       delBtn.hidden = true;
-      selectedNewGroup = "chill";
+      selectedNewGroup = appState.groups.find(({ id }) => id === "chill")?.id ?? appState.groups[0].id;
     }
 
-    document.querySelectorAll("#group-pills .group-pill").forEach((p) => p.classList.toggle("is-active", p.dataset.group === selectedNewGroup));
+    renderGroupPills();
+    const { icon, tone } = getTaskEmblem(task);
+    selectPickerOption(document.getElementById("task-icon-picker"), icon);
+    selectPickerOption(document.getElementById("task-tones"), tone);
     openModal("modal-add");
     document.getElementById("input-title").focus();
+    revealPickedIcon("task-icon-picker");
   }
 
   function handleDeleteTask(id) {
@@ -929,10 +1545,14 @@
   function openModal(id) {
     const backdrop = document.getElementById(id);
     const card = backdrop.querySelector(".modal-card");
+    modalTriggers.set(id, document.activeElement);
+    document.getElementById("app").inert = true;
     backdrop.hidden = false;
+    card.scrollTop = 0;
+    card.querySelector("button").focus({ preventScroll: true });
     if (hasGsap() && !reducedMotion()) {
-      gsap.fromTo(backdrop, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.18 });
-      gsap.fromTo(card, { y: 18, scale: 0.92, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.34, ease: "back.out(1.65)" });
+      gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.18, clearProps: "visibility" });
+      gsap.fromTo(card, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.24, clearProps: "transform,visibility" });
     }
   }
 
@@ -943,16 +1563,28 @@
     }
     const backdrop = document.getElementById(id);
     const card = backdrop.querySelector(".modal-card");
+    const finish = () => {
+      backdrop.hidden = true;
+      backdrop.style.removeProperty("opacity");
+      card.style.removeProperty("opacity");
+      card.style.removeProperty("transform");
+      document.getElementById("app").inert = false;
+      const trigger = modalTriggers.get(id);
+      modalTriggers.delete(id);
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+      else document.getElementById(id === "modal-group" ? "btn-add-group" : "btn-add-task").focus({ preventScroll: true });
+    };
     if (hasGsap() && !reducedMotion()) {
-      gsap.to(card, { y: 10, scale: 0.95, autoAlpha: 0, duration: 0.16, ease: "power2.in" });
-      gsap.to(backdrop, { autoAlpha: 0, duration: 0.18, onComplete: () => { backdrop.hidden = true; } });
-    } else { backdrop.hidden = true; }
+      gsap.to(card, { y: 10, opacity: 0, duration: 0.16, overwrite: true, ease: "power2.in" });
+      gsap.to(backdrop, { opacity: 0, duration: 0.18, overwrite: true, onComplete: finish });
+    } else finish();
   }
 
   function updateSoundButton() {
     const on = window.PetitFX ? window.PetitFX.SFX.isEnabled() : true;
-    document.getElementById("icon-sound-on").hidden = !on;
-    document.getElementById("icon-sound-off").hidden = on;
+    document.getElementById("btn-sound").setAttribute("aria-pressed", String(on));
+    document.getElementById("icon-sound-on").toggleAttribute("hidden", !on);
+    document.getElementById("icon-sound-off").toggleAttribute("hidden", on);
   }
 
   function bindEvents() {
@@ -965,13 +1597,9 @@
       });
     });
 
-    document.querySelectorAll("#group-pills .group-pill").forEach((pill) => {
-      pill.addEventListener("click", () => {
-        selectedNewGroup = pill.dataset.group;
-        document.querySelectorAll("#group-pills .group-pill").forEach((p) => p.classList.toggle("is-active", p === pill));
-        window.PetitFX?.SFX.click();
-      });
-    });
+    bindGroupEditor();
+    bindDragAndDrop();
+    bindAmbience();
 
     document.getElementById("btn-sound").addEventListener("click", () => {
       const on = window.PetitFX?.SFX.toggle();
@@ -989,20 +1617,20 @@
       saveSyncCodeLocal(code);
       updateSyncUI(isHttp() ? "Đang tạo..." : "Chỉ lưu máy");
       if (!isHttp()) {
-        showToast("Đã tạo mã! Khi deploy lên Vercel có Upstash Redis, mã này sẽ tự đồng bộ.");
+        showToast("Đã tạo mã! Khi triển khai lên Vercel có Upstash Redis, mã này sẽ tự đồng bộ.");
         return;
       }
       try {
         const res = await pushToCloud(code);
         if (res.unconfigured) {
           updateSyncUI("Chưa nối Redis");
-          showToast("Đã tạo mã! Cần nối Upstash Redis trong Vercel Storage để lưu cloud.");
+          showToast("Đã tạo mã! Cần nối Upstash Redis trong Vercel Storage để lưu trực tuyến.");
         } else {
           showToast(`Đã tạo mã đồng bộ ${code}.`);
         }
       } catch (_) {
         updateSyncUI("Lỗi đồng bộ");
-        showToast("Chưa lưu được lên cloud, thử bấm Đồng bộ ngay lại nhé.");
+        showToast("Chưa lưu được lên mạng, thử bấm Đồng bộ ngay để thử lại.");
       }
     });
 
@@ -1015,14 +1643,15 @@
         input.focus();
         return;
       }
+      const joining = code !== syncCode;
       saveSyncCodeLocal(code);
       input.value = "";
       updateSyncUI(isHttp() ? "Đang đồng bộ..." : "Chỉ lưu máy");
       if (!isHttp()) {
-        showToast(`Đã gắn mã ${code}. Deploy lên Vercel để đồng bộ cloud.`);
+        showToast(`Đã gắn mã ${code}. Triển khai trên Vercel để đồng bộ trực tuyến.`);
         return;
       }
-      const res = await pullFromCloud(code);
+      const res = await pullFromCloud(code, joining ? () => true : isRemoteNewer, showToast);
       if (res.ok) {
         showToast(res.existed ? `Đã đồng bộ dữ liệu từ mã ${code}.` : `Đã kết nối mã mới ${code}.`);
       }
@@ -1038,18 +1667,18 @@
       if (!syncCode) return;
       const base = isHttp() ? `${location.origin}${location.pathname}` : location.href.split("?")[0];
       const link = `${base}?sync=${encodeURIComponent(syncCode)}`;
-      try { await navigator.clipboard.writeText(link); showToast("Đã sao chép link đồng bộ."); }
-      catch (_) { showToast("Không sao chép được, hãy copy mã thủ công."); }
+      try { await navigator.clipboard.writeText(link); showToast("Đã sao chép liên kết đồng bộ."); }
+      catch (_) { showToast("Không sao chép được, hãy sao chép mã thủ công."); }
     });
 
     document.getElementById("btn-sync-now").addEventListener("click", async () => {
       if (!syncCode) return;
       if (!isHttp()) {
-        showToast("Đồng bộ cloud chỉ hoạt động khi đã deploy lên Vercel.");
+        showToast("Đồng bộ trực tuyến chỉ hoạt động khi đã triển khai lên Vercel.");
         return;
       }
       updateSyncUI("Đang đồng bộ...");
-      const res = await pullFromCloud(syncCode);
+      const res = await pullFromCloud(syncCode, isRemoteNewer, showToast);
       if (res.ok) showToast("Đã đồng bộ dữ liệu mới nhất.");
     });
 
@@ -1065,7 +1694,7 @@
       const a = document.createElement("a");
       a.href = url; a.download = `petit-planet-daily-${appState.current_game_day}.json`; a.click();
       URL.revokeObjectURL(url);
-      showToast("Đã tải file sao lưu JSON.");
+      showToast("Đã tải tệp sao lưu JSON.");
     });
 
     document.getElementById("btn-import-json").addEventListener("click", () => document.getElementById("input-import-file").click());
@@ -1075,15 +1704,14 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const imported = JSON.parse(String(reader.result));
-          if (!imported || !Array.isArray(imported.tasks)) throw new Error("invalid");
+          const imported = migrateState(JSON.parse(String(reader.result)));
           appState = imported;
           ensureDailyReset(appState);
           persistState();
           renderFullList(true);
           closeModal("modal-settings");
           showToast("Đã nạp lại dữ liệu sao lưu.");
-        } catch (_) { showToast("File sao lưu không đọc được."); }
+        } catch (_) { showToast("Tệp sao lưu không đọc được."); }
       };
       reader.readAsText(file);
       e.target.value = "";
@@ -1130,14 +1758,23 @@
       const target = Number.isFinite(targetRaw) && targetRaw > 0 ? targetRaw : null;
       const unit = document.getElementById("input-unit").value.trim() || null;
       const priority = document.getElementById("input-priority").checked;
-      if (!title) return;
+      if (!title) {
+        document.getElementById("input-title").value = "";
+        document.getElementById("input-title").reportValidity();
+        return;
+      }
+      const icon = document.getElementById("task-icon-picker").dataset.selected;
+      const tone = document.getElementById("task-tones").dataset.selected;
+      const group = appState.groups.some(({ id }) => id === selectedNewGroup) ? selectedNewGroup : appState.groups[0].id;
 
       if (editingTaskId) {
         const task = appState.tasks.find((x) => x.id === editingTaskId);
         if (task) {
           task.title = title;
           task.note = note;
-          task.group = selectedNewGroup || task.group || "chill";
+          task.group = group;
+          task.icon = icon;
+          task.tone = tone;
           task.priority = priority;
           task.target = target;
           task.unit = unit;
@@ -1162,7 +1799,7 @@
         return;
       }
 
-      appState.tasks.push({ id: `custom_${Date.now()}`, title, note, group: selectedNewGroup || "chill", priority, completed: false, progress: 0, target, unit, custom: true, edited: true });
+      appState.tasks.push({ id: `custom_${Date.now()}`, title, note, group, icon, tone, priority, completed: false, progress: 0, target, unit, custom: true, edited: true });
       closeModal("modal-add");
       window.PetitFX?.SFX.check();
       renderFullList(true);
@@ -1178,7 +1815,7 @@
       persistState();
       updateTimers();
       closeModal("modal-settings");
-      showToast(`Đã đặt giờ reset mới: ${String(appState.settings.reset_hour).padStart(2, "0")}:${String(appState.settings.reset_minute).padStart(2, "0")}.`);
+      showToast(`Đã đặt giờ bắt đầu ngày mới: ${String(appState.settings.reset_hour).padStart(2, "0")}:${String(appState.settings.reset_minute).padStart(2, "0")}.`);
     });
 
     document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => closeModal(btn.dataset.close)));
@@ -1186,8 +1823,25 @@
     window.addEventListener("resize", () => moveFilterSlider(false));
 
     document.addEventListener("keydown", (e) => {
+      const modal = document.querySelector(".modal-backdrop:not([hidden])");
+      if (modal) {
+        if (e.key === "Escape") closeModal(modal.id);
+        if (e.key === "Tab") {
+          const controls = [...modal.querySelectorAll("button, input, [tabindex='0']")]
+            .filter((control) => !control.disabled && control.getClientRects().length);
+          const first = controls[0];
+          const last = controls.at(-1);
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
       const tag = document.activeElement?.tagName;
-      if (e.key === "Escape") { document.querySelectorAll(".modal-backdrop:not([hidden])").forEach((m) => closeModal(m.id)); return; }
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       if (e.key === "1") { activeFilter = "all"; renderFullList(true); }
       else if (e.key === "2") { activeFilter = "todo"; renderFullList(true); }
@@ -1201,19 +1855,28 @@
     window.PetitFX?.CanvasFX.init();
     buildFootprintsTrack();
     bindResetDial();
-    bindEvents();
 
-    appState = loadLocal();
-    ensureDailyReset(appState);
+    try {
+      appState = loadLocal();
+    } catch (error) {
+      console.error("Unable to load checklist", { error });
+      showToast("Không mở được danh sách đã lưu. Dữ liệu gốc vẫn được giữ.");
+      return;
+    }
+    bindEvents();
+    const savedCollapsed = localStorage.getItem(COLLAPSED_KEY);
+    if (savedCollapsed !== null) collapsedGroups = new Set(JSON.parse(savedCollapsed));
     try { syncCode = normalizeSyncCode(localStorage.getItem(SYNC_CODE_KEY) || ""); } catch (_) { syncCode = ""; }
 
     const params = new URLSearchParams(location.search);
     const urlSync = normalizeSyncCode(params.get("sync") || "");
+    const joiningFromLink = urlSync && urlSync !== syncCode;
     if (urlSync) {
       saveSyncCodeLocal(urlSync);
       history.replaceState({}, "", location.pathname);
     }
 
+    updateAmbienceUI();
     updateSoundButton();
     updateSyncUI();
     renderFullList(false);
@@ -1223,19 +1886,28 @@
     playEntranceTimeline();
 
     if (syncCode && isHttp()) {
-      pullFromCloud(syncCode, { silent: !urlSync }).then((res) => {
+      pullFromCloud(syncCode, joiningFromLink ? () => true : isRemoteNewer, urlSync ? showToast : console.warn).then((res) => {
+        if (!res.ok && ensureDailyReset(appState)) {
+          writeLocal(appState);
+          renderFullList(false);
+        }
         if (urlSync && res.ok) showToast(`Đã tự động đồng bộ mã ${syncCode}.`);
       });
-    } else if (urlSync) {
-      showToast(`Đã nhận mã ${urlSync}.`);
+    } else {
+      if (ensureDailyReset(appState)) {
+        saveLocal(appState);
+        renderFullList(false);
+      }
+      if (urlSync) showToast(`Đã nhận mã ${urlSync}.`);
     }
 
     setInterval(() => {
       updateRealtimeClockAndSky();
       updateTimers();
       if (ensureDailyReset(appState)) {
+        persistState();
         renderFullList(true);
-        showToast("Đến giờ reset ngày mới, danh sách đã tự làm mới.");
+        showToast("Danh sách đã làm mới cho ngày tiếp theo.");
       }
     }, 30000);
   }
