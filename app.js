@@ -45,6 +45,7 @@
   let collapsedGroups = new Set();
   const COLLAPSED_KEY = "pp_collapsed_groups";
   const WINTER_KEY = "pp_christmas_enabled";
+  const THEME_KEY = "pp_theme";
   let toastTimer = null;
 
   let syncCode = "";
@@ -1361,7 +1362,23 @@
     });
   }
 
+  function updateThemeUI() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    const btn = document.getElementById("btn-theme");
+    const iconWrap = document.getElementById("theme-icon");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(dark));
+      btn.title = dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối";
+    }
+    if (iconWrap) {
+      iconWrap.innerHTML = renderIcon(dark ? "sun" : "moon", "ico-md");
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#161513" : "#1574b0");
+  }
+
   function updateAmbienceUI() {
+    updateThemeUI();
     const { BGM, CanvasFX } = window.PetitFX;
     const winterEnabled = localStorage.getItem(WINTER_KEY) !== "false";
     const playing = BGM.isPlaying();
@@ -1422,6 +1439,14 @@
     document.getElementById("winter-lights").innerHTML = "<span></span>".repeat(16);
     renderBgmTrackList();
     window.PetitFX?.BGM?.onChange(updateAmbienceUI);
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      const nextDark = document.documentElement.dataset.theme !== "dark";
+      if (nextDark) document.documentElement.dataset.theme = "dark";
+      else delete document.documentElement.dataset.theme;
+      try { localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light"); } catch (_) {}
+      updateThemeUI();
+      window.PetitFX?.SFX.click();
+    });
     document.getElementById("btn-winter").addEventListener("click", (e) => {
       localStorage.setItem(WINTER_KEY, String(e.currentTarget.getAttribute("aria-pressed") !== "true"));
       updateAmbienceUI();
