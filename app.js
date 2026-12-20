@@ -1364,20 +1364,64 @@
   function updateAmbienceUI() {
     const { BGM, CanvasFX } = window.PetitFX;
     const winterEnabled = localStorage.getItem(WINTER_KEY) !== "false";
+    const playing = BGM.isPlaying();
+    const track = BGM.getCurrentTrack();
     const volume = Math.round(BGM.getVolume() * 100);
     document.body.classList.toggle("is-winter", winterEnabled);
     document.getElementById("btn-winter").setAttribute("aria-pressed", String(winterEnabled));
     document.getElementById("winter-lights").hidden = !winterEnabled;
-    document.getElementById("btn-music").setAttribute("aria-pressed", String(BGM.isPlaying()));
+    const musicBtn = document.getElementById("btn-music");
+    musicBtn.setAttribute("aria-pressed", String(playing));
+    musicBtn.title = playing ? `Đang phát: ${track.title} (bấm để tắt)` : `Bật nhạc nền (${track.title})`;
+    const nextBtn = document.getElementById("btn-music-next");
+    if (nextBtn) nextBtn.hidden = !playing;
     document.getElementById("bgm-volume").value = String(volume);
     document.getElementById("bgm-volume-value").value = `${volume}%`;
+    const nowTag = document.getElementById("bgm-now-playing");
+    if (nowTag) nowTag.textContent = playing ? `♪ ${track.title}` : track.title;
+    document.querySelectorAll("#bgm-track-list .bgm-track-item").forEach((el) => {
+      const active = el.dataset.track === track.id;
+      el.classList.toggle("is-active", active);
+      el.setAttribute("aria-selected", String(active));
+    });
     CanvasFX.setWinter(winterEnabled);
+  }
+
+  function renderBgmTrackList() {
+    const list = document.getElementById("bgm-track-list");
+    if (!list || !window.PetitFX?.BGM) return;
+    const tracks = window.PetitFX.BGM.getTracks();
+    list.replaceChildren(...tracks.map((t) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.role = "option";
+      btn.className = "bgm-track-item";
+      btn.dataset.track = t.id;
+      const name = document.createElement("span");
+      name.textContent = t.title;
+      const mood = document.createElement("span");
+      mood.className = "bgm-track-mood";
+      mood.textContent = t.mood;
+      btn.append(name, mood);
+      btn.addEventListener("click", async () => {
+        try {
+          const picked = await window.PetitFX.BGM.selectTrack(t.id, true);
+          updateAmbienceUI();
+          showToast(`♪ Đang phát: ${picked.title}`);
+        } catch (_) {
+          showToast("Chưa phát được bài này, thử lại nhé.");
+        }
+      });
+      return btn;
+    }));
   }
 
   function bindAmbience() {
     document.getElementById("winter-icon").innerHTML = renderIcon("snowflake", "ico-md");
     document.getElementById("music-icon").innerHTML = renderIcon("music", "ico-md");
     document.getElementById("winter-lights").innerHTML = "<span></span>".repeat(16);
+    renderBgmTrackList();
+    window.PetitFX?.BGM?.onChange(updateAmbienceUI);
     document.getElementById("btn-winter").addEventListener("click", (e) => {
       localStorage.setItem(WINTER_KEY, String(e.currentTarget.getAttribute("aria-pressed") !== "true"));
       updateAmbienceUI();
@@ -1386,13 +1430,23 @@
       const button = e.currentTarget;
       button.disabled = true;
       try {
-        await window.PetitFX.BGM.toggle();
+        const on = await window.PetitFX.BGM.toggle();
         updateAmbienceUI();
+        if (on) showToast(`♪ Đang phát: ${window.PetitFX.BGM.getCurrentTrack().title}`);
       } catch (error) {
         console.error("Unable to start background music", { error });
         showToast("Chưa phát được nhạc nền. Hãy thử bật lại.");
       } finally {
         button.disabled = false;
+      }
+    });
+    document.getElementById("btn-music-next").addEventListener("click", async () => {
+      try {
+        const next = await window.PetitFX.BGM.nextTrack();
+        updateAmbienceUI();
+        showToast(`♪ Đang phát: ${next.title}`);
+      } catch (_) {
+        showToast("Chưa chuyển được bài nhạc.");
       }
     });
     document.getElementById("bgm-volume").addEventListener("input", (e) => {

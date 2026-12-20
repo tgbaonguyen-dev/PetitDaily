@@ -68,19 +68,37 @@
   // Music-box notes and pad chords share an audio-clock lookahead.
   const BGM = (() => {
     const volumeKey = "pp_bgm_volume";
+    const trackKey = "pp_bgm_track";
+    const TRACKS = [
+      { id: "winter", title: "Jingle Bells (Êm dịu)", mood: "Giáng Sinh", src: "audio/bgm-winter.mp3" },
+      { id: "wish", title: "Điều Ước Đêm Đông", mood: "Giáng Sinh", src: "audio/bgm-wish.mp3" },
+      { id: "reflections", title: "Phản Chiếu Mùa Đông", mood: "Thư giãn", src: "audio/bgm-reflections.mp3" },
+      { id: "bossa", title: "Bossa Quán Nhỏ", mood: "Chill", src: "audio/bgm-bossa.mp3" },
+      { id: "carefree", title: "Ngày Nắng Nhẹ", mood: "Vui tươi", src: "audio/bgm-carefree.mp3" },
+    ];
     const stored = localStorage.getItem(volumeKey);
     const savedVolume = stored === null ? NaN : Number(stored);
     let volume = Number.isFinite(savedVolume) && savedVolume >= 0 && savedVolume <= 1 ? savedVolume : 0.35;
+    const savedTrack = localStorage.getItem(trackKey);
+    let currentIndex = Math.max(0, TRACKS.findIndex((t) => t.id === savedTrack));
     let audio = null;
     let playing = false;
     let fadeRaf = 0;
+    const listeners = new Set();
+
+    function notify() {
+      listeners.forEach((fn) => { try { fn(); } catch (_) {} });
+    }
 
     function ensureAudio() {
       if (!audio) {
-        audio = new Audio("audio/bgm-winter.mp3");
-        audio.loop = true;
+        audio = new Audio(TRACKS[currentIndex].src);
         audio.preload = "none";
         audio.volume = 0;
+        audio.addEventListener("ended", () => {
+          if (!playing) return;
+          nextTrack();
+        });
       }
       return audio;
     }
@@ -101,28 +119,67 @@
 
     async function start() {
       const el = ensureAudio();
+      const wantedSrc = TRACKS[currentIndex].src;
+      if (!el.getAttribute("src") || el.getAttribute("src") !== wantedSrc) {
+        el.setAttribute("src", wantedSrc);
+        el.load();
+      }
       playing = true;
       try {
         await el.play();
-        fadeVolume(volume, 450);
+        fadeVolume(volume, 400);
+        notify();
       } catch (err) {
         playing = false;
+        notify();
         throw err;
       }
     }
 
     function stop() {
       playing = false;
+      notify();
       if (!audio) return;
       const el = audio;
-      fadeVolume(0, 350, () => {
+      fadeVolume(0, 320, () => {
         if (!playing) el.pause();
       });
+    }
+
+    async function selectTrack(id, autoPlay = true) {
+      const idx = TRACKS.findIndex((t) => t.id === id);
+      if (idx < 0) return TRACKS[currentIndex];
+      const changed = idx !== currentIndex;
+      currentIndex = idx;
+      localStorage.setItem(trackKey, TRACKS[currentIndex].id);
+      if (audio && changed) {
+        audio.pause();
+        audio.setAttribute("src", TRACKS[currentIndex].src);
+        audio.currentTime = 0;
+        audio.volume = 0;
+        audio.load();
+      }
+      if (autoPlay || playing) {
+        await start();
+      } else {
+        notify();
+      }
+      return TRACKS[currentIndex];
+    }
+
+    async function nextTrack() {
+      const next = TRACKS[(currentIndex + 1) % TRACKS.length];
+      return selectTrack(next.id, true);
     }
 
     return {
       isPlaying: () => playing,
       getVolume: () => volume,
+      getTracks: () => TRACKS.slice(),
+      getCurrentTrack: () => TRACKS[currentIndex],
+      selectTrack,
+      nextTrack,
+      onChange(fn) { listeners.add(fn); },
       setVolume(value) {
         if (!Number.isFinite(value) || value < 0 || value > 1) throw new RangeError("Music volume must be between 0 and 1.");
         volume = value;

@@ -57,6 +57,12 @@
               <span id="music-icon"></span>
               <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
             </button>
+            <button id="btn-music-next" class="hero-circle-btn" type="button" aria-label="Chuyển bài nhạc tiếp theo" title="Đổi bài nhạc" hidden>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                <line x1="19" y1="5" x2="19" y2="19"></line>
+              </svg>
+            </button>
             <button id="btn-sound" class="hero-circle-btn" type="button" aria-label="Âm thanh hiệu ứng" title="Âm thanh hiệu ứng" aria-pressed="true">
               <i id="icon-sound-on" data-ui-icon="volume-2" class="ico-sm"></i>
               <i id="icon-sound-off" data-ui-icon="volume-x" class="ico-sm" hidden></i>
@@ -357,10 +363,14 @@
           </div>
         </div>
 
-        <label class="field music-volume">
-          <span class="field-label">Âm lượng nhạc nền <output id="bgm-volume-value" for="bgm-volume">35%</output></span>
-          <input id="bgm-volume" type="range" min="0" max="100" value="35" />
-        </label>
+        <div class="field music-volume">
+          <div class="music-volume-head">
+            <span class="field-label">Nhạc nền <output id="bgm-volume-value" for="bgm-volume">35%</output></span>
+            <span id="bgm-now-playing" class="music-now-tag"></span>
+          </div>
+          <input id="bgm-volume" type="range" min="0" max="100" value="35" aria-label="Âm lượng nhạc nền" />
+          <div id="bgm-track-list" class="bgm-track-list" role="listbox" aria-label="Danh sách bài nhạc"></div>
+        </div>
         <div class="modal-footer">
           <div class="backup-row">
             <button id="btn-export-json" type="button" class="gameta-btn gameta-btn-soft">Xuất JSON</button>
