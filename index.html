@@ -184,8 +184,16 @@
           <input id="input-note" type="text" maxlength="160" spellcheck="false" autocomplete="off" placeholder="Vị trí, phần thưởng hoặc giờ cần làm" />
         </label>
         <div class="field">
-          <span class="field-label">Mục lớn</span>
-          <div class="group-pills" id="group-pills" role="group" aria-label="Chọn mục lớn"></div>
+          <span class="field-label" id="group-select-label">Mục lớn</span>
+          <div class="pp-select" id="group-dropdown">
+            <button type="button" class="pp-select-trigger" id="group-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="group-select-label group-select-value">
+              <span class="pp-select-current" id="group-select-value"></span>
+              <span class="pp-select-chevron" aria-hidden="true">
+                <i data-ui-icon="chevron-down" class="ico-sm"></i>
+              </span>
+            </button>
+            <div class="pp-select-menu" id="group-pills" role="listbox" aria-labelledby="group-select-label" hidden></div>
+          </div>
         </div>
         <div id="task-icon-picker" class="field"></div>
         <div class="field">

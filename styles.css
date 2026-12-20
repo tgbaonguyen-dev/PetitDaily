@@ -590,15 +590,55 @@ button:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 2px;
 .field input:focus { outline: none; border-color: var(--gold-deep); }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-.group-pills {
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;
-  background: #ffffff; padding: 4px; border-radius: 14px; border: 1px solid var(--border-card);
+.pp-select { position: relative; }
+.pp-select-trigger {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px; border-radius: 14px;
+  border: 1.5px solid #d9d2b4; background: #ffffff; color: var(--ink-primary);
+  font-size: 14px; font-weight: 700; text-align: left;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
 }
-.group-pill {
-  padding: 7px 6px; border-radius: 10px; border: none; background: transparent;
-  color: var(--ink-body); font-size: 13px; font-weight: 700;
+.pp-select-trigger:hover { border-color: #c8be98; }
+.pp-select.is-open .pp-select-trigger,
+.pp-select-trigger:focus-visible {
+  outline: none;
+  border-color: var(--gold-deep);
+  box-shadow: 0 0 0 3px rgba(240, 200, 101, 0.24);
 }
-.group-pill[aria-pressed="true"] { background: var(--ink-primary); color: #ffffff; }
+.pp-select-current {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pp-select-chevron {
+  display: inline-flex; color: var(--ink-muted); flex-shrink: 0;
+  transition: transform 160ms ease;
+}
+.pp-select.is-open .pp-select-chevron { transform: rotate(180deg); color: var(--ink-primary); }
+
+.pp-select-menu {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 25;
+  background: #ffffff; border: 1.5px solid #dcd5b8; border-radius: 16px;
+  padding: 5px; max-height: 224px; overflow-y: auto;
+  box-shadow: 0 12px 28px rgba(52, 49, 42, 0.14);
+  display: flex; flex-direction: column; gap: 3px;
+}
+.pp-select-option {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 11px; border: none; border-radius: 11px;
+  background: transparent; color: var(--ink-primary);
+  font-size: 13.5px; font-weight: 600; text-align: left;
+  transition: background-color 120ms ease;
+}
+.pp-select-option:hover { background: var(--surface-shelf); }
+.pp-select-option[aria-selected="true"] {
+  background: #fff3cc; color: var(--ink-primary); font-weight: 700;
+}
+.pp-select-option-main {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pp-select-check { color: var(--gold-deep); flex-shrink: 0; display: inline-flex; }
 
 .pp-checkbox { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink-primary); cursor: pointer; }
 .pp-checkbox input { position: absolute; opacity: 0; width: 0; height: 0; }

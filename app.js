@@ -1032,18 +1032,54 @@
     options.scrollTop = selected.offsetTop - options.clientHeight / 2 + selected.offsetHeight / 2;
   }
 
+  function setGroupDropdownOpen(open) {
+    const wrap = document.getElementById("group-dropdown");
+    const trigger = document.getElementById("group-select-trigger");
+    const menu = document.getElementById("group-pills");
+    if (!wrap || !trigger || !menu) return;
+    wrap.classList.toggle("is-open", open);
+    trigger.setAttribute("aria-expanded", String(open));
+    menu.hidden = !open;
+  }
+
+  function updateGroupDropdownValue() {
+    const val = document.getElementById("group-select-value");
+    if (!val) return;
+    const current = appState.groups.find((g) => g.id === selectedNewGroup) || appState.groups[0];
+    if (!current) return;
+    selectedNewGroup = current.id;
+    val.innerHTML = `${renderIcon(current.icon, "ico-sm")}<span></span>`;
+    val.querySelector("span").textContent = current.label;
+  }
+
   function renderGroupPills() {
-    const pills = document.getElementById("group-pills");
-    pills.replaceChildren(...appState.groups.map((group) => {
-      const pill = document.createElement("button");
-      pill.type = "button";
-      pill.dataset.group = group.id;
-      pill.className = "group-pill";
-      pill.innerHTML = renderIcon(group.icon, "ico-sm");
-      pill.append(group.label);
-      pill.setAttribute("aria-pressed", String(group.id === selectedNewGroup));
-      return pill;
+    const menu = document.getElementById("group-pills");
+    updateGroupDropdownValue();
+    menu.replaceChildren(...appState.groups.map((group) => {
+      const selected = group.id === selectedNewGroup;
+      const opt = document.createElement("button");
+      opt.type = "button";
+      opt.role = "option";
+      opt.dataset.group = group.id;
+      opt.className = "pp-select-option";
+      opt.setAttribute("aria-selected", String(selected));
+      const main = document.createElement("span");
+      main.className = "pp-select-option-main";
+      main.innerHTML = renderIcon(group.icon, "ico-sm");
+      const label = document.createElement("span");
+      label.textContent = group.label;
+      main.appendChild(label);
+      opt.appendChild(main);
+      if (selected) {
+        const chk = document.createElement("span");
+        chk.className = "pp-select-check";
+        chk.innerHTML = `<i data-ui-icon="check" class="ico-xs"></i>`;
+        opt.appendChild(chk);
+      }
+      return opt;
     }));
+    setGroupDropdownOpen(false);
+    refreshIcons();
   }
 
   function openGroupModal(id) {
@@ -1070,14 +1106,19 @@
 
   function bindGroupEditor() {
     buildPickers();
+    document.getElementById("group-select-trigger").addEventListener("click", () => {
+      const wrap = document.getElementById("group-dropdown");
+      setGroupDropdownOpen(!wrap.classList.contains("is-open"));
+    });
     document.getElementById("group-pills").addEventListener("click", (e) => {
-      const pill = e.target.closest(".group-pill");
-      if (!pill) return;
-      selectedNewGroup = pill.dataset.group;
-      e.currentTarget.querySelectorAll(".group-pill").forEach((item) => {
-        item.setAttribute("aria-pressed", String(item === pill));
-      });
+      const opt = e.target.closest(".pp-select-option");
+      if (!opt) return;
+      selectedNewGroup = opt.dataset.group;
+      renderGroupPills();
       window.PetitFX.SFX.click();
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#group-dropdown")) setGroupDropdownOpen(false);
     });
     document.getElementById("btn-add-group").addEventListener("click", () => openGroupModal(null));
     document.getElementById("form-group").addEventListener("submit", (e) => {
