@@ -20,7 +20,6 @@
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/Flip.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
   <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
@@ -32,6 +31,7 @@
       <div class="hero-shooting-star" aria-hidden="true"></div>
       <div class="hero-shooting-star is-second" aria-hidden="true"></div>
 
+      <div id="winter-lights" class="winter-lights" aria-hidden="true" hidden></div>
       <div class="hero-hud">
         <div class="hero-top-row">
           <div class="brand-title-row">
@@ -50,16 +50,23 @@
           </div>
 
           <div class="hero-actions">
-            <button id="btn-sound" class="hero-circle-btn" type="button" aria-label="Bật hoặc tắt âm thanh" title="Âm thanh">
-              <i id="icon-sound-on" data-lucide="volume-2" class="ico-sm"></i>
-              <i id="icon-sound-off" data-lucide="volume-x" class="ico-sm" hidden></i>
+            <button id="btn-winter" class="hero-circle-btn" type="button" aria-label="Hiệu ứng Giáng Sinh" title="Hiệu ứng Giáng Sinh" aria-pressed="false">
+              <span id="winter-icon"></span>
+            </button>
+            <button id="btn-music" class="hero-circle-btn music-btn" type="button" aria-label="Nhạc nền" title="Nhạc nền" aria-pressed="false">
+              <span id="music-icon"></span>
+              <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+            <button id="btn-sound" class="hero-circle-btn" type="button" aria-label="Âm thanh hiệu ứng" title="Âm thanh hiệu ứng" aria-pressed="true">
+              <i id="icon-sound-on" data-ui-icon="volume-2" class="ico-sm"></i>
+              <i id="icon-sound-off" data-ui-icon="volume-x" class="ico-sm" hidden></i>
             </button>
             <button id="btn-sync" class="hero-google-btn" type="button" title="Đồng bộ tiến độ giữa các thiết bị bằng mã">
-              <i id="sync-btn-icon" data-lucide="cloud" class="ico-sm"></i>
+              <i id="sync-btn-icon" data-ui-icon="cloud" class="ico-sm"></i>
               <span id="btn-sync-label">Đồng bộ</span>
             </button>
             <button id="btn-settings" class="hero-circle-btn" type="button" aria-label="Cài đặt" title="Cài đặt">
-              <i data-lucide="settings" class="ico-sm"></i>
+              <i data-ui-icon="settings" class="ico-sm"></i>
             </button>
           </div>
         </div>
@@ -83,7 +90,7 @@
           <div class="timer-plate">
             <div class="timer-notch" aria-hidden="true"></div>
             <div class="timer-item">
-              <span class="timer-name" id="reset-label">Reset ngày mới (05:00)</span>
+              <span class="timer-name" id="reset-label">Ngày mới bắt đầu (05:00)</span>
               <strong class="timer-value" id="reset-countdown">--g --p</strong>
             </div>
             <div class="timer-divider" aria-hidden="true"></div>
@@ -116,7 +123,7 @@
         <div class="fp-inline-wrap">
           <div class="fp-inline-head">
             <span class="fp-inline-title">
-              <i data-lucide="footprints" class="ico-sm"></i>
+              <i data-ui-icon="footprints" class="ico-sm"></i>
               Dấu Chân Hàng Ngày (9 vòng)
             </span>
             <strong id="fp-track-score" class="fp-score-txt">0 / 2.300 Dấu Chân</strong>
@@ -130,24 +137,29 @@
 
         <div class="toolbar-right">
           <button id="btn-reset-day" class="gameta-btn gameta-btn-soft" type="button">
-            <i data-lucide="rotate-ccw" class="ico-xs"></i>
+            <i data-ui-icon="rotate-ccw" class="ico-xs"></i>
             <span>Đặt lại ngày</span>
           </button>
           <button id="btn-add-task" class="gameta-btn gameta-btn-gold" type="button">
-            <i data-lucide="plus" class="ico-sm"></i>
+            <i data-ui-icon="plus" class="ico-sm"></i>
             <span>Thêm việc</span>
+          </button>
+          <button id="btn-add-group" class="gameta-btn gameta-btn-soft" type="button">
+            <i data-ui-icon="plus" class="ico-sm"></i>
+            <span>Thêm mục</span>
           </button>
         </div>
       </div>
     </section>
 
     <!-- Main Checklist Shelves -->
+    <p id="drag-help" class="sr-only">Dùng mũi tên lên xuống để đổi thứ tự, trái phải để chuyển mục.</p>
     <main id="checklist-container" class="checklist-main" aria-live="polite"></main>
 
-    <!-- Toast -->
-    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
-      <span id="toast-message"></span>
-    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-message"></span>
   </div>
 
   <!-- Add Task Modal (pure flat gameta.gg style) -->
@@ -159,7 +171,7 @@
           <h2 id="modal-add-title">Thêm việc mới</h2>
         </div>
         <button class="modal-close" type="button" data-close="modal-add" aria-label="Đóng">
-          <i data-lucide="x" class="ico-sm"></i>
+          <i data-ui-icon="x" class="ico-sm"></i>
         </button>
       </div>
       <form id="form-add-task" class="modal-form">
@@ -172,13 +184,13 @@
           <input id="input-note" type="text" maxlength="160" spellcheck="false" autocomplete="off" placeholder="Vị trí, phần thưởng hoặc giờ cần làm" />
         </label>
         <div class="field">
-          <span class="field-label">Nhóm</span>
-          <div class="group-pills" id="group-pills" role="radiogroup" aria-label="Chọn nhóm">
-            <button type="button" class="group-pill" data-group="core">Cốt lõi</button>
-            <button type="button" class="group-pill" data-group="stars">Dấu Chân</button>
-            <button type="button" class="group-pill" data-group="shops">Cửa hàng</button>
-            <button type="button" class="group-pill is-active" data-group="chill">Thư giãn</button>
-          </div>
+          <span class="field-label">Mục lớn</span>
+          <div class="group-pills" id="group-pills" role="group" aria-label="Chọn mục lớn"></div>
+        </div>
+        <div id="task-icon-picker" class="field"></div>
+        <div class="field">
+          <span class="field-label">Màu huy hiệu</span>
+          <div id="task-tones" class="tone-options" role="group" aria-label="Màu huy hiệu"></div>
         </div>
         <div class="field-row">
           <label class="field">
@@ -193,18 +205,50 @@
         <label class="pp-checkbox">
           <input id="input-priority" type="checkbox" />
           <span class="pp-checkbox-box" aria-hidden="true">
-            <i data-lucide="check" class="ico-xs"></i>
+            <i data-ui-icon="check" class="ico-xs"></i>
           </span>
           <span>Đánh dấu ưu tiên</span>
         </label>
         <div class="modal-footer">
           <button id="btn-delete-task" type="button" class="gameta-btn gameta-btn-danger-soft" hidden>
-            <i data-lucide="trash-2" class="ico-xs"></i>
+            <i data-ui-icon="trash-2" class="ico-xs"></i>
             <span>Xóa việc</span>
           </button>
           <div class="modal-actions">
             <button type="button" class="gameta-btn gameta-btn-soft" data-close="modal-add">Hủy</button>
             <button id="btn-save-task" type="submit" class="gameta-btn gameta-btn-gold">Lưu việc</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <template id="icon-picker-template">
+    <span class="field-label">Biểu tượng</span>
+    <div class="icon-options" role="group" aria-label="Chọn biểu tượng"></div>
+    <output class="picker-selection" aria-live="polite"></output>
+  </template>
+
+  <div id="modal-group" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-group-title">
+      <div class="modal-head">
+        <h2 id="modal-group-title">Thêm mục mới</h2>
+        <button class="modal-close" type="button" data-close="modal-group" aria-label="Đóng">
+          <i data-ui-icon="x" class="ico-sm"></i>
+        </button>
+      </div>
+      <form id="form-group" class="modal-form">
+        <label class="field">
+          <span class="field-label">Tên mục</span>
+          <input id="input-group-label" type="text" maxlength="60" autocomplete="off" required />
+        </label>
+        <div id="group-icon-picker" class="field"></div>
+        <p id="group-delete-message" class="settings-hint" role="status" hidden></p>
+        <div class="modal-footer">
+          <button id="btn-delete-group" class="gameta-btn gameta-btn-danger-soft" type="button" hidden>Xóa mục</button>
+          <div class="modal-actions">
+            <button class="gameta-btn gameta-btn-soft" type="button" data-close="modal-group">Hủy</button>
+            <button id="btn-save-group" class="gameta-btn gameta-btn-gold" type="submit">Lưu mục</button>
           </div>
         </div>
       </form>
@@ -220,7 +264,7 @@
           <h2 id="modal-sync-title">Đồng bộ bằng mã</h2>
         </div>
         <button class="modal-close" type="button" data-close="modal-sync" aria-label="Đóng">
-          <i data-lucide="x" class="ico-sm"></i>
+          <i data-ui-icon="x" class="ico-sm"></i>
         </button>
       </div>
       <div class="modal-form">
@@ -229,7 +273,7 @@
             Tạo mã đồng bộ để dùng chung tiến độ giữa máy tính và điện thoại, không cần tạo tài khoản.
           </p>
           <button id="btn-sync-create" type="button" class="gameta-btn gameta-btn-gold sync-full-btn">
-            <i data-lucide="sparkles" class="ico-sm"></i>
+            <i data-ui-icon="sparkles" class="ico-sm"></i>
             <span>Tạo mã đồng bộ mới</span>
           </button>
 
@@ -249,15 +293,15 @@
               <span id="sync-status-badge" class="oauth-badge is-connected">Đã kết nối</span>
             </div>
             <div id="sync-code-display" class="sync-code-value">PP-XXXX-XXXX</div>
-            <p class="settings-hint">Giữ mã này hoặc gửi link sang điện thoại để mở là tự đồng bộ.</p>
+            <p class="settings-hint">Giữ mã này hoặc gửi liên kết sang điện thoại để mở là tự đồng bộ.</p>
             <div class="sync-copy-row">
               <button id="btn-sync-copy-code" type="button" class="gameta-btn gameta-btn-gold">
-                <i data-lucide="copy" class="ico-xs"></i>
+                <i data-ui-icon="copy" class="ico-xs"></i>
                 <span>Sao chép mã</span>
               </button>
               <button id="btn-sync-copy-link" type="button" class="gameta-btn gameta-btn-soft">
-                <i data-lucide="link" class="ico-xs"></i>
-                <span>Sao chép link</span>
+                <i data-ui-icon="link" class="ico-xs"></i>
+                <span>Sao chép liên kết</span>
               </button>
             </div>
           </div>
@@ -280,17 +324,17 @@
           <h2 id="modal-settings-title">Cài đặt</h2>
         </div>
         <button class="modal-close" type="button" data-close="modal-settings" aria-label="Đóng">
-          <i data-lucide="x" class="ico-sm"></i>
+          <i data-ui-icon="x" class="ico-sm"></i>
         </button>
       </div>
       <form id="form-settings" class="modal-form">
         <div class="reset-clock-box">
           <div class="reset-clock-info">
-            <span class="field-label">Giờ reset hằng ngày</span>
+            <span class="field-label">Giờ bắt đầu ngày mới</span>
             <p class="settings-hint">Kéo nút vàng trên đồng hồ 24h hoặc gõ giờ:phút.</p>
             <input id="input-reset-time" type="time" value="05:00" class="reset-time-input" />
           </div>
-          <div id="reset-dial-wrap" class="reset-dial-wrap" title="Kéo để chỉnh giờ reset">
+          <div id="reset-dial-wrap" class="reset-dial-wrap" title="Kéo để chỉnh giờ bắt đầu ngày mới">
             <svg id="reset-dial-svg" viewBox="0 0 150 150" width="128" height="128" aria-hidden="true">
               <circle cx="75" cy="75" r="66" fill="#ffffff" stroke="#e5e0c2" stroke-width="2.5" />
               <circle cx="75" cy="75" r="52" fill="none" stroke="#f0ebd6" stroke-width="8" />
@@ -305,6 +349,10 @@
           </div>
         </div>
 
+        <label class="field music-volume">
+          <span class="field-label">Âm lượng nhạc nền <output id="bgm-volume-value" for="bgm-volume">35%</output></span>
+          <input id="bgm-volume" type="range" min="0" max="100" value="35" />
+        </label>
         <div class="modal-footer">
           <div class="backup-row">
             <button id="btn-export-json" type="button" class="gameta-btn gameta-btn-soft">Xuất JSON</button>
@@ -329,7 +377,7 @@
           <h2 id="modal-reset-title">Đặt lại ngày hôm nay?</h2>
         </div>
         <button class="modal-close" type="button" data-close="modal-reset" aria-label="Đóng">
-          <i data-lucide="x" class="ico-sm"></i>
+          <i data-ui-icon="x" class="ico-sm"></i>
         </button>
       </div>
       <div class="modal-form">
@@ -344,6 +392,7 @@
     </div>
   </div>
 
+  <script src="icons.js" defer></script>
   <script src="fx.js" defer></script>
   <script src="app.js" defer></script>
 </body>
