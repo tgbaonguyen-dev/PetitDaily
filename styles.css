@@ -776,41 +776,108 @@ body.is-dragging-card, body.is-dragging-card * { cursor: grabbing !important; us
   will-change: transform;
   opacity: 0.96;
 }
+.task-section {
+  position: relative;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, box-shadow 200ms ease, outline-color 180ms ease;
+}
 .is-reordering .task-card:not(.is-dragging):hover { outline: none; }
 .task-section.is-drop-target {
   outline: 3px solid var(--gold);
   outline-offset: -2px;
-  background: #f5f3df;
+  background: #f8f5dd;
+  transform: scale(1.012);
+  box-shadow: 0 12px 30px rgba(210, 160, 35, 0.26);
+  z-index: 4;
+}
+.task-section.is-drop-target::before {
+  content: "Thả vào mục này";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gold);
+  color: var(--ink-primary);
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 12px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(52, 49, 42, 0.16);
+  pointer-events: none;
+  animation: dropBadgePop 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes dropBadgePop {
+  from { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.88); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 }
 .task-section.is-drop-append .section-header { border-bottom: 2px solid var(--gold-deep); }
 .task-card[data-drop-edge]::after {
-  content: ""; position: absolute; inset-block: 6px; width: 5px; border-radius: 999px;
-  background: var(--gold-deep); box-shadow: 0 0 0 2px #fffdf5; pointer-events: none; z-index: 4;
+  content: ""; position: absolute; inset-block: 5px; width: 5px; border-radius: 999px;
+  background: var(--gold-deep); box-shadow: 0 0 0 2px #fffdf5, 0 0 10px rgba(240, 200, 101, 0.85);
+  pointer-events: none; z-index: 4;
+  animation: dropEdgePulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes dropEdgePulse {
+  from { opacity: 0.78; transform: scaleY(0.95); }
+  to   { opacity: 1; transform: scaleY(1); }
 }
 .task-card[data-drop-edge="before"]::after { left: -9px; }
 .task-card[data-drop-edge="after"]::after { right: -9px; }
 .section-drop-zone {
-  grid-column: 1 / -1; margin: 0; padding: 9px 12px; border: 1px dashed var(--border-dotted);
-  border-radius: 12px; color: var(--ink-muted); font-size: 12.5px; text-align: center;
+  grid-column: 1 / -1; margin: 0; padding: 14px 12px; border: 2px dashed var(--border-dotted);
+  border-radius: 14px; color: var(--ink-muted); font-size: 13px; font-weight: 600; text-align: center;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
-.is-drop-append .section-drop-zone { border-color: var(--gold-deep); background: #fff3ce; }
+.is-drop-append .section-drop-zone { border-color: var(--gold-deep); background: #fff3ce; color: var(--ink-primary); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Winter accents stay within the Starsea banner. */
-.winter-lights {
-  position: absolute; inset: 0 10px auto;
-  display: flex; justify-content: space-around; padding-top: 4px;
-  border-top: 1px solid #fffdf55e;
+/* Cozy Christmas / Winter atmosphere (toggled via body.is-winter) */
+body.is-winter {
+  background-image: radial-gradient(circle at 18% 0%, rgba(196, 232, 255, 0.42) 0%, transparent 45%),
+                    radial-gradient(circle at 86% 6%, rgba(255, 235, 195, 0.36) 0%, transparent 40%);
+}
+body.is-winter .hero-banner {
+  padding-top: 28px;
+}
+body.is-winter .hero-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 10px;
+  background: radial-gradient(circle at 12px 0, rgba(255, 255, 255, 0.88) 7px, transparent 8px) repeat-x;
+  background-size: 24px 10px;
+  opacity: 0.72;
   pointer-events: none;
+  z-index: 3;
+}
+.winter-lights {
+  position: absolute; inset: 4px 12px auto;
+  display: flex; justify-content: space-around; align-items: flex-start;
+  padding-top: 5px;
+  border-top: 1.5px solid rgba(30, 58, 42, 0.45);
+  pointer-events: none;
+  z-index: 4;
 }
 .winter-lights span {
-  width: 5px; height: 6px; border-radius: 2px 2px 50% 50%; background: #ffe0a0;
-  box-shadow: 0 0 5px #ffe0a080;
-  animation: winter-twinkle 3.8s ease-in-out infinite alternate;
+  position: relative;
+  width: 8px; height: 11px; border-radius: 3px 3px 50% 50%;
+  background: #ffe066;
+  box-shadow: 0 0 10px 2px rgba(255, 224, 102, 0.78);
+  animation: winter-twinkle 2.4s ease-in-out infinite alternate;
 }
-.winter-lights span:nth-child(3n) { animation-delay: -1.8s; }
-.winter-lights span:nth-child(3n + 1) { animation-delay: -2.6s; background: #fff5d6; }
-@keyframes winter-twinkle { from { opacity: .55; } to { opacity: 1; } }
+.winter-lights span::before {
+  content: "";
+  position: absolute; top: -3px; left: 2px; width: 4px; height: 3px;
+  border-radius: 1px; background: #2d4a38;
+}
+.winter-lights span:nth-child(4n + 1) { background: #ff6b6b; box-shadow: 0 0 11px 2px rgba(255, 107, 107, 0.82); animation-delay: -0.4s; }
+.winter-lights span:nth-child(4n + 2) { background: #ffe066; box-shadow: 0 0 11px 2px rgba(255, 224, 102, 0.85); animation-delay: -1.1s; }
+.winter-lights span:nth-child(4n + 3) { background: #69db7c; box-shadow: 0 0 11px 2px rgba(105, 219, 124, 0.8); animation-delay: -1.7s; }
+.winter-lights span:nth-child(4n)     { background: #74c0fc; box-shadow: 0 0 11px 2px rgba(116, 192, 252, 0.85); animation-delay: -2.2s; }
+.winter-lights span:nth-child(odd)    { margin-top: 2px; }
+@keyframes winter-twinkle {
+  0%   { opacity: 0.48; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1.08); }
+}
 .hero-circle-btn[aria-pressed="true"] { background: #fff0c4; }
 .music-btn { position: relative; }
 .music-bars { display: none; position: absolute; right: 3px; bottom: 7px; align-items: end; gap: 1px; height: 8px; }

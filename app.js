@@ -1308,9 +1308,24 @@
       const wasActive = drag.active;
       const target = wasActive ? findDropTarget(e.clientX, e.clientY, drag.card) : null;
       const id = drag.card.dataset.id;
+      const dropX = e.clientX;
+      const dropY = e.clientY;
       clearDrag();
       if (wasActive) suppressCardClickUntil = Date.now() + 180;
-      if (target) moveTask(id, target);
+      if (target) {
+        if (collapsedGroups.delete(target.group)) {
+          localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsedGroups]));
+        }
+        const didMove = moveTask(id, target);
+        if (didMove) {
+          window.PetitFX?.SFX.click();
+          window.PetitFX?.CanvasFX.burst(dropX, dropY, { count: 14 });
+          const landed = container.querySelector(`.task-card[data-id="${id}"]`);
+          if (landed && hasGsap() && !reducedMotion()) {
+            gsap.fromTo(landed, { scale: 0.94 }, { scale: 1, duration: 0.38, ease: "back.out(1.8)" });
+          }
+        }
+      }
     });
     const cancelPointerDrag = (e) => {
       if (drag?.pointer === e.pointerId) clearDrag();
@@ -1350,6 +1365,7 @@
     const { BGM, CanvasFX } = window.PetitFX;
     const winterEnabled = localStorage.getItem(WINTER_KEY) !== "false";
     const volume = Math.round(BGM.getVolume() * 100);
+    document.body.classList.toggle("is-winter", winterEnabled);
     document.getElementById("btn-winter").setAttribute("aria-pressed", String(winterEnabled));
     document.getElementById("winter-lights").hidden = !winterEnabled;
     document.getElementById("btn-music").setAttribute("aria-pressed", String(BGM.isPlaying()));

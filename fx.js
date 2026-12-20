@@ -173,14 +173,21 @@
     function reconcileSnow() {
       if (!ctx) return;
       const snowing = winter && !motion.matches;
-      flakes = snowing ? Array.from({ length: Math.min(52, Math.max(24, Math.round(width / 23))) }, (_, i) => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: 0.8 + Math.random() * 1.6,
-        speed: 16 + Math.random() * 25,
-        phase: Math.random() * Math.PI * 2,
-        crystal: i % 7 === 0,
-      })) : [];
+      const count = Math.min(105, Math.max(48, Math.round(width / 13)));
+      flakes = snowing ? Array.from({ length: count }, (_, i) => {
+        const layer = i % 10 === 0 ? 2 : i % 3 === 0 ? 1 : 0; // 0=far, 1=mid, 2=foreground crystal
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          layer,
+          radius: layer === 2 ? 4.4 + Math.random() * 2.8 : layer === 1 ? 2.4 + Math.random() * 1.8 : 1.3 + Math.random() * 1.2,
+          speed: layer === 2 ? 34 + Math.random() * 22 : layer === 1 ? 22 + Math.random() * 18 : 13 + Math.random() * 12,
+          drift: layer === 2 ? 22 : layer === 1 ? 15 : 9,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.9,
+        };
+      }) : [];
       if (motion.matches) particles.length = 0;
       if (flakes.length || particles.length) ensureRunning();
       else {
@@ -197,29 +204,55 @@
       reconcileSnow();
     }
 
+    function drawCrystal(x, y, r, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const ex = Math.cos(a) * r;
+        const ey = Math.sin(a) * r;
+        ctx.moveTo(0, 0);
+        ctx.lineTo(ex, ey);
+        // Tiny crystalline V-branch at 62% along each arm
+        const bx = ex * 0.62;
+        const by = ey * 0.62;
+        const branch = r * 0.34;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a + 0.65) * branch, by + Math.sin(a + 0.65) * branch);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a - 0.65) * branch, by + Math.sin(a - 0.65) * branch);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawSnow(seconds, time) {
       ctx.save();
-      ctx.fillStyle = "#fffdf5";
-      ctx.strokeStyle = "#fffdf5";
-      ctx.lineWidth = 0.8;
+      const gust = Math.sin(time / 4800) * 10;
       for (const flake of flakes) {
         flake.y += flake.speed * seconds;
-        flake.x += (6 + 12 * Math.sin(time / 1700 + flake.phase)) * seconds;
-        if (flake.y > height + 8) flake.y = -8;
-        if (flake.x > width + 8) flake.x = -8;
-        if (flake.x < -8) flake.x = width + 8;
-        ctx.globalAlpha = 0.25 + flake.radius * 0.15;
-        ctx.beginPath();
-        if (flake.crystal) {
-          for (let i = 0; i < 3; i++) {
-            const angle = i * Math.PI / 3;
-            const dx = Math.cos(angle) * (flake.radius + 1.5);
-            const dy = Math.sin(angle) * (flake.radius + 1.5);
-            ctx.moveTo(flake.x - dx, flake.y - dy);
-            ctx.lineTo(flake.x + dx, flake.y + dy);
-          }
-          ctx.stroke();
+        flake.x += (gust + 7 + flake.drift * Math.sin(time / 1600 + flake.phase)) * seconds;
+        flake.rot += flake.vrot * seconds;
+        if (flake.y > height + 12) { flake.y = -12; flake.x = Math.random() * width; }
+        if (flake.x > width + 12) flake.x = -12;
+        if (flake.x < -12) flake.x = width + 12;
+
+        if (flake.layer === 2) {
+          ctx.globalAlpha = 0.82;
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.35;
+          ctx.lineCap = "round";
+          ctx.shadowColor = "rgba(56, 130, 196, 0.55)";
+          ctx.shadowBlur = 4;
+          drawCrystal(flake.x, flake.y, flake.radius, flake.rot);
         } else {
+          ctx.shadowColor = "rgba(56, 130, 196, 0.42)";
+          ctx.shadowBlur = flake.layer === 1 ? 4 : 2;
+          ctx.fillStyle = "#ffffff";
+          ctx.globalAlpha = flake.layer === 1 ? 0.85 : 0.6;
+          ctx.beginPath();
           ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
           ctx.fill();
         }
