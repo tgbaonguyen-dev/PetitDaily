@@ -1703,28 +1703,57 @@
   }
 
   // ===== Custom Page & Hero Background Images =====
-  function compressImageFile(file, maxWidth, quality = 0.84) {
+  function compressImageFile(file, maxWidth, quality = 0.9) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error("read failed"));
       reader.onload = () => {
+        const rawUrl = String(reader.result);
         const img = new Image();
         img.onerror = () => reject(new Error("decode failed"));
         img.onload = () => {
-          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-          const w = Math.max(1, Math.round(img.width * scale));
-          const h = Math.max(1, Math.round(img.height * scale));
+          // Keep small crisp images untouched without lossy re-encoding
+          if (img.naturalWidth <= maxWidth && file.size <= 550 * 1024) {
+            resolve(rawUrl);
+            return;
+          }
+          const scale = img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
+          const w = Math.max(1, Math.round(img.naturalWidth * scale));
+          const h = Math.max(1, Math.round(img.naturalHeight * scale));
           const canvas = document.createElement("canvas");
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL("image/jpeg", quality));
+          const webp = canvas.toDataURL("image/webp", quality);
+          resolve(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality));
         };
-        img.src = String(reader.result);
+        img.src = rawUrl;
       };
       reader.readAsDataURL(file);
     });
+  }
+
+  function applyBgLayer(layerId, imgId, dataUrl, softMinWidth) {
+    const layer = document.getElementById(layerId);
+    const img = document.getElementById(imgId);
+    if (!layer || !img) return;
+    if (!dataUrl) {
+      layer.hidden = true;
+      img.removeAttribute("src");
+      img.classList.remove("is-soft-upscale");
+      return;
+    }
+    img.onload = () => {
+      // Gently smooth small upscaled images so they fill edge-to-edge without blocky pixelation
+      const needsSoft = img.naturalWidth > 0 && img.naturalWidth < softMinWidth;
+      img.classList.toggle("is-soft-upscale", needsSoft);
+    };
+    if (img.getAttribute("src") !== dataUrl) img.src = dataUrl;
+    else if (img.complete) img.classList.toggle("is-soft-upscale", img.naturalWidth > 0 && img.naturalWidth < softMinWidth);
+    layer.hidden = false;
   }
 
   function applyCustomBackgrounds() {
@@ -1735,28 +1764,12 @@
       heroBg = localStorage.getItem(HERO_BG_KEY) || "";
     } catch (_) {}
 
-    const dark = document.documentElement.dataset.theme === "dark";
-    if (pageBg) {
-      const scrim = dark
-        ? "linear-gradient(rgba(16, 15, 13, 0.56), rgba(16, 15, 13, 0.62))"
-        : "linear-gradient(rgba(228, 226, 207, 0.42), rgba(228, 226, 207, 0.48))";
-      document.body.classList.add("has-custom-bg");
-      document.body.style.backgroundImage = `${scrim}, url("${pageBg}")`;
-    } else {
-      document.body.classList.remove("has-custom-bg");
-      document.body.style.backgroundImage = "";
-    }
+    document.body.classList.toggle("has-custom-bg", Boolean(pageBg));
+    applyBgLayer("page-bg-layer", "page-bg-img", pageBg, 960);
 
     const hero = document.getElementById("hero-banner");
-    if (hero) {
-      if (heroBg) {
-        hero.classList.add("has-custom-hero-bg");
-        hero.style.backgroundImage = `linear-gradient(135deg, rgba(10, 26, 48, 0.56), rgba(10, 26, 48, 0.34)), url("${heroBg}")`;
-      } else {
-        hero.classList.remove("has-custom-hero-bg");
-        hero.style.backgroundImage = "";
-      }
-    }
+    if (hero) hero.classList.toggle("has-custom-hero-bg", Boolean(heroBg));
+    applyBgLayer("hero-bg-layer", "hero-bg-img", heroBg, 720);
 
     const pThumb = document.getElementById("preview-page-bg");
     const pStatus = document.getElementById("status-page-bg");
@@ -1782,7 +1795,7 @@
         e.target.value = "";
         if (!file) return;
         try {
-          const dataUrl = await compressImageFile(file, maxW, 0.84);
+          const dataUrl = await compressImageFile(file, maxW, 0.9);
           localStorage.setItem(storageKey, dataUrl);
           applyCustomBackgrounds();
           window.PetitFX?.SFX.check();
@@ -1798,8 +1811,8 @@
         showToast(`Đã gỡ ${label}.`);
       });
     };
-    wire("btn-pick-page-bg", "input-page-bg", "btn-clear-page-bg", PAGE_BG_KEY, 1600, "ảnh nền trang");
-    wire("btn-pick-hero-bg", "input-hero-bg", "btn-clear-hero-bg", HERO_BG_KEY, 1280, "ảnh thẻ Hero");
+    wire("btn-pick-page-bg", "input-page-bg", "btn-clear-page-bg", PAGE_BG_KEY, 1920, "ảnh nền trang");
+    wire("btn-pick-hero-bg", "input-hero-bg", "btn-clear-hero-bg", HERO_BG_KEY, 1600, "ảnh thẻ Hero");
   }
 
   function updateThemeUI() {
