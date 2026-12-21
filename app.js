@@ -45,10 +45,12 @@
   const COLLAPSED_KEY = "pp_collapsed_groups";
   const WINTER_KEY = "pp_christmas_enabled";
   const THEME_KEY = "pp_theme";
+  const PAGE_BG_KEY = "pp_custom_page_bg";
+  const HERO_BG_KEY = "pp_custom_hero_bg";
   const RELEASE_KEY = "pp_seen_release";
   const APP_RELEASE = "2026.12.21";
   const WHATS_NEW_ITEMS = [
-    { icon: "xmas_tree", tone: "snow", title: "Giao diện Tối & Hiệu ứng Giáng Sinh", desc: "Thêm Dark Theme tông espresso ấm, tuyết tinh thể 3 lớp và dây đèn lễ hội bật/tắt tùy ý." },
+    { icon: "xmas_tree", tone: "snow", title: "Giao diện Tối, Giáng Sinh & Đổi ảnh nền", desc: "Thêm Dark Theme, tuyết tinh thể 3 lớp, đèn lễ hội và tự chọn ảnh nền trang + ảnh thẻ Hero trong Cài đặt." },
     { icon: "music", tone: "peach", title: "5 bài nhạc nền & trình phát nhanh", desc: "Bấm nút nốt nhạc ngay trên thẻ Hero để chọn bài, chuyển bài và kéo âm lượng trực tiếp." },
     { icon: "sparkles", tone: "gold", title: "Kéo thả mượt cả thẻ lẫn mục lớn", desc: "Nắm kéo đổi vị trí việc, chuyển sang mục khác hoặc xếp lại thứ tự các mục lớn cực trực quan." },
     { icon: "palette", tone: "lavender", title: "47 icon flat, mục riêng & Chu kỳ Tuần", desc: "Tự tạo mục lớn, chọn icon và màu huy hiệu, hỗ trợ việc Hằng tuần tự reset sáng Thứ Hai." },
@@ -1700,6 +1702,106 @@
     });
   }
 
+  // ===== Custom Page & Hero Background Images =====
+  function compressImageFile(file, maxWidth, quality = 0.84) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("read failed"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("decode failed"));
+        img.onload = () => {
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function applyCustomBackgrounds() {
+    let pageBg = "";
+    let heroBg = "";
+    try {
+      pageBg = localStorage.getItem(PAGE_BG_KEY) || "";
+      heroBg = localStorage.getItem(HERO_BG_KEY) || "";
+    } catch (_) {}
+
+    const dark = document.documentElement.dataset.theme === "dark";
+    if (pageBg) {
+      const scrim = dark
+        ? "linear-gradient(rgba(16, 15, 13, 0.56), rgba(16, 15, 13, 0.62))"
+        : "linear-gradient(rgba(228, 226, 207, 0.42), rgba(228, 226, 207, 0.48))";
+      document.body.classList.add("has-custom-bg");
+      document.body.style.backgroundImage = `${scrim}, url("${pageBg}")`;
+    } else {
+      document.body.classList.remove("has-custom-bg");
+      document.body.style.backgroundImage = "";
+    }
+
+    const hero = document.getElementById("hero-banner");
+    if (hero) {
+      if (heroBg) {
+        hero.classList.add("has-custom-hero-bg");
+        hero.style.backgroundImage = `linear-gradient(135deg, rgba(10, 26, 48, 0.56), rgba(10, 26, 48, 0.34)), url("${heroBg}")`;
+      } else {
+        hero.classList.remove("has-custom-hero-bg");
+        hero.style.backgroundImage = "";
+      }
+    }
+
+    const pThumb = document.getElementById("preview-page-bg");
+    const pStatus = document.getElementById("status-page-bg");
+    const pClear = document.getElementById("btn-clear-page-bg");
+    if (pThumb) pThumb.style.backgroundImage = pageBg ? `url("${pageBg}")` : "";
+    if (pStatus) pStatus.textContent = pageBg ? "Đang dùng ảnh riêng" : "Mặc định";
+    if (pClear) pClear.hidden = !pageBg;
+
+    const hThumb = document.getElementById("preview-hero-bg");
+    const hStatus = document.getElementById("status-hero-bg");
+    const hClear = document.getElementById("btn-clear-hero-bg");
+    if (hThumb) hThumb.style.backgroundImage = heroBg ? `url("${heroBg}")` : "";
+    if (hStatus) hStatus.textContent = heroBg ? "Đang dùng ảnh riêng" : "Tự đổi theo giờ thực";
+    if (hClear) hClear.hidden = !heroBg;
+  }
+
+  function bindCustomBackgrounds() {
+    const wire = (pickId, inputId, clearId, storageKey, maxW, label) => {
+      const input = document.getElementById(inputId);
+      document.getElementById(pickId)?.addEventListener("click", () => input?.click());
+      input?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFile(file, maxW, 0.84);
+          localStorage.setItem(storageKey, dataUrl);
+          applyCustomBackgrounds();
+          window.PetitFX?.SFX.check();
+          showToast(`Đã cập nhật ${label}.`);
+        } catch (_) {
+          showToast("Ảnh quá lớn hoặc không đọc được, thử ảnh khác nhé.");
+        }
+      });
+      document.getElementById(clearId)?.addEventListener("click", () => {
+        try { localStorage.removeItem(storageKey); } catch (_) {}
+        applyCustomBackgrounds();
+        window.PetitFX?.SFX.click();
+        showToast(`Đã gỡ ${label}.`);
+      });
+    };
+    wire("btn-pick-page-bg", "input-page-bg", "btn-clear-page-bg", PAGE_BG_KEY, 1600, "ảnh nền trang");
+    wire("btn-pick-hero-bg", "input-hero-bg", "btn-clear-hero-bg", HERO_BG_KEY, 1280, "ảnh thẻ Hero");
+  }
+
   function updateThemeUI() {
     const dark = document.documentElement.dataset.theme === "dark";
     const btn = document.getElementById("btn-theme");
@@ -1713,6 +1815,7 @@
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", dark ? "#161513" : "#1574b0");
+    applyCustomBackgrounds();
   }
 
   function setMusicPopoverOpen(open) {
@@ -2026,6 +2129,7 @@
     bindDragAndDrop();
     bindSectionDragAndDrop();
     bindAmbience();
+    bindCustomBackgrounds();
 
     document.getElementById("btn-sound").addEventListener("click", () => {
       const on = window.PetitFX?.SFX.toggle();
