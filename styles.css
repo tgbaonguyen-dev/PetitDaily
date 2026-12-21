@@ -359,6 +359,49 @@ button:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 2px;
   color: var(--ink-primary);
 }
 
+.fp-max-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-white);
+  border: 1px solid var(--border-card);
+}
+.fp-max-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-soft);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background-color 120ms ease;
+}
+.fp-max-btn:hover { background: var(--gold); color: #34312a; }
+.fp-max-input {
+  width: 26px;
+  border: none;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 12.5px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+  outline: none;
+  -moz-appearance: textfield;
+}
+.fp-max-input::-webkit-inner-spin-button,
+.fp-max-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.fp-max-unit { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); padding-right: 3px; }
+
 .fp-score-txt { font-weight: 700; color: var(--ink-body); font-variant-numeric: tabular-nums; }
 .fp-bonus-tag {
   font-size: 12px;
@@ -370,10 +413,11 @@ button:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 2px;
 }
 .fp-bonus-tag.is-claimed { background: var(--leaf-soft); color: #2f6f36; }
 
-.fp-nodes-wrap { position: relative; padding: 2px 0; }
-.fp-rail { position: absolute; top: 15px; left: 14px; right: 14px; height: 4px; border-radius: 999px; background: #dfd9bd; z-index: 0; overflow: hidden; }
+.fp-nodes-scroll { overflow-x: auto; padding-bottom: 2px; }
+.fp-nodes-wrap { position: relative; padding: 2px 0; min-width: 100%; width: max-content; }
+.fp-rail { position: absolute; top: 15px; left: 16px; right: 16px; height: 4px; border-radius: 999px; background: #dfd9bd; z-index: 0; overflow: hidden; }
 .fp-rail-fill { height: 100%; background: var(--gold-deep); transition: width 320ms ease; }
-.fp-nodes { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
+.fp-nodes { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(var(--fp-count, 9), minmax(34px, 1fr)); gap: 4px; }
 .fp-node { display: flex; flex-direction: column; align-items: center; gap: 2px; background: transparent; border: none; padding: 0; }
 .fp-dot {
   width: 26px; height: 26px; border-radius: 50%;
@@ -1078,6 +1122,18 @@ body.is-winter .hero-banner::before {
 }
 
 /* Daily Footprints 9-lap bar */
+:root[data-theme="dark"] .fp-max-control {
+  background: #191815;
+  border-color: var(--border-card);
+}
+:root[data-theme="dark"] .fp-max-btn {
+  background: #332f28;
+  color: var(--ink-primary);
+}
+:root[data-theme="dark"] .fp-max-btn:hover {
+  background: var(--gold);
+  color: #1f1d18;
+}
 :root[data-theme="dark"] .fp-bonus-tag {
   background: rgba(240, 200, 101, 0.16);
   color: var(--gold);

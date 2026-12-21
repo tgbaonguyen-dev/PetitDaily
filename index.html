@@ -129,19 +129,27 @@
       </div>
 
       <div class="filter-shelf-bottom">
-        <!-- Interactive 9-Lap Daily Footprints inline bar -->
+        <!-- Fixed Customizable Daily Footprints Track -->
         <div class="fp-inline-wrap">
           <div class="fp-inline-head">
             <span class="fp-inline-title">
               <i data-ui-icon="footprints" class="ico-sm"></i>
-              Dấu Chân Hàng Ngày (9 vòng)
+              Dấu Chân Hàng Ngày
             </span>
+            <div class="fp-max-control" title="Chỉnh số vòng mục tiêu (1 - 20)">
+              <button id="fp-max-minus" class="fp-max-btn" type="button" aria-label="Giảm số vòng mục tiêu">−</button>
+              <input id="fp-max-input" class="fp-max-input" type="number" min="1" max="20" value="9" aria-label="Số vòng mục tiêu" />
+              <span class="fp-max-unit">vòng</span>
+              <button id="fp-max-plus" class="fp-max-btn" type="button" aria-label="Tăng số vòng mục tiêu">+</button>
+            </div>
             <strong id="fp-track-score" class="fp-score-txt">0 / 2.300 Dấu Chân</strong>
             <span id="fp-track-bonus" class="fp-bonus-tag">+25 Mầm Luca vòng 1</span>
           </div>
-          <div class="fp-nodes-wrap">
-            <div class="fp-rail"><div id="fp-rail-fill" class="fp-rail-fill" style="width: 0%"></div></div>
-            <div id="fp-nodes" class="fp-nodes"></div>
+          <div class="fp-nodes-scroll">
+            <div class="fp-nodes-wrap">
+              <div class="fp-rail"><div id="fp-rail-fill" class="fp-rail-fill" style="width: 0%"></div></div>
+              <div id="fp-nodes" class="fp-nodes"></div>
+            </div>
           </div>
         </div>
 
