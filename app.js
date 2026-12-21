@@ -45,6 +45,15 @@
   const COLLAPSED_KEY = "pp_collapsed_groups";
   const WINTER_KEY = "pp_christmas_enabled";
   const THEME_KEY = "pp_theme";
+  const RELEASE_KEY = "pp_seen_release";
+  const APP_RELEASE = "2026.12.21";
+  const WHATS_NEW_ITEMS = [
+    { icon: "xmas_tree", tone: "snow", title: "Giao diện Tối & Hiệu ứng Giáng Sinh", desc: "Thêm Dark Theme tông espresso ấm, tuyết tinh thể 3 lớp và dây đèn lễ hội bật/tắt tùy ý." },
+    { icon: "music", tone: "peach", title: "5 bài nhạc nền & trình phát nhanh", desc: "Bấm nút nốt nhạc ngay trên thẻ Hero để chọn bài, chuyển bài và kéo âm lượng trực tiếp." },
+    { icon: "sparkles", tone: "gold", title: "Kéo thả mượt cả thẻ lẫn mục lớn", desc: "Nắm kéo đổi vị trí việc, chuyển sang mục khác hoặc xếp lại thứ tự các mục lớn cực trực quan." },
+    { icon: "palette", tone: "lavender", title: "47 icon flat, mục riêng & Chu kỳ Tuần", desc: "Tự tạo mục lớn, chọn icon và màu huy hiệu, hỗ trợ việc Hằng tuần tự reset sáng Thứ Hai." },
+    { icon: "footprints", tone: "leaf", title: "Thanh Dấu Chân cố định, Hoàn tác & PWA", desc: "Tự đặt 1–20 vòng Dấu Chân, thêm mốc 18:00 đổi sinh vật, Undo 5 giây khi lỡ xóa và cài như app." },
+  ];
   let toastTimer = null;
 
   let syncCode = "";
@@ -1787,6 +1796,33 @@
     buildTrackListInto(document.getElementById("pop-track-list"));
   }
 
+  function renderWhatsNew() {
+    const list = document.getElementById("wn-list");
+    if (!list) return;
+    list.replaceChildren(...WHATS_NEW_ITEMS.map((item) => {
+      const row = document.createElement("div");
+      row.className = "wn-item";
+      row.innerHTML = `
+        <span class="emblem-badge emblem-${item.tone}" aria-hidden="true">${renderIcon(item.icon, "ico-md")}</span>
+        <div class="wn-item-body">
+          <span class="wn-item-title"></span>
+          <p class="wn-item-desc"></p>
+        </div>
+      `;
+      row.querySelector(".wn-item-title").textContent = item.title;
+      row.querySelector(".wn-item-desc").textContent = item.desc;
+      return row;
+    }));
+  }
+
+  function openWhatsNew(markSeenOnClose = true) {
+    renderWhatsNew();
+    if (markSeenOnClose) {
+      try { localStorage.setItem(RELEASE_KEY, APP_RELEASE); } catch (_) {}
+    }
+    openModal("modal-whats-new");
+  }
+
   function bindAmbience() {
     document.getElementById("winter-icon").innerHTML = renderIcon("snowflake", "ico-md");
     document.getElementById("music-icon").innerHTML = renderIcon("music", "ico-md");
@@ -2143,6 +2179,18 @@
       showToast("Đã khôi phục danh sách việc mặc định (giữ lại việc tự tạo).");
     });
 
+    document.getElementById("btn-whats-new").addEventListener("click", () => {
+      closeModal("modal-settings");
+      openWhatsNew(false);
+    });
+    document.getElementById("btn-whats-new-ok").addEventListener("click", (e) => {
+      try { localStorage.setItem(RELEASE_KEY, APP_RELEASE); } catch (_) {}
+      const r = e.currentTarget.getBoundingClientRect();
+      window.PetitFX?.SFX.check();
+      window.PetitFX?.CanvasFX.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 18 });
+      closeModal("modal-whats-new");
+    });
+
     document.getElementById("btn-add-task").addEventListener("click", () => openTaskModal(null));
 
     document.getElementById("btn-delete-task").addEventListener("click", () => {
@@ -2328,6 +2376,12 @@
     updateRealtimeClockAndSky();
     requestAnimationFrame(() => moveFilterSlider(false));
     playEntranceTimeline();
+
+    try {
+      if (localStorage.getItem(RELEASE_KEY) !== APP_RELEASE) {
+        setTimeout(() => openWhatsNew(true), 420);
+      }
+    } catch (_) {}
 
     if (syncCode && isHttp()) {
       pullFromCloud(syncCode, joiningFromLink ? () => true : isRemoteNewer, urlSync ? showToast : console.warn).then((res) => {

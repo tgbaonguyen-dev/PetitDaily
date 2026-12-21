@@ -420,6 +420,7 @@
         </div>
         <div class="modal-footer">
           <div class="backup-row">
+            <button id="btn-whats-new" type="button" class="gameta-btn gameta-btn-soft">Có gì mới?</button>
             <button id="btn-export-json" type="button" class="gameta-btn gameta-btn-soft">Xuất JSON</button>
             <button id="btn-import-json" type="button" class="gameta-btn gameta-btn-soft">Nhập JSON</button>
             <button id="btn-restore-defaults" type="button" class="gameta-btn gameta-btn-danger-soft">Khôi phục gốc</button>
@@ -431,6 +432,30 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- What's New / Update Notes Modal -->
+  <div id="modal-whats-new" class="modal-backdrop" hidden>
+    <div class="modal-card modal-whats-new" role="dialog" aria-modal="true" aria-labelledby="modal-whats-new-title">
+      <div class="wn-banner">
+        <div class="wn-banner-stars" aria-hidden="true"></div>
+        <div class="wn-banner-top">
+          <span class="wn-version-pill" id="wn-version-pill">Bản cập nhật · 21/12</span>
+          <button class="modal-close wn-close" type="button" data-close="modal-whats-new" aria-label="Đóng">
+            <i data-ui-icon="x" class="ico-sm"></i>
+          </button>
+        </div>
+        <h2 id="modal-whats-new-title">Có gì mới ở PetitDaily?</h2>
+        <p class="wn-subtitle">Nâng cấp giao diện mùa đông, kéo thả mượt và nhiều tiện ích mới cho hành tinh của bạn.</p>
+      </div>
+
+      <div id="wn-list" class="wn-list"></div>
+
+      <div class="wn-footer">
+        <span class="wn-note">Bạn có thể xem lại bất cứ lúc nào trong Cài đặt.</span>
+        <button id="btn-whats-new-ok" type="button" class="gameta-btn gameta-btn-gold wn-cta">Bắt đầu thôi!</button>
+      </div>
     </div>
   </div>
 
