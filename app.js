@@ -33,7 +33,6 @@
     ${[3, 8, 13].map((y) => `<circle cx="5" cy="${y}" r="1.25"/><circle cx="11" cy="${y}" r="1.25"/>`).join("")}
   </svg>`;
 
-  const FP_LAP_REWARDS = [400, 400, 400, 400, 200, 200, 100, 100, 100];
   const RING_CIRCUMFERENCE = 2 * Math.PI * 26;
   const STORAGE_KEY = "petit_planet_daily_web_v1";
   const SYNC_CODE_KEY = "petit_planet_sync_code_v1";
@@ -56,6 +55,7 @@
   let editingTaskId = null;
   let deleteConfirmTimer = null;
   let suppressCardClickUntil = 0;
+  let suppressSectionClickUntil = 0;
 
   const hasGsap = () => typeof window.gsap !== "undefined";
   const hasFlip = () => typeof window.Flip !== "undefined";
@@ -824,15 +824,22 @@
         <button class="icon-btn section-edit" type="button">
           <i data-ui-icon="pencil" class="ico-xs"></i>
         </button>
+        <button class="icon-btn section-grip" type="button" aria-describedby="drag-help">
+          ${GRIP_ICON}
+        </button>
       `;
       head.querySelector(".section-title").textContent = g.label;
       const edit = head.querySelector(".section-edit");
       edit.setAttribute("aria-label", `Sửa mục ${g.label}`);
       edit.title = "Sửa mục";
       edit.addEventListener("click", () => openGroupModal(g.id));
+      const secGrip = head.querySelector(".section-grip");
+      secGrip.setAttribute("aria-label", `Di chuyển mục ${g.label}`);
+      secGrip.title = "Kéo để đổi vị trí mục";
       const toggle = head.querySelector(".section-toggle");
       toggle.setAttribute("aria-label", g.label);
       toggle.addEventListener("click", () => {
+        if (Date.now() < suppressSectionClickUntil) return;
         window.PetitFX?.SFX.click();
         const collapse = !collapsedGroups.has(g.id);
         if (collapse) collapsedGroups.add(g.id);
@@ -1218,6 +1225,202 @@
       persistState();
       renderFullList(true);
       showToast("Đã xóa mục.");
+    });
+  }
+
+  function moveGroup(groupId, targetGroupId, before) {
+    const fromIdx = appState.groups.findIndex((g) => g.id === groupId);
+    if (fromIdx < 0) return false;
+    const groups = appState.groups.slice();
+    const [moved] = groups.splice(fromIdx, 1);
+    let toIdx = targetGroupId ? groups.findIndex((g) => g.id === targetGroupId) : groups.length;
+    if (toIdx < 0) toIdx = groups.length;
+    else if (!before) toIdx += 1;
+    groups.splice(toIdx, 0, moved);
+    if (groups.every((g, i) => g.id === appState.groups[i].id)) return false;
+    appState.groups = groups;
+    persistState();
+    renderFullList(true);
+    return true;
+  }
+
+  function findSectionDropTarget(y, sourceSection) {
+    const sections = [...document.querySelectorAll("#checklist-container > .task-section")].filter((s) => s !== sourceSection);
+    if (!sections.length) return null;
+    for (const sec of sections) {
+      const r = sec.getBoundingClientRect();
+      if (y <= r.top + r.height / 2) {
+        return { section: sec, group: sec.dataset.group, before: true };
+      }
+    }
+    const last = sections[sections.length - 1];
+    return { section: last, group: last.dataset.group, before: false };
+  }
+
+  function bindSectionDragAndDrop() {
+    const container = document.getElementById("checklist-container");
+    let sdrag = null;
+    let shint = null;
+    let scrollFrame = 0;
+
+    function showSectionHint(next) {
+      if (shint?.section === next?.section && shint?.before === next?.before) return;
+      shint?.section?.removeAttribute("data-section-drop");
+      shint = next;
+      if (!shint) return;
+      shint.section.dataset.sectionDrop = shint.before ? "before" : "after";
+    }
+
+    function scrollOnSectionDrag() {
+      if (!sdrag?.active) return;
+      const margin = 76;
+      let speed = 0;
+      if (sdrag.y < margin) speed = Math.max((sdrag.y - margin) / 5, -16);
+      else if (sdrag.y > window.innerHeight - margin) speed = Math.min((sdrag.y - (window.innerHeight - margin)) / 5, 16);
+      if (speed) {
+        window.scrollBy(0, speed);
+        showSectionHint(findSectionDropTarget(sdrag.y, sdrag.section));
+      }
+      scrollFrame = requestAnimationFrame(scrollOnSectionDrag);
+    }
+
+    function clearSectionDrag() {
+      if (!sdrag) return;
+      showSectionHint(null);
+      cancelAnimationFrame(scrollFrame);
+      sdrag.section.classList.remove("is-section-dragging");
+      if (sdrag.ghost) sdrag.ghost.remove();
+      container.classList.remove("is-reordering-sections");
+      document.body.classList.remove("is-dragging-card");
+      const { captureEl, pointer } = sdrag;
+      sdrag = null;
+      if (captureEl && captureEl.hasPointerCapture?.(pointer)) captureEl.releasePointerCapture(pointer);
+    }
+
+    function positionSectionGhost(d) {
+      if (!d?.ghost) return;
+      d.ghost.style.transform = `translate3d(${d.x - d.offsetX}px, ${d.y - d.offsetY}px, 0) scale(1.02) rotate(-0.8deg)`;
+    }
+
+    function buildSectionGhost(section, width) {
+      const g = appState.groups.find((item) => item.id === section.dataset.group);
+      const badge = section.querySelector(".section-badge")?.textContent || "0/0";
+      const ghost = document.createElement("div");
+      ghost.className = "section-drag-ghost";
+      ghost.style.width = `${Math.min(width, 460)}px`;
+      ghost.innerHTML = `
+        <span class="section-dot" aria-hidden="true"></span>
+        <span class="section-icon-badge">${renderIcon(g?.icon || "sparkles", "ico-md")}</span>
+        <span class="section-ghost-title"></span>
+        <span class="section-ghost-pill">Đang xếp mục</span>
+        <span class="section-badge">${badge}</span>
+      `;
+      ghost.querySelector(".section-ghost-title").textContent = g?.label || "";
+      return ghost;
+    }
+
+    container.addEventListener("pointerdown", (e) => {
+      if (sdrag || !e.isPrimary || e.button !== 0) return;
+      const grip = e.target.closest(".section-grip");
+      const header = e.target.closest(".section-header");
+      if (!header) return;
+      if (e.target.closest(".section-edit")) return;
+      if (e.pointerType === "touch" && !grip) return;
+      const section = header.closest(".task-section");
+      if (!section || appState.groups.length < 2) return;
+
+      const hRect = header.getBoundingClientRect();
+      const captureEl = grip || header;
+      sdrag = {
+        captureEl,
+        section,
+        groupId: section.dataset.group,
+        pointer: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        x: e.clientX,
+        y: e.clientY,
+        offsetX: Math.min(Math.max(e.clientX - hRect.left, 36), Math.min(hRect.width, 460) - 36),
+        offsetY: Math.min(Math.max(e.clientY - hRect.top, 18), 38),
+        width: hRect.width,
+        threshold: grip ? 5 : 9,
+        ghost: null,
+        active: false,
+      };
+      if (grip) captureEl.setPointerCapture(e.pointerId);
+    });
+
+    container.addEventListener("pointermove", (e) => {
+      if (!sdrag || sdrag.pointer !== e.pointerId) return;
+      if (!sdrag.active) {
+        if (Math.hypot(e.clientX - sdrag.startX, e.clientY - sdrag.startY) < sdrag.threshold) return;
+        sdrag.active = true;
+        if (!sdrag.captureEl.hasPointerCapture?.(e.pointerId)) {
+          try { sdrag.captureEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        const ghost = buildSectionGhost(sdrag.section, sdrag.width);
+        document.body.appendChild(ghost);
+        sdrag.ghost = ghost;
+        sdrag.section.classList.add("is-section-dragging");
+        container.classList.add("is-reordering-sections");
+        document.body.classList.add("is-dragging-card");
+        window.PetitFX?.SFX.click();
+        scrollFrame = requestAnimationFrame(scrollOnSectionDrag);
+      }
+      sdrag.x = e.clientX;
+      sdrag.y = e.clientY;
+      positionSectionGhost(sdrag);
+      showSectionHint(findSectionDropTarget(sdrag.y, sdrag.section));
+    });
+
+    container.addEventListener("pointerup", (e) => {
+      if (!sdrag || sdrag.pointer !== e.pointerId) return;
+      const wasActive = sdrag.active;
+      const target = wasActive ? findSectionDropTarget(e.clientY, sdrag.section) : null;
+      const groupId = sdrag.groupId;
+      clearSectionDrag();
+      if (wasActive) suppressSectionClickUntil = Date.now() + 220;
+      if (target) {
+        const moved = moveGroup(groupId, target.group, target.before);
+        if (moved) {
+          window.PetitFX?.SFX.step(4);
+          const landed = container.querySelector(`.task-section[data-group="${groupId}"]`);
+          if (landed) {
+            const r = landed.getBoundingClientRect();
+            window.PetitFX?.CanvasFX.burst(r.left + r.width * 0.3, r.top + 28, { count: 14 });
+            window.PetitFX?.CanvasFX.burst(r.left + r.width * 0.7, r.top + 28, { count: 14 });
+            if (hasGsap() && !reducedMotion()) {
+              gsap.fromTo(landed, { scale: 0.985 }, { scale: 1, duration: 0.42, ease: "back.out(1.7)" });
+            }
+          }
+          showToast("Đã đổi vị trí mục lớn.");
+        }
+      }
+    });
+
+    const cancelSectionDrag = (e) => {
+      if (sdrag?.pointer === e.pointerId) clearSectionDrag();
+    };
+    container.addEventListener("pointercancel", cancelSectionDrag);
+    container.addEventListener("lostpointercapture", cancelSectionDrag);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") clearSectionDrag();
+    });
+    container.addEventListener("keydown", (e) => {
+      const grip = e.target.closest(".section-grip");
+      if (!grip || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+      e.preventDefault();
+      const sec = grip.closest(".task-section");
+      const id = sec.dataset.group;
+      const idx = appState.groups.findIndex((g) => g.id === id);
+      const nextIdx = e.key === "ArrowUp" ? idx - 1 : idx + 1;
+      const neighbor = appState.groups[nextIdx];
+      if (!neighbor) return;
+      if (moveGroup(id, neighbor.id, e.key === "ArrowUp")) {
+        window.PetitFX?.SFX.step(4);
+        container.querySelector(`.task-section[data-group="${id}"] .section-grip`)?.focus();
+        showToast("Đã đổi vị trí mục lớn.");
+      }
     });
   }
 
@@ -1654,6 +1857,7 @@
 
     bindGroupEditor();
     bindDragAndDrop();
+    bindSectionDragAndDrop();
     bindAmbience();
 
     document.getElementById("btn-sound").addEventListener("click", () => {
