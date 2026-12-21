@@ -241,13 +241,13 @@
       streak_days: 0,
       last_completed_day: null,
       settings: { reset_hour: 5, reset_minute: 0 },
+      footprints: { laps: 0, max_laps: 9 },
       tasks: [
         { id: "neighbors", title: "Trò chuyện & tặng quà Hàng Xóm", note: "Tăng Độ Thân Thiết, mở Quà Kỷ Niệm.", group: "core", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
         { id: "memo_tasks", title: "Làm nhiệm vụ Sổ Ghi Chú", note: "Trả nhiệm vụ lấy kinh nghiệm, mở cốt truyện.", group: "core", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
         { id: "farm_flowers", title: "Chăm vườn & Lai Tạo Hoa", note: "Thu hoạch bán lấy Xu, tưới hoa lai màu.", group: "core", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
         { id: "snowfall_event", title: "Nhiệm vụ Mùa Tuyết Phủ", note: "Gom Archiboo Suối Tuyết đổi Quà Kỷ Niệm.", group: "core", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
         { id: "gather_resources", title: "Gom nguyên liệu quanh đảo", note: "Câu cá, bắt côn trùng, hái hoa chế đồ.", group: "core", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
-        { id: "daily_footprints", title: "Cày Dấu Chân Hàng Ngày", note: "9 vòng tối ưu: 2.300 Dấu Chân + 25 Mầm Luca.", group: "stars", priority: true, completed: false, progress: 0, target: 9, unit: "vòng", custom: false },
         { id: "shooting_drifting_stars", title: "Vợt Sao Băng & Sao Trôi", note: "Nhặt lấy công thức và đồ nội thất.", group: "stars", priority: false, completed: false, progress: 0, target: null, unit: null, custom: false },
         { id: "glenns_goods", title: "Tiệm Của Glenn & Chợ Xanh", note: "Đổi hàng 05:00 · Chợ Xanh đổi giá 12:00, 20:00.", group: "shops", priority: true, completed: false, progress: 0, target: null, unit: null, custom: false },
         { id: "loomix_anchors", title: "Mua Mỏ Neo Sao (Loomix)", note: "Chừa 500 Dấu Chân gom đủ 3 mỏ neo.", group: "shops", priority: true, completed: false, progress: 0, target: 3, unit: "mỏ neo", custom: false },
@@ -275,7 +275,13 @@
     }
     const groupIds = new Set(groups.map(({ id }) => id));
     const defaults = new Map(createDefaultState().tasks.map((task) => [task.id, task]));
-    const tasks = state.tasks.map((task) => {
+    const legacyFp = state.tasks.find((t) => t && t.id === "daily_footprints");
+    const maxLapsRaw = Number(state.footprints?.max_laps ?? legacyFp?.target ?? 9);
+    const max_laps = Math.min(20, Math.max(1, Number.isFinite(maxLapsRaw) ? Math.round(maxLapsRaw) : 9));
+    const lapsRaw = Number(state.footprints?.laps ?? legacyFp?.progress ?? 0);
+    const laps = Math.min(max_laps, Math.max(0, Number.isFinite(lapsRaw) ? Math.round(lapsRaw) : 0));
+
+    const tasks = state.tasks.filter((task) => task?.id !== "daily_footprints").map((task) => {
       if (!task || !validId(task.id) || typeof task.title !== "string" || typeof task.group !== "string") {
         throw new TypeError("Việc cần có mã, tên và mục lớn hợp lệ.");
       }
@@ -291,8 +297,9 @@
     if (new Set(tasks.map(({ id }) => id)).size !== tasks.length) throw new TypeError("Mã việc bị trùng.");
     return {
       ...state,
-      version: 6,
+      version: 7,
       settings: { reset_hour: 5, reset_minute: 0, ...state.settings },
+      footprints: { laps, max_laps },
       groups: groups.map(({ id, label, icon, custom }) => ({ id, label, icon, custom })),
       tasks,
     };
@@ -328,6 +335,7 @@
       if (Math.round((curr - prev) / 86400000) > 1) st.streak_days = 0;
     }
     st.tasks.forEach((t) => { t.completed = false; t.progress = 0; });
+    if (st.footprints) st.footprints.laps = 0;
     st.current_game_day = today;
     return true;
   }
@@ -494,64 +502,111 @@
     }, 400);
   }
 
-  // ===== 9-Lap Footprints Track =====
+  // ===== Fixed Customizable Daily Footprints Track =====
+  function lapAmount(lap) {
+    if (lap <= 4) return 400;
+    if (lap <= 6) return 200;
+    if (lap <= 9) return 100;
+    return 20;
+  }
+
   function calcFootprints(laps) {
     let total = 0;
-    for (let i = 1; i <= laps; i++) {
-      if (i <= 4) total += 400;
-      else if (i <= 6) total += 200;
-      else if (i <= 9) total += 100;
-      else total += 20;
-    }
+    for (let i = 1; i <= laps; i++) total += lapAmount(i);
     return total;
   }
 
   function lapReward(lap) {
     if (lap === 1) return "+400 Dấu Chân + 25 Mầm Luca";
-    if (lap <= 4) return "+400 Dấu Chân";
-    if (lap <= 6) return "+200 Dấu Chân";
-    if (lap <= 9) return "+100 Dấu Chân";
-    return "+20 Dấu Chân";
+    return `+${lapAmount(lap)} Dấu Chân`;
   }
+
+  function ensureFootprintsState() {
+    if (!appState) return { laps: 0, max_laps: 9 };
+    if (!appState.footprints) appState.footprints = { laps: 0, max_laps: 9 };
+    appState.footprints.max_laps = Math.min(20, Math.max(1, Math.round(Number(appState.footprints.max_laps) || 9)));
+    appState.footprints.laps = Math.min(appState.footprints.max_laps, Math.max(0, Math.round(Number(appState.footprints.laps) || 0)));
+    return appState.footprints;
+  }
+
+  function setFootprintsMaxLaps(nextMax) {
+    const fp = ensureFootprintsState();
+    const clamped = Math.min(20, Math.max(1, Math.round(Number(nextMax) || 9)));
+    if (clamped === fp.max_laps) {
+      const inp = document.getElementById("fp-max-input");
+      if (inp) inp.value = String(fp.max_laps);
+      return;
+    }
+    fp.max_laps = clamped;
+    if (fp.laps > clamped) fp.laps = clamped;
+    buildFootprintsTrack();
+    updateFootprintsTrackUI();
+    window.PetitFX?.SFX.click();
+    persistState();
+  }
+
+  function handleFootprintsLapClick(lap, evt) {
+    const fp = ensureFootprintsState();
+    const prev = fp.laps;
+    const next = prev === lap ? lap - 1 : lap;
+    fp.laps = Math.min(fp.max_laps, Math.max(0, next));
+    if (fp.laps > prev) {
+      window.PetitFX?.SFX.step(fp.laps);
+      const r = evt?.currentTarget?.getBoundingClientRect();
+      if (r) {
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        window.PetitFX?.CanvasFX.burst(cx, cy, { count: fp.laps === fp.max_laps ? 26 : 12 });
+        spawnFloatLabel(cx, cy, lapReward(fp.laps));
+      }
+      if (fp.laps === fp.max_laps) {
+        window.PetitFX?.SFX.celebrate();
+        window.PetitFX?.CanvasFX.celebration();
+      }
+    } else {
+      window.PetitFX?.SFX.uncheck();
+    }
+    updateFootprintsTrackUI();
+    persistState();
+  }
+
+  let renderedFpMax = 0;
 
   function buildFootprintsTrack() {
     const wrap = document.getElementById("fp-nodes");
     if (!wrap) return;
+    const { max_laps } = ensureFootprintsState();
+    renderedFpMax = max_laps;
+    wrap.style.setProperty("--fp-count", String(max_laps));
     wrap.innerHTML = "";
-    FP_LAP_REWARDS.forEach((reward, idx) => {
-      const lap = idx + 1;
+    for (let lap = 1; lap <= max_laps; lap++) {
+      const reward = lapAmount(lap);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `fp-node ${lap === 9 ? "is-final" : ""}`;
+      btn.className = `fp-node ${lap === max_laps ? "is-final" : ""}`;
       btn.dataset.lap = String(lap);
       btn.title = `Vòng ${lap}: +${reward} Dấu Chân${lap === 1 ? " + 25 Mầm Luca" : ""}`;
       btn.innerHTML = `<span class="fp-dot">${lap}</span><span class="fp-node-reward">+${reward}</span>`;
-      btn.addEventListener("click", (e) => {
-        const fpTask = appState?.tasks.find((t) => t.id === "daily_footprints");
-        if (!fpTask) return;
-        const nextLap = fpTask.progress === lap ? lap - 1 : lap;
-        const delta = nextLap - fpTask.progress;
-        if (delta !== 0) handleProgress("daily_footprints", delta, e);
-      });
+      btn.addEventListener("click", (e) => handleFootprintsLapClick(lap, e));
       wrap.appendChild(btn);
-    });
+    }
   }
 
   function updateFootprintsTrackUI() {
     const trackWrap = document.querySelector(".fp-inline-wrap");
-    const fpTask = appState?.tasks.find((t) => t.id === "daily_footprints");
-    if (!fpTask) {
-      if (trackWrap) trackWrap.hidden = true;
-      return;
-    }
     if (trackWrap) trackWrap.hidden = false;
-    const laps = Math.min(fpTask.progress, 9);
-    const total = calcFootprints(fpTask.progress);
-    document.getElementById("fp-track-score").textContent = `${total.toLocaleString("vi-VN")} / 2.300 Dấu Chân`;
+    const { laps, max_laps } = ensureFootprintsState();
+    if (renderedFpMax !== max_laps) buildFootprintsTrack();
+
+    const inp = document.getElementById("fp-max-input");
+    if (inp && document.activeElement !== inp) inp.value = String(max_laps);
+    const total = calcFootprints(laps);
+    const maxTotal = calcFootprints(max_laps);
+    document.getElementById("fp-track-score").textContent = `${total.toLocaleString("vi-VN")} / ${maxTotal.toLocaleString("vi-VN")} Dấu Chân`;
     const bonus = document.getElementById("fp-track-bonus");
     bonus.textContent = laps >= 1 ? "Đã nhận +25 Mầm Luca" : "+25 Mầm Luca ở vòng 1";
     bonus.classList.toggle("is-claimed", laps >= 1);
-    const fillPct = laps <= 1 ? (laps === 1 ? 6 : 0) : ((laps - 1) / 8) * 100;
+    const fillPct = max_laps <= 1 ? (laps >= 1 ? 100 : 0) : (laps <= 1 ? (laps === 1 ? 6 : 0) : ((laps - 1) / (max_laps - 1)) * 100);
     document.getElementById("fp-rail-fill").style.width = `${fillPct}%`;
     document.querySelectorAll(".fp-node").forEach((node) => {
       node.classList.toggle("is-reached", parseInt(node.dataset.lap, 10) <= laps);
@@ -1744,10 +1799,23 @@
     document.getElementById("btn-reset-day").addEventListener("click", () => openModal("modal-reset"));
     document.getElementById("btn-confirm-reset").addEventListener("click", () => {
       appState.tasks.forEach((t) => { t.completed = false; t.progress = 0; });
+      if (appState.footprints) appState.footprints.laps = 0;
       closeModal("modal-reset");
       renderFullList(true);
       showToast("Đã đặt lại tiến độ hôm nay.");
       persistState();
+    });
+
+    document.getElementById("fp-max-minus").addEventListener("click", () => {
+      setFootprintsMaxLaps(ensureFootprintsState().max_laps - 1);
+    });
+    document.getElementById("fp-max-plus").addEventListener("click", () => {
+      setFootprintsMaxLaps(ensureFootprintsState().max_laps + 1);
+    });
+    const fpMaxInput = document.getElementById("fp-max-input");
+    fpMaxInput.addEventListener("change", () => setFootprintsMaxLaps(fpMaxInput.value));
+    fpMaxInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); setFootprintsMaxLaps(fpMaxInput.value); fpMaxInput.blur(); }
     });
 
     document.getElementById("form-add-task").addEventListener("submit", (e) => {
