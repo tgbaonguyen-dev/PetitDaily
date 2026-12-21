@@ -54,6 +54,8 @@
   let pendingResetMinutes = 300; // 05:00 default
   let editingTaskId = null;
   let deleteConfirmTimer = null;
+  let restoreConfirmTimer = null;
+  let selectedCadence = "daily";
   let suppressCardClickUntil = 0;
   let suppressSectionClickUntil = 0;
 
@@ -326,22 +328,41 @@
     scheduleCloudUpload();
   }
 
+  function getGameWeekString(gameDayStr) {
+    const d = new Date(`${gameDayStr}T00:00:00`);
+    const day = d.getDay(); // 0=Sun..6=Sat
+    const diffToMon = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + diffToMon);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
   function ensureDailyReset(st) {
     const today = getGameDayString(new Date(), st.settings.reset_hour ?? 5, st.settings.reset_minute ?? 0);
-    if (st.current_game_day === today) return false;
-    if (st.last_completed_day) {
+    const thisWeek = getGameWeekString(today);
+    if (!st.current_game_week) st.current_game_week = getGameWeekString(st.current_game_day || today);
+    const dayChanged = st.current_game_day !== today;
+    const weekChanged = st.current_game_week !== thisWeek;
+    if (!dayChanged && !weekChanged) return false;
+    if (dayChanged && st.last_completed_day) {
       const prev = new Date(`${st.last_completed_day}T00:00:00`);
       const curr = new Date(`${today}T00:00:00`);
       if (Math.round((curr - prev) / 86400000) > 1) st.streak_days = 0;
     }
-    st.tasks.forEach((t) => { t.completed = false; t.progress = 0; });
-    if (st.footprints) st.footprints.laps = 0;
+    st.tasks.forEach((t) => {
+      const isWeekly = t.cadence === "weekly";
+      if ((isWeekly && weekChanged) || (!isWeekly && dayChanged)) {
+        t.completed = false;
+        t.progress = 0;
+      }
+    });
+    if (dayChanged && st.footprints) st.footprints.laps = 0;
     st.current_game_day = today;
+    st.current_game_week = thisWeek;
     return true;
   }
 
   function updateLocalStreak(st) {
-    const prio = st.tasks.filter((x) => x.priority);
+    const prio = st.tasks.filter((x) => x.priority && x.cadence !== "weekly");
     if (prio.length > 0 && prio.every((x) => x.completed) && st.last_completed_day !== st.current_game_day) {
       st.streak_days = (st.streak_days || 0) + 1;
       st.last_completed_day = st.current_game_day;
@@ -638,7 +659,7 @@
     nextReset.setHours(rh, rm, 0, 0);
     if (nextReset <= now) nextReset.setDate(nextReset.getDate() + 1);
     document.getElementById("reset-label").textContent =
-      `Ngày mới bắt đầu (${String(rh).padStart(2, "0")}:${String(rm).padStart(2, "0")})`;
+      `Ngày mới (${String(rh).padStart(2, "0")}:${String(rm).padStart(2, "0")})`;
     document.getElementById("reset-countdown").textContent = formatCountdown(nextReset - now);
 
     const noon = new Date(now.getTime()); noon.setHours(12, 0, 0, 0);
@@ -650,13 +671,41 @@
     document.getElementById("market-label").textContent = `Chợ Xanh (${marketSlot})`;
     document.getElementById("market-countdown").textContent = formatCountdown(nextMarket - now);
 
+    // 06:00 & 18:00 creature shift (fish, bugs, beachcombing)
+    const morningShift = new Date(now.getTime()); morningShift.setHours(6, 0, 0, 0);
+    const duskShift = new Date(now.getTime()); duskShift.setHours(18, 0, 0, 0);
+    let nextShift, shiftSlot;
+    if (now < morningShift) { nextShift = morningShift; shiftSlot = "06:00"; }
+    else if (now < duskShift) { nextShift = duskShift; shiftSlot = "18:00"; }
+    else { nextShift = new Date(morningShift.getTime()); nextShift.setDate(nextShift.getDate() + 1); shiftSlot = "06:00"; }
+    const crLabel = document.getElementById("creature-label");
+    const crCd = document.getElementById("creature-countdown");
+    if (crLabel) crLabel.textContent = `Sinh vật (${shiftSlot})`;
+    if (crCd) crCd.textContent = formatCountdown(nextShift - now);
+
     const marketChip = document.getElementById("market-live-chip");
     if (marketChip) marketChip.textContent = getMarketSlotInfo(now).label;
   }
 
-  function showToast(msg) {
+  function showToast(msg, action = null) {
     const el = document.getElementById("toast");
+    const actBtn = document.getElementById("toast-action");
     document.getElementById("toast-message").textContent = msg;
+    if (actBtn) {
+      if (action && action.label && typeof action.onClick === "function") {
+        actBtn.textContent = action.label;
+        actBtn.hidden = false;
+        actBtn.onclick = () => {
+          clearTimeout(toastTimer);
+          el.hidden = true;
+          actBtn.hidden = true;
+          action.onClick();
+        };
+      } else {
+        actBtn.hidden = true;
+        actBtn.onclick = null;
+      }
+    }
     el.hidden = false;
     if (hasGsap() && !reducedMotion()) {
       gsap.fromTo(el, { y: 18, scale: 0.92, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.28, ease: "back.out(1.8)" });
@@ -664,9 +713,9 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       if (hasGsap() && !reducedMotion()) {
-        gsap.to(el, { y: 12, autoAlpha: 0, duration: 0.2, onComplete: () => { el.hidden = true; } });
-      } else { el.hidden = true; }
-    }, 2800);
+        gsap.to(el, { y: 12, autoAlpha: 0, duration: 0.2, onComplete: () => { el.hidden = true; if (actBtn) actBtn.hidden = true; } });
+      } else { el.hidden = true; if (actBtn) actBtn.hidden = true; }
+    }, action ? 5200 : 2800);
   }
 
   // ===== Summary & In-Place Patching =====
@@ -708,6 +757,8 @@
     document.getElementById("count-all").textContent = String(total);
     document.getElementById("count-todo").textContent = String(total - done);
     document.getElementById("count-priority").textContent = String(prioAll.length);
+    const countWeekly = document.getElementById("count-weekly");
+    if (countWeekly) countWeekly.textContent = String(appState.tasks.filter((t) => t.cadence === "weekly").length);
 
     document.querySelectorAll(".filter-pill").forEach((btn) => {
       const isActive = btn.dataset.filter === activeFilter;
@@ -777,6 +828,7 @@
     const visibleTasks = appState.tasks.filter((t) => {
       if (activeFilter === "todo") return !t.completed;
       if (activeFilter === "priority") return t.priority;
+      if (activeFilter === "weekly") return t.cadence === "weekly";
       return true;
     });
 
@@ -890,6 +942,12 @@
         const titleEl = document.createElement("span");
         titleEl.className = "task-title";
         titleEl.textContent = task.title;
+        if (task.cadence === "weekly") {
+          const w = document.createElement("span");
+          w.className = "cadence-chip";
+          w.textContent = "Tuần";
+          titleEl.appendChild(w);
+        }
         content.appendChild(titleEl);
 
         if (task.note) {
@@ -1217,6 +1275,10 @@
         button.textContent = "Xác nhận xóa mục";
         return;
       }
+      const snapshot = {
+        groups: appState.groups.map((g) => ({ ...g })),
+        tasks: appState.tasks.map((t) => ({ ...t })),
+      };
       appState.tasks = appState.tasks.map((task) => task.group === editingGroupId ? { ...task, group: destination.id } : task);
       appState.groups = remaining;
       collapsedGroups.delete(editingGroupId);
@@ -1224,7 +1286,16 @@
       closeModal("modal-group");
       persistState();
       renderFullList(true);
-      showToast("Đã xóa mục.");
+      showToast("Đã xóa mục.", {
+        label: "Hoàn tác",
+        onClick: () => {
+          appState.groups = snapshot.groups;
+          appState.tasks = snapshot.tasks;
+          persistState();
+          renderFullList(true);
+          showToast("Đã khôi phục mục vừa xóa.");
+        },
+      });
     });
   }
 
@@ -1635,6 +1706,19 @@
     if (meta) meta.setAttribute("content", dark ? "#161513" : "#1574b0");
   }
 
+  function setMusicPopoverOpen(open) {
+    const pop = document.getElementById("music-popover");
+    const btn = document.getElementById("btn-music");
+    if (!pop || !btn) return;
+    if (open) {
+      const r = btn.getBoundingClientRect();
+      pop.style.top = `${Math.round(r.bottom + 8)}px`;
+      const rightOffset = Math.max(12, Math.round(window.innerWidth - r.right));
+      pop.style.right = `${rightOffset}px`;
+    }
+    pop.hidden = !open;
+  }
+
   function updateAmbienceUI() {
     updateThemeUI();
     const { BGM, CanvasFX } = window.PetitFX;
@@ -1647,14 +1731,22 @@
     document.getElementById("winter-lights").hidden = !winterEnabled;
     const musicBtn = document.getElementById("btn-music");
     musicBtn.setAttribute("aria-pressed", String(playing));
-    musicBtn.title = playing ? `Đang phát: ${track.title} (bấm để tắt)` : `Bật nhạc nền (${track.title})`;
+    musicBtn.title = playing ? `Đang phát: ${track.title}` : `Mở trình phát nhạc (${track.title})`;
     const nextBtn = document.getElementById("btn-music-next");
     if (nextBtn) nextBtn.hidden = !playing;
     document.getElementById("bgm-volume").value = String(volume);
     document.getElementById("bgm-volume-value").value = `${volume}%`;
+    const popVol = document.getElementById("pop-volume");
+    const popVolVal = document.getElementById("pop-volume-value");
+    if (popVol) popVol.value = String(volume);
+    if (popVolVal) popVolVal.value = `${volume}%`;
+    const popTitle = document.getElementById("pop-now-playing");
+    if (popTitle) popTitle.textContent = track.title;
+    const popToggle = document.getElementById("btn-pop-toggle");
+    if (popToggle) popToggle.textContent = playing ? "Tạm dừng" : "Phát";
     const nowTag = document.getElementById("bgm-now-playing");
     if (nowTag) nowTag.textContent = playing ? `♪ ${track.title}` : track.title;
-    document.querySelectorAll("#bgm-track-list .bgm-track-item").forEach((el) => {
+    document.querySelectorAll("#bgm-track-list .bgm-track-item, #pop-track-list .bgm-track-item").forEach((el) => {
       const active = el.dataset.track === track.id;
       el.classList.toggle("is-active", active);
       el.setAttribute("aria-selected", String(active));
@@ -1662,11 +1754,10 @@
     CanvasFX.setWinter(winterEnabled);
   }
 
-  function renderBgmTrackList() {
-    const list = document.getElementById("bgm-track-list");
-    if (!list || !window.PetitFX?.BGM) return;
+  function buildTrackListInto(listEl) {
+    if (!listEl || !window.PetitFX?.BGM) return;
     const tracks = window.PetitFX.BGM.getTracks();
-    list.replaceChildren(...tracks.map((t) => {
+    listEl.replaceChildren(...tracks.map((t) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.role = "option";
@@ -1691,6 +1782,11 @@
     }));
   }
 
+  function renderBgmTrackList() {
+    buildTrackListInto(document.getElementById("bgm-track-list"));
+    buildTrackListInto(document.getElementById("pop-track-list"));
+  }
+
   function bindAmbience() {
     document.getElementById("winter-icon").innerHTML = renderIcon("snowflake", "ico-md");
     document.getElementById("music-icon").innerHTML = renderIcon("music", "ico-md");
@@ -1709,7 +1805,11 @@
       localStorage.setItem(WINTER_KEY, String(e.currentTarget.getAttribute("aria-pressed") !== "true"));
       updateAmbienceUI();
     });
-    document.getElementById("btn-music").addEventListener("click", async (e) => {
+    document.getElementById("btn-music").addEventListener("click", () => {
+      const pop = document.getElementById("music-popover");
+      setMusicPopoverOpen(pop.hidden);
+    });
+    document.getElementById("btn-pop-toggle").addEventListener("click", async (e) => {
       const button = e.currentTarget;
       button.disabled = true;
       try {
@@ -1723,7 +1823,7 @@
         button.disabled = false;
       }
     });
-    document.getElementById("btn-music-next").addEventListener("click", async () => {
+    const doNextTrack = async () => {
       try {
         const next = await window.PetitFX.BGM.nextTrack();
         updateAmbienceUI();
@@ -1731,11 +1831,20 @@
       } catch (_) {
         showToast("Chưa chuyển được bài nhạc.");
       }
-    });
-    document.getElementById("bgm-volume").addEventListener("input", (e) => {
+    };
+    document.getElementById("btn-music-next").addEventListener("click", doNextTrack);
+    document.getElementById("btn-pop-next").addEventListener("click", doNextTrack);
+    const onVolChange = (e) => {
       const value = Number(e.currentTarget.value);
       window.PetitFX.BGM.setVolume(value / 100);
-      document.getElementById("bgm-volume-value").value = `${value}%`;
+      updateAmbienceUI();
+    };
+    document.getElementById("bgm-volume").addEventListener("input", onVolChange);
+    document.getElementById("pop-volume").addEventListener("input", onVolChange);
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#music-popover") && !e.target.closest("#btn-music")) {
+        setMusicPopoverOpen(false);
+      }
     });
   }
 
@@ -1747,6 +1856,15 @@
     btn.classList.remove("is-confirm");
     const span = btn.querySelector("span");
     if (span) span.textContent = "Xóa việc";
+  }
+
+  function setCadenceUI(cadence) {
+    selectedCadence = cadence === "weekly" ? "weekly" : "daily";
+    document.querySelectorAll("#cadence-pills .cadence-pill").forEach((pill) => {
+      const active = pill.dataset.cadence === selectedCadence;
+      pill.classList.toggle("is-active", active);
+      pill.setAttribute("aria-pressed", String(active));
+    });
   }
 
   function openTaskModal(taskId) {
@@ -1769,12 +1887,14 @@
       document.getElementById("input-unit").value = task.unit || "";
       document.getElementById("input-priority").checked = Boolean(task.priority);
       selectedNewGroup = task.group;
+      setCadenceUI(task.cadence || "daily");
     } else {
       editingTaskId = null;
       modalTitle.textContent = "Thêm việc mới";
       saveBtn.textContent = "Lưu việc";
       delBtn.hidden = true;
       selectedNewGroup = appState.groups.find(({ id }) => id === "chill")?.id ?? appState.groups[0].id;
+      setCadenceUI(activeFilter === "weekly" ? "weekly" : "daily");
     }
 
     renderGroupPills();
@@ -1787,17 +1907,28 @@
   }
 
   function handleDeleteTask(id) {
-    const before = appState.tasks.length;
+    const idx = appState.tasks.findIndex((x) => x.id === id);
+    if (idx < 0) return;
+    const removed = { ...appState.tasks[idx] };
     appState.tasks = appState.tasks.filter((x) => x.id !== id);
-    if (appState.tasks.length === before) return;
     editingTaskId = null;
     resetDeleteConfirm();
     updateLocalStreak(appState);
     closeModal("modal-add");
     renderFullList(true);
     updateSummaryUI();
-    showToast("Đã xóa việc.");
     persistState();
+    showToast("Đã xóa việc.", {
+      label: "Hoàn tác",
+      onClick: () => {
+        const list = appState.tasks.slice();
+        list.splice(Math.min(idx, list.length), 0, removed);
+        appState.tasks = list;
+        persistState();
+        renderFullList(true);
+        showToast("Đã khôi phục việc vừa xóa.");
+      },
+    });
   }
 
   function openModal(id) {
@@ -1976,6 +2107,42 @@
       e.target.value = "";
     });
 
+    document.getElementById("cadence-pills").addEventListener("click", (e) => {
+      const pill = e.target.closest(".cadence-pill");
+      if (!pill) return;
+      setCadenceUI(pill.dataset.cadence);
+      window.PetitFX?.SFX.click();
+    });
+
+    const resetRestoreConfirm = () => {
+      clearTimeout(restoreConfirmTimer);
+      restoreConfirmTimer = null;
+      const btn = document.getElementById("btn-restore-defaults");
+      if (!btn) return;
+      btn.classList.remove("is-confirm");
+      btn.textContent = "Khôi phục gốc";
+    };
+    document.getElementById("btn-restore-defaults").addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      if (!btn.classList.contains("is-confirm")) {
+        btn.classList.add("is-confirm");
+        btn.textContent = "Bấm lại để khôi phục";
+        clearTimeout(restoreConfirmTimer);
+        restoreConfirmTimer = setTimeout(resetRestoreConfirm, 3500);
+        return;
+      }
+      resetRestoreConfirm();
+      const fresh = createDefaultState();
+      const customTasks = appState.tasks.filter((t) => t.custom);
+      const customGroups = appState.groups.filter((g) => g.custom);
+      appState.groups = [...fresh.groups, ...customGroups];
+      appState.tasks = [...fresh.tasks, ...customTasks];
+      persistState();
+      renderFullList(true);
+      closeModal("modal-settings");
+      showToast("Đã khôi phục danh sách việc mặc định (giữ lại việc tự tạo).");
+    });
+
     document.getElementById("btn-add-task").addEventListener("click", () => openTaskModal(null));
 
     document.getElementById("btn-delete-task").addEventListener("click", () => {
@@ -2048,6 +2215,7 @@
           task.icon = icon;
           task.tone = tone;
           task.priority = priority;
+          task.cadence = selectedCadence;
           task.target = target;
           task.unit = unit;
           task.edited = true;
@@ -2071,7 +2239,7 @@
         return;
       }
 
-      appState.tasks.push({ id: `custom_${Date.now()}`, title, note, group, icon, tone, priority, completed: false, progress: 0, target, unit, custom: true, edited: true });
+      appState.tasks.push({ id: `custom_${Date.now()}`, title, note, group, icon, tone, priority, cadence: selectedCadence, completed: false, progress: 0, target, unit, custom: true, edited: true });
       closeModal("modal-add");
       window.PetitFX?.SFX.check();
       renderFullList(true);
@@ -2118,11 +2286,15 @@
       if (e.key === "1") { activeFilter = "all"; renderFullList(true); }
       else if (e.key === "2") { activeFilter = "todo"; renderFullList(true); }
       else if (e.key === "3") { activeFilter = "priority"; renderFullList(true); }
+      else if (e.key === "4") { activeFilter = "weekly"; renderFullList(true); }
       else if (e.key.toLowerCase() === "n") { e.preventDefault(); document.getElementById("btn-add-task").click(); }
     });
   }
 
   function init() {
+    if (isHttp() && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
     if (hasGsap() && hasFlip()) gsap.registerPlugin(Flip);
     window.PetitFX?.CanvasFX.init();
     buildFootprintsTrack();

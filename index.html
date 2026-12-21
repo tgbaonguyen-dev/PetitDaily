@@ -100,13 +100,18 @@
           <div class="timer-plate">
             <div class="timer-notch" aria-hidden="true"></div>
             <div class="timer-item">
-              <span class="timer-name" id="reset-label">Ngày mới bắt đầu (05:00)</span>
+              <span class="timer-name" id="reset-label">Ngày mới (05:00)</span>
               <strong class="timer-value" id="reset-countdown">--g --p</strong>
             </div>
             <div class="timer-divider" aria-hidden="true"></div>
             <div class="timer-item">
               <span class="timer-name" id="market-label">Chợ Xanh đổi giá</span>
               <strong class="timer-value" id="market-countdown">--g --p</strong>
+            </div>
+            <div class="timer-divider" aria-hidden="true"></div>
+            <div class="timer-item">
+              <span class="timer-name" id="creature-label">Sinh vật (18:00)</span>
+              <strong class="timer-value" id="creature-countdown">--g --p</strong>
             </div>
           </div>
         </div>
@@ -125,6 +130,9 @@
         </button>
         <button class="filter-pill" data-filter="priority" role="tab" aria-selected="false" type="button">
           Ưu tiên <span class="pill-count" id="count-priority">0</span>
+        </button>
+        <button class="filter-pill" data-filter="weekly" role="tab" aria-selected="false" type="button">
+          Tuần <span class="pill-count" id="count-weekly">0</span>
         </button>
       </div>
 
@@ -178,6 +186,26 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden>
     <span id="toast-message"></span>
+    <button id="toast-action" class="toast-action-btn" type="button" hidden></button>
+  </div>
+
+  <!-- Quick Music Player Popover -->
+  <div id="music-popover" class="music-popover" role="dialog" aria-label="Trình phát nhạc nền" hidden>
+    <div class="music-pop-head">
+      <div class="music-pop-title-wrap">
+        <span class="section-dot" aria-hidden="true"></span>
+        <strong id="pop-now-playing" class="music-pop-title">Nhạc nền</strong>
+      </div>
+      <div class="music-pop-controls">
+        <button id="btn-pop-toggle" type="button" class="gameta-btn gameta-btn-gold music-pop-btn">Phát</button>
+        <button id="btn-pop-next" type="button" class="gameta-btn gameta-btn-soft music-pop-btn" title="Bài tiếp theo">Tiếp ⏭</button>
+      </div>
+    </div>
+    <div class="music-pop-vol">
+      <span class="field-opt">Âm lượng <output id="pop-volume-value" for="pop-volume">35%</output></span>
+      <input id="pop-volume" type="range" min="0" max="100" value="35" aria-label="Âm lượng nhạc nền nhanh" />
+    </div>
+    <div id="pop-track-list" class="bgm-track-list" role="listbox" aria-label="Chọn bài nhạc nhanh"></div>
   </div>
 
   <!-- Add Task Modal (pure flat gameta.gg style) -->
@@ -227,6 +255,13 @@
             <span class="field-label">Đơn vị</span>
             <input id="input-unit" type="text" maxlength="16" spellcheck="false" autocomplete="off" placeholder="lần, món, vòng..." />
           </label>
+        </div>
+        <div class="field">
+          <span class="field-label">Chu kỳ làm mới</span>
+          <div class="cadence-pills" id="cadence-pills" role="radiogroup" aria-label="Chu kỳ làm mới">
+            <button type="button" class="cadence-pill is-active" data-cadence="daily" aria-pressed="true">Hằng ngày</button>
+            <button type="button" class="cadence-pill" data-cadence="weekly" aria-pressed="false">Hằng tuần (Thứ Hai)</button>
+          </div>
         </div>
         <label class="pp-checkbox">
           <input id="input-priority" type="checkbox" />
@@ -387,6 +422,7 @@
           <div class="backup-row">
             <button id="btn-export-json" type="button" class="gameta-btn gameta-btn-soft">Xuất JSON</button>
             <button id="btn-import-json" type="button" class="gameta-btn gameta-btn-soft">Nhập JSON</button>
+            <button id="btn-restore-defaults" type="button" class="gameta-btn gameta-btn-danger-soft">Khôi phục gốc</button>
             <input id="input-import-file" type="file" accept="application/json" hidden />
           </div>
           <div class="modal-actions">

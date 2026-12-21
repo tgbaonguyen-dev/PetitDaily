@@ -1450,3 +1450,145 @@ body.is-winter .hero-banner::before {
   border-color: var(--gold);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
 }
+
+
+/* ===== Toast Undo Action, Quick Music Popover, Weekly Cadence & 3-Slot Timer ===== */
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.toast-action-btn {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--gold);
+  color: #1f1d18;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: background-color 120ms ease;
+}
+.toast-action-btn:hover { background: var(--gold-hover); }
+
+.hero-stats-row { grid-template-columns: minmax(0, 0.78fr) minmax(320px, 1.22fr); }
+.timer-plate { padding: 12px 16px 10px; gap: 10px; }
+.timer-name { font-size: 11.5px; white-space: nowrap; }
+.timer-value { font-size: 17px; white-space: nowrap; }
+
+.cadence-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--surface-white);
+  padding: 4px;
+  border-radius: 14px;
+  border: 1.5px solid #d9d2b4;
+}
+.cadence-pill {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 700;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.cadence-pill.is-active,
+.cadence-pill[aria-pressed="true"] {
+  background: var(--ink-primary);
+  color: #ffffff;
+}
+.cadence-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  margin-left: 6px;
+  border-radius: var(--radius-pill);
+  background: #e9e4ff;
+  color: #55429e;
+  font-size: 11px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+
+.music-popover {
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  width: min(312px, calc(100vw - 24px));
+  background: var(--surface-shelf);
+  border: 1.5px solid var(--border-card);
+  border-radius: 22px;
+  padding: 14px 16px;
+  box-shadow: 0 18px 42px rgba(52, 49, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 45;
+  animation: popIn 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.music-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.music-pop-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.music-pop-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.music-pop-controls { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.music-pop-btn { padding: 5px 11px; font-size: 12px; }
+.music-pop-vol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.music-pop-vol input[type="range"] { width: 100%; accent-color: var(--gold-deep); }
+
+:root[data-theme="dark"] .cadence-pills {
+  background: #191815;
+  border-color: #433e34;
+}
+:root[data-theme="dark"] .cadence-pill.is-active,
+:root[data-theme="dark"] .cadence-pill[aria-pressed="true"] {
+  background: var(--gold);
+  color: #1f1d18;
+}
+:root[data-theme="dark"] .cadence-chip {
+  background: rgba(176, 145, 245, 0.2);
+  color: #d4beff;
+}
+:root[data-theme="dark"] .music-popover {
+  background: #22201c;
+  border-color: rgba(255, 244, 214, 0.14);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.6);
+}
+
+@media (max-width: 740px) {
+  .hero-stats-row { grid-template-columns: 1fr; }
+  .timer-plate { padding: 11px 12px; gap: 8px; }
+  .timer-name { font-size: 11px; }
+  .timer-value { font-size: 15px; }
+  .filter-bar-white { overflow-x: auto; scrollbar-width: none; }
+  .filter-bar-white::-webkit-scrollbar { display: none; }
+  .filter-pill { padding: 6px 8px; font-size: 12px; gap: 4px; }
+  .pill-count { font-size: 11px; padding: 1px 6px; }
+}
