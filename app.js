@@ -33,7 +33,6 @@
     ${[3, 8, 13].map((y) => `<circle cx="5" cy="${y}" r="1.25"/><circle cx="11" cy="${y}" r="1.25"/>`).join("")}
   </svg>`;
 
-  const FP_LAP_REWARDS = [400, 400, 400, 400, 200, 200, 100, 100, 100];
   const RING_CIRCUMFERENCE = 2 * Math.PI * 26;
   const STORAGE_KEY = "petit_planet_daily_web_v1";
   const SYNC_CODE_KEY = "petit_planet_sync_code_v1";
@@ -46,6 +45,17 @@
   const COLLAPSED_KEY = "pp_collapsed_groups";
   const WINTER_KEY = "pp_christmas_enabled";
   const THEME_KEY = "pp_theme";
+  const PAGE_BG_KEY = "pp_custom_page_bg";
+  const HERO_BG_KEY = "pp_custom_hero_bg";
+  const RELEASE_KEY = "pp_seen_release";
+  const APP_RELEASE = "2026.12.21";
+  const WHATS_NEW_ITEMS = [
+    { icon: "xmas_tree", tone: "snow", title: "Giao diện Tối, Giáng Sinh & Đổi ảnh nền", desc: "Thêm Dark Theme, tuyết tinh thể 3 lớp, đèn lễ hội và tự chọn ảnh nền trang + ảnh thẻ Hero trong Cài đặt." },
+    { icon: "music", tone: "peach", title: "5 bài nhạc nền & trình phát nhanh", desc: "Bấm nút nốt nhạc ngay trên thẻ Hero để chọn bài, chuyển bài và kéo âm lượng trực tiếp." },
+    { icon: "sparkles", tone: "gold", title: "Kéo thả mượt cả thẻ lẫn mục lớn", desc: "Nắm kéo đổi vị trí việc, chuyển sang mục khác hoặc xếp lại thứ tự các mục lớn cực trực quan." },
+    { icon: "palette", tone: "lavender", title: "47 icon flat, mục riêng & Chu kỳ Tuần", desc: "Tự tạo mục lớn, chọn icon và màu huy hiệu, hỗ trợ việc Hằng tuần tự reset sáng Thứ Hai." },
+    { icon: "footprints", tone: "leaf", title: "Thanh Dấu Chân cố định, Hoàn tác & PWA", desc: "Tự đặt 1–20 vòng Dấu Chân, thêm mốc 18:00 đổi sinh vật, Undo 5 giây khi lỡ xóa và cài như app." },
+  ];
   let toastTimer = null;
 
   let syncCode = "";
@@ -55,7 +65,10 @@
   let pendingResetMinutes = 300; // 05:00 default
   let editingTaskId = null;
   let deleteConfirmTimer = null;
+  let restoreConfirmTimer = null;
+  let selectedCadence = "daily";
   let suppressCardClickUntil = 0;
+  let suppressSectionClickUntil = 0;
 
   const hasGsap = () => typeof window.gsap !== "undefined";
   const hasFlip = () => typeof window.Flip !== "undefined";
@@ -326,22 +339,41 @@
     scheduleCloudUpload();
   }
 
+  function getGameWeekString(gameDayStr) {
+    const d = new Date(`${gameDayStr}T00:00:00`);
+    const day = d.getDay(); // 0=Sun..6=Sat
+    const diffToMon = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + diffToMon);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
   function ensureDailyReset(st) {
     const today = getGameDayString(new Date(), st.settings.reset_hour ?? 5, st.settings.reset_minute ?? 0);
-    if (st.current_game_day === today) return false;
-    if (st.last_completed_day) {
+    const thisWeek = getGameWeekString(today);
+    if (!st.current_game_week) st.current_game_week = getGameWeekString(st.current_game_day || today);
+    const dayChanged = st.current_game_day !== today;
+    const weekChanged = st.current_game_week !== thisWeek;
+    if (!dayChanged && !weekChanged) return false;
+    if (dayChanged && st.last_completed_day) {
       const prev = new Date(`${st.last_completed_day}T00:00:00`);
       const curr = new Date(`${today}T00:00:00`);
       if (Math.round((curr - prev) / 86400000) > 1) st.streak_days = 0;
     }
-    st.tasks.forEach((t) => { t.completed = false; t.progress = 0; });
-    if (st.footprints) st.footprints.laps = 0;
+    st.tasks.forEach((t) => {
+      const isWeekly = t.cadence === "weekly";
+      if ((isWeekly && weekChanged) || (!isWeekly && dayChanged)) {
+        t.completed = false;
+        t.progress = 0;
+      }
+    });
+    if (dayChanged && st.footprints) st.footprints.laps = 0;
     st.current_game_day = today;
+    st.current_game_week = thisWeek;
     return true;
   }
 
   function updateLocalStreak(st) {
-    const prio = st.tasks.filter((x) => x.priority);
+    const prio = st.tasks.filter((x) => x.priority && x.cadence !== "weekly");
     if (prio.length > 0 && prio.every((x) => x.completed) && st.last_completed_day !== st.current_game_day) {
       st.streak_days = (st.streak_days || 0) + 1;
       st.last_completed_day = st.current_game_day;
@@ -638,7 +670,7 @@
     nextReset.setHours(rh, rm, 0, 0);
     if (nextReset <= now) nextReset.setDate(nextReset.getDate() + 1);
     document.getElementById("reset-label").textContent =
-      `Ngày mới bắt đầu (${String(rh).padStart(2, "0")}:${String(rm).padStart(2, "0")})`;
+      `Ngày mới (${String(rh).padStart(2, "0")}:${String(rm).padStart(2, "0")})`;
     document.getElementById("reset-countdown").textContent = formatCountdown(nextReset - now);
 
     const noon = new Date(now.getTime()); noon.setHours(12, 0, 0, 0);
@@ -650,13 +682,41 @@
     document.getElementById("market-label").textContent = `Chợ Xanh (${marketSlot})`;
     document.getElementById("market-countdown").textContent = formatCountdown(nextMarket - now);
 
+    // 06:00 & 18:00 creature shift (fish, bugs, beachcombing)
+    const morningShift = new Date(now.getTime()); morningShift.setHours(6, 0, 0, 0);
+    const duskShift = new Date(now.getTime()); duskShift.setHours(18, 0, 0, 0);
+    let nextShift, shiftSlot;
+    if (now < morningShift) { nextShift = morningShift; shiftSlot = "06:00"; }
+    else if (now < duskShift) { nextShift = duskShift; shiftSlot = "18:00"; }
+    else { nextShift = new Date(morningShift.getTime()); nextShift.setDate(nextShift.getDate() + 1); shiftSlot = "06:00"; }
+    const crLabel = document.getElementById("creature-label");
+    const crCd = document.getElementById("creature-countdown");
+    if (crLabel) crLabel.textContent = `Sinh vật (${shiftSlot})`;
+    if (crCd) crCd.textContent = formatCountdown(nextShift - now);
+
     const marketChip = document.getElementById("market-live-chip");
     if (marketChip) marketChip.textContent = getMarketSlotInfo(now).label;
   }
 
-  function showToast(msg) {
+  function showToast(msg, action = null) {
     const el = document.getElementById("toast");
+    const actBtn = document.getElementById("toast-action");
     document.getElementById("toast-message").textContent = msg;
+    if (actBtn) {
+      if (action && action.label && typeof action.onClick === "function") {
+        actBtn.textContent = action.label;
+        actBtn.hidden = false;
+        actBtn.onclick = () => {
+          clearTimeout(toastTimer);
+          el.hidden = true;
+          actBtn.hidden = true;
+          action.onClick();
+        };
+      } else {
+        actBtn.hidden = true;
+        actBtn.onclick = null;
+      }
+    }
     el.hidden = false;
     if (hasGsap() && !reducedMotion()) {
       gsap.fromTo(el, { y: 18, scale: 0.92, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.28, ease: "back.out(1.8)" });
@@ -664,9 +724,9 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       if (hasGsap() && !reducedMotion()) {
-        gsap.to(el, { y: 12, autoAlpha: 0, duration: 0.2, onComplete: () => { el.hidden = true; } });
-      } else { el.hidden = true; }
-    }, 2800);
+        gsap.to(el, { y: 12, autoAlpha: 0, duration: 0.2, onComplete: () => { el.hidden = true; if (actBtn) actBtn.hidden = true; } });
+      } else { el.hidden = true; if (actBtn) actBtn.hidden = true; }
+    }, action ? 5200 : 2800);
   }
 
   // ===== Summary & In-Place Patching =====
@@ -708,6 +768,8 @@
     document.getElementById("count-all").textContent = String(total);
     document.getElementById("count-todo").textContent = String(total - done);
     document.getElementById("count-priority").textContent = String(prioAll.length);
+    const countWeekly = document.getElementById("count-weekly");
+    if (countWeekly) countWeekly.textContent = String(appState.tasks.filter((t) => t.cadence === "weekly").length);
 
     document.querySelectorAll(".filter-pill").forEach((btn) => {
       const isActive = btn.dataset.filter === activeFilter;
@@ -777,6 +839,7 @@
     const visibleTasks = appState.tasks.filter((t) => {
       if (activeFilter === "todo") return !t.completed;
       if (activeFilter === "priority") return t.priority;
+      if (activeFilter === "weekly") return t.cadence === "weekly";
       return true;
     });
 
@@ -824,15 +887,22 @@
         <button class="icon-btn section-edit" type="button">
           <i data-ui-icon="pencil" class="ico-xs"></i>
         </button>
+        <button class="icon-btn section-grip" type="button" aria-describedby="drag-help">
+          ${GRIP_ICON}
+        </button>
       `;
       head.querySelector(".section-title").textContent = g.label;
       const edit = head.querySelector(".section-edit");
       edit.setAttribute("aria-label", `Sửa mục ${g.label}`);
       edit.title = "Sửa mục";
       edit.addEventListener("click", () => openGroupModal(g.id));
+      const secGrip = head.querySelector(".section-grip");
+      secGrip.setAttribute("aria-label", `Di chuyển mục ${g.label}`);
+      secGrip.title = "Kéo để đổi vị trí mục";
       const toggle = head.querySelector(".section-toggle");
       toggle.setAttribute("aria-label", g.label);
       toggle.addEventListener("click", () => {
+        if (Date.now() < suppressSectionClickUntil) return;
         window.PetitFX?.SFX.click();
         const collapse = !collapsedGroups.has(g.id);
         if (collapse) collapsedGroups.add(g.id);
@@ -883,6 +953,12 @@
         const titleEl = document.createElement("span");
         titleEl.className = "task-title";
         titleEl.textContent = task.title;
+        if (task.cadence === "weekly") {
+          const w = document.createElement("span");
+          w.className = "cadence-chip";
+          w.textContent = "Tuần";
+          titleEl.appendChild(w);
+        }
         content.appendChild(titleEl);
 
         if (task.note) {
@@ -1210,6 +1286,10 @@
         button.textContent = "Xác nhận xóa mục";
         return;
       }
+      const snapshot = {
+        groups: appState.groups.map((g) => ({ ...g })),
+        tasks: appState.tasks.map((t) => ({ ...t })),
+      };
       appState.tasks = appState.tasks.map((task) => task.group === editingGroupId ? { ...task, group: destination.id } : task);
       appState.groups = remaining;
       collapsedGroups.delete(editingGroupId);
@@ -1217,7 +1297,212 @@
       closeModal("modal-group");
       persistState();
       renderFullList(true);
-      showToast("Đã xóa mục.");
+      showToast("Đã xóa mục.", {
+        label: "Hoàn tác",
+        onClick: () => {
+          appState.groups = snapshot.groups;
+          appState.tasks = snapshot.tasks;
+          persistState();
+          renderFullList(true);
+          showToast("Đã khôi phục mục vừa xóa.");
+        },
+      });
+    });
+  }
+
+  function moveGroup(groupId, targetGroupId, before) {
+    const fromIdx = appState.groups.findIndex((g) => g.id === groupId);
+    if (fromIdx < 0) return false;
+    const groups = appState.groups.slice();
+    const [moved] = groups.splice(fromIdx, 1);
+    let toIdx = targetGroupId ? groups.findIndex((g) => g.id === targetGroupId) : groups.length;
+    if (toIdx < 0) toIdx = groups.length;
+    else if (!before) toIdx += 1;
+    groups.splice(toIdx, 0, moved);
+    if (groups.every((g, i) => g.id === appState.groups[i].id)) return false;
+    appState.groups = groups;
+    persistState();
+    renderFullList(true);
+    return true;
+  }
+
+  function findSectionDropTarget(y, sourceSection) {
+    const sections = [...document.querySelectorAll("#checklist-container > .task-section")].filter((s) => s !== sourceSection);
+    if (!sections.length) return null;
+    for (const sec of sections) {
+      const r = sec.getBoundingClientRect();
+      if (y <= r.top + r.height / 2) {
+        return { section: sec, group: sec.dataset.group, before: true };
+      }
+    }
+    const last = sections[sections.length - 1];
+    return { section: last, group: last.dataset.group, before: false };
+  }
+
+  function bindSectionDragAndDrop() {
+    const container = document.getElementById("checklist-container");
+    let sdrag = null;
+    let shint = null;
+    let scrollFrame = 0;
+
+    function showSectionHint(next) {
+      if (shint?.section === next?.section && shint?.before === next?.before) return;
+      shint?.section?.removeAttribute("data-section-drop");
+      shint = next;
+      if (!shint) return;
+      shint.section.dataset.sectionDrop = shint.before ? "before" : "after";
+    }
+
+    function scrollOnSectionDrag() {
+      if (!sdrag?.active) return;
+      const margin = 76;
+      let speed = 0;
+      if (sdrag.y < margin) speed = Math.max((sdrag.y - margin) / 5, -16);
+      else if (sdrag.y > window.innerHeight - margin) speed = Math.min((sdrag.y - (window.innerHeight - margin)) / 5, 16);
+      if (speed) {
+        window.scrollBy(0, speed);
+        showSectionHint(findSectionDropTarget(sdrag.y, sdrag.section));
+      }
+      scrollFrame = requestAnimationFrame(scrollOnSectionDrag);
+    }
+
+    function clearSectionDrag() {
+      if (!sdrag) return;
+      showSectionHint(null);
+      cancelAnimationFrame(scrollFrame);
+      sdrag.section.classList.remove("is-section-dragging");
+      if (sdrag.ghost) sdrag.ghost.remove();
+      container.classList.remove("is-reordering-sections");
+      document.body.classList.remove("is-dragging-card");
+      const { captureEl, pointer } = sdrag;
+      sdrag = null;
+      if (captureEl && captureEl.hasPointerCapture?.(pointer)) captureEl.releasePointerCapture(pointer);
+    }
+
+    function positionSectionGhost(d) {
+      if (!d?.ghost) return;
+      d.ghost.style.transform = `translate3d(${d.x - d.offsetX}px, ${d.y - d.offsetY}px, 0) scale(1.02) rotate(-0.8deg)`;
+    }
+
+    function buildSectionGhost(section, width) {
+      const g = appState.groups.find((item) => item.id === section.dataset.group);
+      const badge = section.querySelector(".section-badge")?.textContent || "0/0";
+      const ghost = document.createElement("div");
+      ghost.className = "section-drag-ghost";
+      ghost.style.width = `${Math.min(width, 460)}px`;
+      ghost.innerHTML = `
+        <span class="section-dot" aria-hidden="true"></span>
+        <span class="section-icon-badge">${renderIcon(g?.icon || "sparkles", "ico-md")}</span>
+        <span class="section-ghost-title"></span>
+        <span class="section-ghost-pill">Đang xếp mục</span>
+        <span class="section-badge">${badge}</span>
+      `;
+      ghost.querySelector(".section-ghost-title").textContent = g?.label || "";
+      return ghost;
+    }
+
+    container.addEventListener("pointerdown", (e) => {
+      if (sdrag || !e.isPrimary || e.button !== 0) return;
+      const grip = e.target.closest(".section-grip");
+      const header = e.target.closest(".section-header");
+      if (!header) return;
+      if (e.target.closest(".section-edit")) return;
+      if (e.pointerType === "touch" && !grip) return;
+      const section = header.closest(".task-section");
+      if (!section || appState.groups.length < 2) return;
+
+      const hRect = header.getBoundingClientRect();
+      const captureEl = grip || header;
+      sdrag = {
+        captureEl,
+        section,
+        groupId: section.dataset.group,
+        pointer: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        x: e.clientX,
+        y: e.clientY,
+        offsetX: Math.min(Math.max(e.clientX - hRect.left, 36), Math.min(hRect.width, 460) - 36),
+        offsetY: Math.min(Math.max(e.clientY - hRect.top, 18), 38),
+        width: hRect.width,
+        threshold: grip ? 5 : 9,
+        ghost: null,
+        active: false,
+      };
+      if (grip) captureEl.setPointerCapture(e.pointerId);
+    });
+
+    container.addEventListener("pointermove", (e) => {
+      if (!sdrag || sdrag.pointer !== e.pointerId) return;
+      if (!sdrag.active) {
+        if (Math.hypot(e.clientX - sdrag.startX, e.clientY - sdrag.startY) < sdrag.threshold) return;
+        sdrag.active = true;
+        if (!sdrag.captureEl.hasPointerCapture?.(e.pointerId)) {
+          try { sdrag.captureEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        const ghost = buildSectionGhost(sdrag.section, sdrag.width);
+        document.body.appendChild(ghost);
+        sdrag.ghost = ghost;
+        sdrag.section.classList.add("is-section-dragging");
+        container.classList.add("is-reordering-sections");
+        document.body.classList.add("is-dragging-card");
+        window.PetitFX?.SFX.click();
+        scrollFrame = requestAnimationFrame(scrollOnSectionDrag);
+      }
+      sdrag.x = e.clientX;
+      sdrag.y = e.clientY;
+      positionSectionGhost(sdrag);
+      showSectionHint(findSectionDropTarget(sdrag.y, sdrag.section));
+    });
+
+    container.addEventListener("pointerup", (e) => {
+      if (!sdrag || sdrag.pointer !== e.pointerId) return;
+      const wasActive = sdrag.active;
+      const target = wasActive ? findSectionDropTarget(e.clientY, sdrag.section) : null;
+      const groupId = sdrag.groupId;
+      clearSectionDrag();
+      if (wasActive) suppressSectionClickUntil = Date.now() + 220;
+      if (target) {
+        const moved = moveGroup(groupId, target.group, target.before);
+        if (moved) {
+          window.PetitFX?.SFX.step(4);
+          const landed = container.querySelector(`.task-section[data-group="${groupId}"]`);
+          if (landed) {
+            const r = landed.getBoundingClientRect();
+            window.PetitFX?.CanvasFX.burst(r.left + r.width * 0.3, r.top + 28, { count: 14 });
+            window.PetitFX?.CanvasFX.burst(r.left + r.width * 0.7, r.top + 28, { count: 14 });
+            if (hasGsap() && !reducedMotion()) {
+              gsap.fromTo(landed, { scale: 0.985 }, { scale: 1, duration: 0.42, ease: "back.out(1.7)" });
+            }
+          }
+          showToast("Đã đổi vị trí mục lớn.");
+        }
+      }
+    });
+
+    const cancelSectionDrag = (e) => {
+      if (sdrag?.pointer === e.pointerId) clearSectionDrag();
+    };
+    container.addEventListener("pointercancel", cancelSectionDrag);
+    container.addEventListener("lostpointercapture", cancelSectionDrag);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") clearSectionDrag();
+    });
+    container.addEventListener("keydown", (e) => {
+      const grip = e.target.closest(".section-grip");
+      if (!grip || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+      e.preventDefault();
+      const sec = grip.closest(".task-section");
+      const id = sec.dataset.group;
+      const idx = appState.groups.findIndex((g) => g.id === id);
+      const nextIdx = e.key === "ArrowUp" ? idx - 1 : idx + 1;
+      const neighbor = appState.groups[nextIdx];
+      if (!neighbor) return;
+      if (moveGroup(id, neighbor.id, e.key === "ArrowUp")) {
+        window.PetitFX?.SFX.step(4);
+        container.querySelector(`.task-section[data-group="${id}"] .section-grip`)?.focus();
+        showToast("Đã đổi vị trí mục lớn.");
+      }
     });
   }
 
@@ -1417,6 +1702,119 @@
     });
   }
 
+  // ===== Custom Page & Hero Background Images =====
+  function compressImageFile(file, maxWidth, quality = 0.9) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("read failed"));
+      reader.onload = () => {
+        const rawUrl = String(reader.result);
+        const img = new Image();
+        img.onerror = () => reject(new Error("decode failed"));
+        img.onload = () => {
+          // Keep small crisp images untouched without lossy re-encoding
+          if (img.naturalWidth <= maxWidth && file.size <= 550 * 1024) {
+            resolve(rawUrl);
+            return;
+          }
+          const scale = img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
+          const w = Math.max(1, Math.round(img.naturalWidth * scale));
+          const h = Math.max(1, Math.round(img.naturalHeight * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, w, h);
+          const webp = canvas.toDataURL("image/webp", quality);
+          resolve(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function applyBgLayer(layerId, imgId, dataUrl, softMinWidth) {
+    const layer = document.getElementById(layerId);
+    const img = document.getElementById(imgId);
+    if (!layer || !img) return;
+    if (!dataUrl) {
+      layer.hidden = true;
+      img.removeAttribute("src");
+      img.classList.remove("is-soft-upscale");
+      return;
+    }
+    img.onload = () => {
+      // Gently smooth small upscaled images so they fill edge-to-edge without blocky pixelation
+      const needsSoft = img.naturalWidth > 0 && img.naturalWidth < softMinWidth;
+      img.classList.toggle("is-soft-upscale", needsSoft);
+    };
+    if (img.getAttribute("src") !== dataUrl) img.src = dataUrl;
+    else if (img.complete) img.classList.toggle("is-soft-upscale", img.naturalWidth > 0 && img.naturalWidth < softMinWidth);
+    layer.hidden = false;
+  }
+
+  function applyCustomBackgrounds() {
+    let pageBg = "";
+    let heroBg = "";
+    try {
+      pageBg = localStorage.getItem(PAGE_BG_KEY) || "";
+      heroBg = localStorage.getItem(HERO_BG_KEY) || "";
+    } catch (_) {}
+
+    document.body.classList.toggle("has-custom-bg", Boolean(pageBg));
+    applyBgLayer("page-bg-layer", "page-bg-img", pageBg, 960);
+
+    const hero = document.getElementById("hero-banner");
+    if (hero) hero.classList.toggle("has-custom-hero-bg", Boolean(heroBg));
+    applyBgLayer("hero-bg-layer", "hero-bg-img", heroBg, 720);
+
+    const pThumb = document.getElementById("preview-page-bg");
+    const pStatus = document.getElementById("status-page-bg");
+    const pClear = document.getElementById("btn-clear-page-bg");
+    if (pThumb) pThumb.style.backgroundImage = pageBg ? `url("${pageBg}")` : "";
+    if (pStatus) pStatus.textContent = pageBg ? "Đang dùng ảnh riêng" : "Mặc định";
+    if (pClear) pClear.hidden = !pageBg;
+
+    const hThumb = document.getElementById("preview-hero-bg");
+    const hStatus = document.getElementById("status-hero-bg");
+    const hClear = document.getElementById("btn-clear-hero-bg");
+    if (hThumb) hThumb.style.backgroundImage = heroBg ? `url("${heroBg}")` : "";
+    if (hStatus) hStatus.textContent = heroBg ? "Đang dùng ảnh riêng" : "Tự đổi theo giờ thực";
+    if (hClear) hClear.hidden = !heroBg;
+  }
+
+  function bindCustomBackgrounds() {
+    const wire = (pickId, inputId, clearId, storageKey, maxW, label) => {
+      const input = document.getElementById(inputId);
+      document.getElementById(pickId)?.addEventListener("click", () => input?.click());
+      input?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFile(file, maxW, 0.9);
+          localStorage.setItem(storageKey, dataUrl);
+          applyCustomBackgrounds();
+          window.PetitFX?.SFX.check();
+          showToast(`Đã cập nhật ${label}.`);
+        } catch (_) {
+          showToast("Ảnh quá lớn hoặc không đọc được, thử ảnh khác nhé.");
+        }
+      });
+      document.getElementById(clearId)?.addEventListener("click", () => {
+        try { localStorage.removeItem(storageKey); } catch (_) {}
+        applyCustomBackgrounds();
+        window.PetitFX?.SFX.click();
+        showToast(`Đã gỡ ${label}.`);
+      });
+    };
+    wire("btn-pick-page-bg", "input-page-bg", "btn-clear-page-bg", PAGE_BG_KEY, 1920, "ảnh nền trang");
+    wire("btn-pick-hero-bg", "input-hero-bg", "btn-clear-hero-bg", HERO_BG_KEY, 1600, "ảnh thẻ Hero");
+  }
+
   function updateThemeUI() {
     const dark = document.documentElement.dataset.theme === "dark";
     const btn = document.getElementById("btn-theme");
@@ -1430,6 +1828,20 @@
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", dark ? "#161513" : "#1574b0");
+    applyCustomBackgrounds();
+  }
+
+  function setMusicPopoverOpen(open) {
+    const pop = document.getElementById("music-popover");
+    const btn = document.getElementById("btn-music");
+    if (!pop || !btn) return;
+    if (open) {
+      const r = btn.getBoundingClientRect();
+      pop.style.top = `${Math.round(r.bottom + 8)}px`;
+      const rightOffset = Math.max(12, Math.round(window.innerWidth - r.right));
+      pop.style.right = `${rightOffset}px`;
+    }
+    pop.hidden = !open;
   }
 
   function updateAmbienceUI() {
@@ -1444,14 +1856,22 @@
     document.getElementById("winter-lights").hidden = !winterEnabled;
     const musicBtn = document.getElementById("btn-music");
     musicBtn.setAttribute("aria-pressed", String(playing));
-    musicBtn.title = playing ? `Đang phát: ${track.title} (bấm để tắt)` : `Bật nhạc nền (${track.title})`;
+    musicBtn.title = playing ? `Đang phát: ${track.title}` : `Mở trình phát nhạc (${track.title})`;
     const nextBtn = document.getElementById("btn-music-next");
     if (nextBtn) nextBtn.hidden = !playing;
     document.getElementById("bgm-volume").value = String(volume);
     document.getElementById("bgm-volume-value").value = `${volume}%`;
+    const popVol = document.getElementById("pop-volume");
+    const popVolVal = document.getElementById("pop-volume-value");
+    if (popVol) popVol.value = String(volume);
+    if (popVolVal) popVolVal.value = `${volume}%`;
+    const popTitle = document.getElementById("pop-now-playing");
+    if (popTitle) popTitle.textContent = track.title;
+    const popToggle = document.getElementById("btn-pop-toggle");
+    if (popToggle) popToggle.textContent = playing ? "Tạm dừng" : "Phát";
     const nowTag = document.getElementById("bgm-now-playing");
     if (nowTag) nowTag.textContent = playing ? `♪ ${track.title}` : track.title;
-    document.querySelectorAll("#bgm-track-list .bgm-track-item").forEach((el) => {
+    document.querySelectorAll("#bgm-track-list .bgm-track-item, #pop-track-list .bgm-track-item").forEach((el) => {
       const active = el.dataset.track === track.id;
       el.classList.toggle("is-active", active);
       el.setAttribute("aria-selected", String(active));
@@ -1459,11 +1879,10 @@
     CanvasFX.setWinter(winterEnabled);
   }
 
-  function renderBgmTrackList() {
-    const list = document.getElementById("bgm-track-list");
-    if (!list || !window.PetitFX?.BGM) return;
+  function buildTrackListInto(listEl) {
+    if (!listEl || !window.PetitFX?.BGM) return;
     const tracks = window.PetitFX.BGM.getTracks();
-    list.replaceChildren(...tracks.map((t) => {
+    listEl.replaceChildren(...tracks.map((t) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.role = "option";
@@ -1488,6 +1907,38 @@
     }));
   }
 
+  function renderBgmTrackList() {
+    buildTrackListInto(document.getElementById("bgm-track-list"));
+    buildTrackListInto(document.getElementById("pop-track-list"));
+  }
+
+  function renderWhatsNew() {
+    const list = document.getElementById("wn-list");
+    if (!list) return;
+    list.replaceChildren(...WHATS_NEW_ITEMS.map((item) => {
+      const row = document.createElement("div");
+      row.className = "wn-item";
+      row.innerHTML = `
+        <span class="emblem-badge emblem-${item.tone}" aria-hidden="true">${renderIcon(item.icon, "ico-md")}</span>
+        <div class="wn-item-body">
+          <span class="wn-item-title"></span>
+          <p class="wn-item-desc"></p>
+        </div>
+      `;
+      row.querySelector(".wn-item-title").textContent = item.title;
+      row.querySelector(".wn-item-desc").textContent = item.desc;
+      return row;
+    }));
+  }
+
+  function openWhatsNew(markSeenOnClose = true) {
+    renderWhatsNew();
+    if (markSeenOnClose) {
+      try { localStorage.setItem(RELEASE_KEY, APP_RELEASE); } catch (_) {}
+    }
+    openModal("modal-whats-new");
+  }
+
   function bindAmbience() {
     document.getElementById("winter-icon").innerHTML = renderIcon("snowflake", "ico-md");
     document.getElementById("music-icon").innerHTML = renderIcon("music", "ico-md");
@@ -1506,7 +1957,11 @@
       localStorage.setItem(WINTER_KEY, String(e.currentTarget.getAttribute("aria-pressed") !== "true"));
       updateAmbienceUI();
     });
-    document.getElementById("btn-music").addEventListener("click", async (e) => {
+    document.getElementById("btn-music").addEventListener("click", () => {
+      const pop = document.getElementById("music-popover");
+      setMusicPopoverOpen(pop.hidden);
+    });
+    document.getElementById("btn-pop-toggle").addEventListener("click", async (e) => {
       const button = e.currentTarget;
       button.disabled = true;
       try {
@@ -1520,7 +1975,7 @@
         button.disabled = false;
       }
     });
-    document.getElementById("btn-music-next").addEventListener("click", async () => {
+    const doNextTrack = async () => {
       try {
         const next = await window.PetitFX.BGM.nextTrack();
         updateAmbienceUI();
@@ -1528,11 +1983,20 @@
       } catch (_) {
         showToast("Chưa chuyển được bài nhạc.");
       }
-    });
-    document.getElementById("bgm-volume").addEventListener("input", (e) => {
+    };
+    document.getElementById("btn-music-next").addEventListener("click", doNextTrack);
+    document.getElementById("btn-pop-next").addEventListener("click", doNextTrack);
+    const onVolChange = (e) => {
       const value = Number(e.currentTarget.value);
       window.PetitFX.BGM.setVolume(value / 100);
-      document.getElementById("bgm-volume-value").value = `${value}%`;
+      updateAmbienceUI();
+    };
+    document.getElementById("bgm-volume").addEventListener("input", onVolChange);
+    document.getElementById("pop-volume").addEventListener("input", onVolChange);
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#music-popover") && !e.target.closest("#btn-music")) {
+        setMusicPopoverOpen(false);
+      }
     });
   }
 
@@ -1544,6 +2008,15 @@
     btn.classList.remove("is-confirm");
     const span = btn.querySelector("span");
     if (span) span.textContent = "Xóa việc";
+  }
+
+  function setCadenceUI(cadence) {
+    selectedCadence = cadence === "weekly" ? "weekly" : "daily";
+    document.querySelectorAll("#cadence-pills .cadence-pill").forEach((pill) => {
+      const active = pill.dataset.cadence === selectedCadence;
+      pill.classList.toggle("is-active", active);
+      pill.setAttribute("aria-pressed", String(active));
+    });
   }
 
   function openTaskModal(taskId) {
@@ -1566,12 +2039,14 @@
       document.getElementById("input-unit").value = task.unit || "";
       document.getElementById("input-priority").checked = Boolean(task.priority);
       selectedNewGroup = task.group;
+      setCadenceUI(task.cadence || "daily");
     } else {
       editingTaskId = null;
       modalTitle.textContent = "Thêm việc mới";
       saveBtn.textContent = "Lưu việc";
       delBtn.hidden = true;
       selectedNewGroup = appState.groups.find(({ id }) => id === "chill")?.id ?? appState.groups[0].id;
+      setCadenceUI(activeFilter === "weekly" ? "weekly" : "daily");
     }
 
     renderGroupPills();
@@ -1584,17 +2059,28 @@
   }
 
   function handleDeleteTask(id) {
-    const before = appState.tasks.length;
+    const idx = appState.tasks.findIndex((x) => x.id === id);
+    if (idx < 0) return;
+    const removed = { ...appState.tasks[idx] };
     appState.tasks = appState.tasks.filter((x) => x.id !== id);
-    if (appState.tasks.length === before) return;
     editingTaskId = null;
     resetDeleteConfirm();
     updateLocalStreak(appState);
     closeModal("modal-add");
     renderFullList(true);
     updateSummaryUI();
-    showToast("Đã xóa việc.");
     persistState();
+    showToast("Đã xóa việc.", {
+      label: "Hoàn tác",
+      onClick: () => {
+        const list = appState.tasks.slice();
+        list.splice(Math.min(idx, list.length), 0, removed);
+        appState.tasks = list;
+        persistState();
+        renderFullList(true);
+        showToast("Đã khôi phục việc vừa xóa.");
+      },
+    });
   }
 
   function openModal(id) {
@@ -1654,7 +2140,9 @@
 
     bindGroupEditor();
     bindDragAndDrop();
+    bindSectionDragAndDrop();
     bindAmbience();
+    bindCustomBackgrounds();
 
     document.getElementById("btn-sound").addEventListener("click", () => {
       const on = window.PetitFX?.SFX.toggle();
@@ -1772,6 +2260,54 @@
       e.target.value = "";
     });
 
+    document.getElementById("cadence-pills").addEventListener("click", (e) => {
+      const pill = e.target.closest(".cadence-pill");
+      if (!pill) return;
+      setCadenceUI(pill.dataset.cadence);
+      window.PetitFX?.SFX.click();
+    });
+
+    const resetRestoreConfirm = () => {
+      clearTimeout(restoreConfirmTimer);
+      restoreConfirmTimer = null;
+      const btn = document.getElementById("btn-restore-defaults");
+      if (!btn) return;
+      btn.classList.remove("is-confirm");
+      btn.textContent = "Khôi phục gốc";
+    };
+    document.getElementById("btn-restore-defaults").addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      if (!btn.classList.contains("is-confirm")) {
+        btn.classList.add("is-confirm");
+        btn.textContent = "Bấm lại để khôi phục";
+        clearTimeout(restoreConfirmTimer);
+        restoreConfirmTimer = setTimeout(resetRestoreConfirm, 3500);
+        return;
+      }
+      resetRestoreConfirm();
+      const fresh = createDefaultState();
+      const customTasks = appState.tasks.filter((t) => t.custom);
+      const customGroups = appState.groups.filter((g) => g.custom);
+      appState.groups = [...fresh.groups, ...customGroups];
+      appState.tasks = [...fresh.tasks, ...customTasks];
+      persistState();
+      renderFullList(true);
+      closeModal("modal-settings");
+      showToast("Đã khôi phục danh sách việc mặc định (giữ lại việc tự tạo).");
+    });
+
+    document.getElementById("btn-whats-new").addEventListener("click", () => {
+      closeModal("modal-settings");
+      openWhatsNew(false);
+    });
+    document.getElementById("btn-whats-new-ok").addEventListener("click", (e) => {
+      try { localStorage.setItem(RELEASE_KEY, APP_RELEASE); } catch (_) {}
+      const r = e.currentTarget.getBoundingClientRect();
+      window.PetitFX?.SFX.check();
+      window.PetitFX?.CanvasFX.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 18 });
+      closeModal("modal-whats-new");
+    });
+
     document.getElementById("btn-add-task").addEventListener("click", () => openTaskModal(null));
 
     document.getElementById("btn-delete-task").addEventListener("click", () => {
@@ -1844,6 +2380,7 @@
           task.icon = icon;
           task.tone = tone;
           task.priority = priority;
+          task.cadence = selectedCadence;
           task.target = target;
           task.unit = unit;
           task.edited = true;
@@ -1867,7 +2404,7 @@
         return;
       }
 
-      appState.tasks.push({ id: `custom_${Date.now()}`, title, note, group, icon, tone, priority, completed: false, progress: 0, target, unit, custom: true, edited: true });
+      appState.tasks.push({ id: `custom_${Date.now()}`, title, note, group, icon, tone, priority, cadence: selectedCadence, completed: false, progress: 0, target, unit, custom: true, edited: true });
       closeModal("modal-add");
       window.PetitFX?.SFX.check();
       renderFullList(true);
@@ -1914,11 +2451,15 @@
       if (e.key === "1") { activeFilter = "all"; renderFullList(true); }
       else if (e.key === "2") { activeFilter = "todo"; renderFullList(true); }
       else if (e.key === "3") { activeFilter = "priority"; renderFullList(true); }
+      else if (e.key === "4") { activeFilter = "weekly"; renderFullList(true); }
       else if (e.key.toLowerCase() === "n") { e.preventDefault(); document.getElementById("btn-add-task").click(); }
     });
   }
 
   function init() {
+    if (isHttp() && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
     if (hasGsap() && hasFlip()) gsap.registerPlugin(Flip);
     window.PetitFX?.CanvasFX.init();
     buildFootprintsTrack();
@@ -1952,6 +2493,12 @@
     updateRealtimeClockAndSky();
     requestAnimationFrame(() => moveFilterSlider(false));
     playEntranceTimeline();
+
+    try {
+      if (localStorage.getItem(RELEASE_KEY) !== APP_RELEASE) {
+        setTimeout(() => openWhatsNew(true), 420);
+      }
+    } catch (_) {}
 
     if (syncCode && isHttp()) {
       pullFromCloud(syncCode, joiningFromLink ? () => true : isRemoteNewer, urlSync ? showToast : console.warn).then((res) => {

@@ -23,12 +23,20 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/Flip.min.js" defer></script>
 </head>
 <body>
+  <div id="page-bg-layer" class="page-bg-layer" aria-hidden="true" hidden>
+    <img id="page-bg-img" class="page-bg-img" alt="" />
+    <div class="page-bg-scrim"></div>
+  </div>
   <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
   <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
 
   <div id="app" class="app-shell">
     <!-- Integrated Realtime Starsea Sky Hero Card -->
     <header id="hero-banner" class="hero-banner sky-day">
+      <div id="hero-bg-layer" class="hero-bg-layer" aria-hidden="true" hidden>
+        <img id="hero-bg-img" class="hero-bg-img" alt="" />
+        <div class="hero-bg-scrim"></div>
+      </div>
       <div class="hero-shooting-star" aria-hidden="true"></div>
       <div class="hero-shooting-star is-second" aria-hidden="true"></div>
 
@@ -100,13 +108,18 @@
           <div class="timer-plate">
             <div class="timer-notch" aria-hidden="true"></div>
             <div class="timer-item">
-              <span class="timer-name" id="reset-label">Ngày mới bắt đầu (05:00)</span>
+              <span class="timer-name" id="reset-label">Ngày mới (05:00)</span>
               <strong class="timer-value" id="reset-countdown">--g --p</strong>
             </div>
             <div class="timer-divider" aria-hidden="true"></div>
             <div class="timer-item">
               <span class="timer-name" id="market-label">Chợ Xanh đổi giá</span>
               <strong class="timer-value" id="market-countdown">--g --p</strong>
+            </div>
+            <div class="timer-divider" aria-hidden="true"></div>
+            <div class="timer-item">
+              <span class="timer-name" id="creature-label">Sinh vật (18:00)</span>
+              <strong class="timer-value" id="creature-countdown">--g --p</strong>
             </div>
           </div>
         </div>
@@ -125,6 +138,9 @@
         </button>
         <button class="filter-pill" data-filter="priority" role="tab" aria-selected="false" type="button">
           Ưu tiên <span class="pill-count" id="count-priority">0</span>
+        </button>
+        <button class="filter-pill" data-filter="weekly" role="tab" aria-selected="false" type="button">
+          Tuần <span class="pill-count" id="count-weekly">0</span>
         </button>
       </div>
 
@@ -178,6 +194,26 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden>
     <span id="toast-message"></span>
+    <button id="toast-action" class="toast-action-btn" type="button" hidden></button>
+  </div>
+
+  <!-- Quick Music Player Popover -->
+  <div id="music-popover" class="music-popover" role="dialog" aria-label="Trình phát nhạc nền" hidden>
+    <div class="music-pop-head">
+      <div class="music-pop-title-wrap">
+        <span class="section-dot" aria-hidden="true"></span>
+        <strong id="pop-now-playing" class="music-pop-title">Nhạc nền</strong>
+      </div>
+      <div class="music-pop-controls">
+        <button id="btn-pop-toggle" type="button" class="gameta-btn gameta-btn-gold music-pop-btn">Phát</button>
+        <button id="btn-pop-next" type="button" class="gameta-btn gameta-btn-soft music-pop-btn" title="Bài tiếp theo">Tiếp ⏭</button>
+      </div>
+    </div>
+    <div class="music-pop-vol">
+      <span class="field-opt">Âm lượng <output id="pop-volume-value" for="pop-volume">35%</output></span>
+      <input id="pop-volume" type="range" min="0" max="100" value="35" aria-label="Âm lượng nhạc nền nhanh" />
+    </div>
+    <div id="pop-track-list" class="bgm-track-list" role="listbox" aria-label="Chọn bài nhạc nhanh"></div>
   </div>
 
   <!-- Add Task Modal (pure flat gameta.gg style) -->
@@ -227,6 +263,13 @@
             <span class="field-label">Đơn vị</span>
             <input id="input-unit" type="text" maxlength="16" spellcheck="false" autocomplete="off" placeholder="lần, món, vòng..." />
           </label>
+        </div>
+        <div class="field">
+          <span class="field-label">Chu kỳ làm mới</span>
+          <div class="cadence-pills" id="cadence-pills" role="radiogroup" aria-label="Chu kỳ làm mới">
+            <button type="button" class="cadence-pill is-active" data-cadence="daily" aria-pressed="true">Hằng ngày</button>
+            <button type="button" class="cadence-pill" data-cadence="weekly" aria-pressed="false">Hằng tuần (Thứ Hai)</button>
+          </div>
         </div>
         <label class="pp-checkbox">
           <input id="input-priority" type="checkbox" />
@@ -375,6 +418,38 @@
           </div>
         </div>
 
+        <div class="field custom-bg-box">
+          <span class="field-label">Ảnh nền tùy chỉnh</span>
+          <div class="custom-bg-row">
+            <div class="custom-bg-info">
+              <span id="preview-page-bg" class="custom-bg-thumb" aria-hidden="true"></span>
+              <div class="custom-bg-meta">
+                <strong>Ảnh nền trang</strong>
+                <span id="status-page-bg" class="settings-hint">Mặc định</span>
+              </div>
+            </div>
+            <div class="custom-bg-actions">
+              <button id="btn-pick-page-bg" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Chọn ảnh</button>
+              <button id="btn-clear-page-bg" type="button" class="gameta-btn gameta-btn-danger-soft custom-bg-btn" hidden>Gỡ</button>
+              <input id="input-page-bg" type="file" accept="image/*" hidden />
+            </div>
+          </div>
+          <div class="custom-bg-row">
+            <div class="custom-bg-info">
+              <span id="preview-hero-bg" class="custom-bg-thumb" aria-hidden="true"></span>
+              <div class="custom-bg-meta">
+                <strong>Ảnh thẻ Hero</strong>
+                <span id="status-hero-bg" class="settings-hint">Tự đổi theo giờ thực</span>
+              </div>
+            </div>
+            <div class="custom-bg-actions">
+              <button id="btn-pick-hero-bg" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Chọn ảnh</button>
+              <button id="btn-clear-hero-bg" type="button" class="gameta-btn gameta-btn-danger-soft custom-bg-btn" hidden>Gỡ</button>
+              <input id="input-hero-bg" type="file" accept="image/*" hidden />
+            </div>
+          </div>
+        </div>
+
         <div class="field music-volume">
           <div class="music-volume-head">
             <span class="field-label">Nhạc nền · <output id="bgm-volume-value" for="bgm-volume">35%</output></span>
@@ -385,8 +460,10 @@
         </div>
         <div class="modal-footer">
           <div class="backup-row">
+            <button id="btn-whats-new" type="button" class="gameta-btn gameta-btn-soft">Có gì mới?</button>
             <button id="btn-export-json" type="button" class="gameta-btn gameta-btn-soft">Xuất JSON</button>
             <button id="btn-import-json" type="button" class="gameta-btn gameta-btn-soft">Nhập JSON</button>
+            <button id="btn-restore-defaults" type="button" class="gameta-btn gameta-btn-danger-soft">Khôi phục gốc</button>
             <input id="input-import-file" type="file" accept="application/json" hidden />
           </div>
           <div class="modal-actions">
@@ -395,6 +472,30 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- What's New / Update Notes Modal -->
+  <div id="modal-whats-new" class="modal-backdrop" hidden>
+    <div class="modal-card modal-whats-new" role="dialog" aria-modal="true" aria-labelledby="modal-whats-new-title">
+      <div class="wn-banner">
+        <div class="wn-banner-stars" aria-hidden="true"></div>
+        <div class="wn-banner-top">
+          <span class="wn-version-pill" id="wn-version-pill">Bản cập nhật · 21/12</span>
+          <button class="modal-close wn-close" type="button" data-close="modal-whats-new" aria-label="Đóng">
+            <i data-ui-icon="x" class="ico-sm"></i>
+          </button>
+        </div>
+        <h2 id="modal-whats-new-title">Có gì mới ở PetitDaily?</h2>
+        <p class="wn-subtitle">Nâng cấp giao diện mùa đông, kéo thả mượt và nhiều tiện ích mới cho hành tinh của bạn.</p>
+      </div>
+
+      <div id="wn-list" class="wn-list"></div>
+
+      <div class="wn-footer">
+        <span class="wn-note">Bạn có thể xem lại bất cứ lúc nào trong Cài đặt.</span>
+        <button id="btn-whats-new-ok" type="button" class="gameta-btn gameta-btn-gold wn-cta">Bắt đầu thôi!</button>
+      </div>
     </div>
   </div>
 
