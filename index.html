@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#34312a" />
-  <title>Checklist Hằng Ngày Petit Planet | PetitDaily</title>
+  <meta name="theme-color" content="#26231d" />
+  <title>Checklist Hằng Ngày Petit Planet | Sổ Tay Biển Sao</title>
   <link rel="icon" href="favicon.ico" sizes="32x32" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
   <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16" />
@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Be+Vietnam+Pro:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
   <script>try{if(localStorage.getItem("pp_theme")==="dark")document.documentElement.dataset.theme="dark";}catch(_){}</script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/Flip.min.js" defer></script>
@@ -26,13 +26,14 @@
   <a href="#checklist-container" class="skip-link">Chuyển tới danh sách việc</a>
 
   <div id="page-bg-layer" class="page-bg-layer" aria-hidden="true" hidden>
-    <img id="page-bg-img" class="page-bg-img" alt="" />
+    <img id="page-bg-img" class="page-bg-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" />
     <div class="page-bg-scrim"></div>
   </div>
   <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
   <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+  <span id="combo-pill" class="combo-pill" aria-live="polite" hidden>Combo x2</span>
 
-  <!-- Top Walnut Navigation Bar (authentic gameta.gg top frame) -->
+  <!-- Top Starsea Dock Bar -->
   <header class="top-navbar">
     <div class="top-navbar-inner">
       <div class="brand-cluster">
@@ -42,7 +43,7 @@
         <span class="brand-wordmark">PetitDaily</span>
         <span id="streak-pill" class="streak-pill" title="Số ngày liên tiếp hoàn thành hết mục ưu tiên">
           <svg class="streak-flame" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-            <path fill="#d95f18" d="M12.3 2.2c.4 2.7-1.1 4.6-2.5 6.2-1.2 1.4-2.3 2.8-2.3 5 0 3.2 2.4 5.8 5.5 5.8s5.5-2.6 5.5-5.8c0-2.6-1.4-4.7-2.6-6.2-.2 1.2-.9 2-1.7 2.4.4-2.5-.2-5.4-1.9-7.4Z"/>
+            <path fill="#e06119" d="M12.3 2.2c.4 2.7-1.1 4.6-2.5 6.2-1.2 1.4-2.3 2.8-2.3 5 0 3.2 2.4 5.8 5.5 5.8s5.5-2.6 5.5-5.8c0-2.6-1.4-4.7-2.6-6.2-.2 1.2-.9 2-1.7 2.4.4-2.5-.2-5.4-1.9-7.4Z"/>
             <path fill="#fef08a" d="M12.8 11.4c-.1 1-.6 1.7-1.1 2.3-.5.6-.8 1.2-.8 2 0 1.2.9 2.2 2 2.2s2-1 2-2.2c0-1-.5-1.9-1-2.5-.1.5-.3.8-.6 1 .2-.9 0-2-.5-2.8Z"/>
           </svg>
           <span id="streak-text">Chuỗi 0 ngày</span>
@@ -50,6 +51,7 @@
       </div>
 
       <div class="nav-filter-bar" id="filter-group" role="tablist" aria-label="Bộ lọc danh sách">
+        <span id="nav-filter-glider" class="pill-glider" aria-hidden="true"></span>
         <button class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true" type="button">
           <span>Tất cả</span>
           <span class="pill-count" id="count-all">0</span>
@@ -102,90 +104,103 @@
   </header>
 
   <div id="app" class="app-shell">
-    <!-- Checklist Overview Shelf (gameta.gg/petit-planet/vi/daily-checklist/ style) -->
-    <section id="hero-banner" class="overview-shelf">
+    <!-- Signature Hero: Living Starsea Observatory Diorama + Perforated Passport Ticket -->
+    <section id="hero-banner" class="observatory-passport sky-day">
       <div id="hero-bg-layer" class="hero-bg-layer" aria-hidden="true" hidden>
-        <img id="hero-bg-img" class="hero-bg-img" alt="" />
+        <img id="hero-bg-img" class="hero-bg-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" />
         <div class="hero-bg-scrim"></div>
       </div>
       <div id="winter-lights" class="winter-lights" aria-hidden="true" hidden></div>
 
-      <div class="overview-grid">
-        <div class="overview-intro">
-          <div class="overview-breadcrumb">
-            <span>Petit Planet</span>
-            <span aria-hidden="true">/</span>
-            <strong>Checklist Hằng Ngày</strong>
-            <span id="live-sky-label" class="sky-phase-tag"></span>
+      <!-- Left: Celestial Diorama Window -->
+      <div class="diorama-pane">
+        <div class="diorama-sky-fx" aria-hidden="true">
+          <span class="sky-star s-1"></span>
+          <span class="sky-star s-2"></span>
+          <span class="sky-star s-3"></span>
+          <span class="sky-star s-4"></span>
+          <span class="sky-star s-5"></span>
+          <span class="shooting-comet"></span>
+        </div>
+
+        <div class="diorama-top-meta">
+          <span class="passport-stamp-tag">Sổ Hành Tinh · Lộ trình 4 chặng</span>
+          <button id="btn-sky-cycle" type="button" class="sky-cycle-btn" title="Bấm để đổi bầu trời hoặc để tự động theo giờ thực">
+            <span id="live-sky-label" class="sky-cycle-inner"></span>
+          </button>
+        </div>
+
+        <div class="diorama-center">
+          <div class="planet-orrery" id="planet-orrery" aria-hidden="true">
+            <svg class="orrery-svg" viewBox="0 0 120 120" width="108" height="108">
+              <circle class="orrery-track" cx="60" cy="60" r="50" fill="none" stroke-width="4" stroke-dasharray="4 6" />
+              <circle id="progress-ring-arc" class="orrery-progress" cx="60" cy="60" r="50" fill="none" stroke-width="5" stroke-linecap="round"
+                stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)" />
+            </svg>
+            <div class="orrery-planet-core">
+              <img src="assets/tasks/planet_build.webp" alt="" width="68" height="68" class="orrery-planet-img" />
+            </div>
+            <span id="progress-pct" class="orrery-pct-badge">0%</span>
           </div>
 
-          <div class="overview-heading-row">
-            <img src="assets/tasks/list.webp" alt="" width="44" height="44" class="overview-clip-art" />
-            <div>
-              <h1>Checklist Hằng Ngày Petit Planet</h1>
-              <p class="overview-sub">
-                Bốn chặng theo thứ tự giúp bạn đỡ phải đi lại. Dấu tích tự làm mới khi sang ngày mới.
-              </p>
+          <div class="diorama-copy">
+            <h1>Checklist Hằng Ngày Petit Planet</h1>
+            <p class="diorama-sub">
+              Bốn chặng nối liền giúp bạn đi một vòng quanh đảo không sót việc. Đóng dấu xong tự làm mới khi sang ngày.
+            </p>
+            <div class="diorama-progress-pills">
+              <strong id="progress-count" class="diorama-stat-main">0 / 23 mục</strong>
+              <span id="priority-summary" class="diorama-stat-sub">Ưu tiên: 0/6 · Hàng Xóm: 0/11</span>
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="overview-controls">
+      <!-- Perforated Ticket Divider -->
+      <div class="passport-perforation" aria-hidden="true">
+        <span class="perf-notch is-top"></span>
+        <span class="perf-line"></span>
+        <span class="perf-notch is-bottom"></span>
+      </div>
+
+      <!-- Right: Tactile Passport Boarding Stub -->
+      <div class="ticket-stub">
+        <div class="ticket-stub-top">
           <div class="server-pill-group" id="server-region-group" role="radiogroup" aria-label="Chọn máy chủ">
+            <span id="server-pill-glider" class="pill-glider is-ticket" aria-hidden="true"></span>
             <button type="button" class="server-pill" data-region="americas" role="radio" aria-checked="false">Châu Mỹ</button>
             <button type="button" class="server-pill" data-region="europe" role="radio" aria-checked="false">Châu Âu</button>
             <button type="button" class="server-pill is-active" data-region="asia" role="radio" aria-checked="true">Châu Á</button>
             <button type="button" class="server-pill" data-region="twhkmo" role="radio" aria-checked="false">TW, HK, MO</button>
             <button type="button" class="server-pill" data-region="custom" role="radio" aria-checked="false">Tự chỉnh</button>
           </div>
-
-          <div class="overview-action-row">
-            <span class="reset-inline-status">
-              <span id="reset-label">Ngày mới sau</span>
-              <strong id="reset-countdown">-- giờ -- phút</strong>
-            </span>
-            <button id="btn-customize-list" class="gameta-btn gameta-btn-gold" type="button">
-              <i data-ui-icon="sliders" class="ico-sm"></i>
-              <span>Sửa danh sách</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Compact Progress & World Timers Bar -->
-      <div class="overview-metrics-bar">
-        <div class="metric-progress">
-          <div class="ring-wrap">
-            <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
-              <circle class="ring-track" cx="32" cy="32" r="26" fill="none" stroke-width="6" />
-              <circle id="progress-ring-arc" class="ring-fill" cx="32" cy="32" r="26" fill="none" stroke-width="6" stroke-linecap="round"
-                stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)" />
-            </svg>
-            <span id="progress-pct" class="ring-pct">0%</span>
-          </div>
-          <div class="ring-info">
-            <strong id="progress-count" class="progress-count">0 / 12 mục</strong>
-            <span class="progress-label" id="priority-summary">Ưu tiên: 0 / 6</span>
-          </div>
         </div>
 
-        <div class="world-timers" aria-label="Đồng hồ sự kiện trong ngày">
-          <div class="world-timer-chip">
+        <div class="ticket-clocks-grid" aria-label="Đồng hồ hành tinh trong ngày">
+          <div class="ticket-clock-cell is-primary-clock">
+            <span class="timer-name" id="reset-label">Ngày mới (05:00)</span>
+            <strong class="timer-value" id="reset-countdown">-- giờ -- phút</strong>
+          </div>
+          <div class="ticket-clock-cell">
             <span class="timer-name" id="market-label">Chợ Xanh (12:00)</span>
             <strong class="timer-value" id="market-countdown">--g --p</strong>
           </div>
-          <div class="world-timer-chip">
+          <div class="ticket-clock-cell">
             <span class="timer-name" id="creature-label">Sinh vật (18:00)</span>
             <strong class="timer-value" id="creature-countdown">--g --p</strong>
           </div>
         </div>
 
-        <div class="quick-manage-btns">
+        <div class="ticket-stub-actions">
+          <button id="btn-customize-list" class="gameta-btn gameta-btn-gold" type="button">
+            <i data-ui-icon="sliders" class="ico-sm"></i>
+            <span>Sửa danh sách</span>
+          </button>
           <button id="btn-add-task" class="gameta-btn gameta-btn-soft" type="button">
             <i data-ui-icon="plus" class="ico-sm"></i>
             <span>Thêm việc</span>
           </button>
-          <button id="btn-reset-day" class="gameta-btn gameta-btn-soft" type="button">
+          <button id="btn-reset-day" class="gameta-btn gameta-btn-soft" type="button" title="Đặt lại dấu tích hôm nay">
             <i data-ui-icon="rotate-ccw" class="ico-xs"></i>
             <span>Đặt lại ngày</span>
           </button>
@@ -193,11 +208,11 @@
       </div>
     </section>
 
-    <!-- 4-Stage Connected Journey Rail & Shelves -->
+    <!-- 4-Stage Connected Journey Rail & Tactile Toybox Shelves -->
     <p id="drag-help" class="sr-only">Dùng phím mũi tên lên xuống để đổi thứ tự, trái phải để chuyển sang chặng khác.</p>
     <main id="checklist-container" class="journey-main" aria-live="polite"></main>
 
-    <!-- Integrated Footprints Template (mounted inside Stage 1 or overview when needed) -->
+    <!-- Integrated Footprints Calculator (mounted inside Stage 1) -->
     <div id="footprints-drawer" class="footprints-bar">
       <div class="fp-inline-head">
         <span class="fp-inline-title">
@@ -222,7 +237,7 @@
     </div>
 
     <footer class="app-footer">
-      <span>Sổ tay hằng ngày Petit Planet · Chạm vào mặt Hàng Xóm để xem món quà yêu thích và Độ Thân Thiết.</span>
+      <span>Sổ tay Biển Sao Petit Planet · Chạm vào mặt Hàng Xóm để mở Sổ tay Quà Chuẩn Gu và Độ Thân Thiết.</span>
     </footer>
   </div>
 
@@ -235,7 +250,6 @@
   <div id="music-popover" class="music-popover" role="dialog" aria-label="Trình phát nhạc nền" hidden>
     <div class="music-pop-head">
       <div class="music-pop-title-wrap">
-        <span class="section-dot" aria-hidden="true"></span>
         <strong id="pop-now-playing" class="music-pop-title">Nhạc nền</strong>
       </div>
       <div class="music-pop-controls">
@@ -253,7 +267,7 @@
     <div id="pop-track-list" class="bgm-track-list" role="listbox" aria-label="Chọn bài nhạc nhanh"></div>
   </div>
 
-  <!-- Authentic gameta.gg "Sửa danh sách" Modal -->
+  <!-- "Sửa danh sách" Visual Customizer Modal -->
   <div id="modal-customize" class="modal-backdrop" hidden>
     <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="modal-customize-title">
       <div class="modal-head">
@@ -310,12 +324,11 @@
     </div>
   </div>
 
-  <!-- Neighbor Gift Guide & Affinity Pocket Modal (Surprise Feature!) -->
+  <!-- Neighbor Gift Guide & Affinity Pocket Modal -->
   <div id="modal-neighbor" class="modal-backdrop" hidden>
     <div class="modal-card modal-neighbor-card" role="dialog" aria-modal="true" aria-labelledby="nb-modal-name">
       <div class="modal-head">
         <div class="modal-title-wrap">
-          <span class="section-dot" aria-hidden="true"></span>
           <h2 id="nb-modal-name">Hàng Xóm</h2>
           <span id="nb-modal-quote" class="nb-quote-chip"></span>
         </div>
@@ -385,7 +398,6 @@
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
       <div class="modal-head">
         <div class="modal-title-wrap">
-          <span class="section-dot" aria-hidden="true"></span>
           <h2 id="modal-add-title">Thêm việc mới</h2>
         </div>
         <button class="modal-close" type="button" data-close="modal-add" aria-label="Đóng">
@@ -494,7 +506,6 @@
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-sync-title">
       <div class="modal-head">
         <div class="modal-title-wrap">
-          <span class="section-dot" aria-hidden="true"></span>
           <h2 id="modal-sync-title">Đồng bộ bằng mã</h2>
         </div>
         <button class="modal-close" type="button" data-close="modal-sync" aria-label="Đóng">
@@ -557,7 +568,6 @@
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
       <div class="modal-head">
         <div class="modal-title-wrap">
-          <span class="section-dot" aria-hidden="true"></span>
           <h2 id="modal-settings-title">Cài đặt</h2>
         </div>
         <button class="modal-close" type="button" data-close="modal-settings" aria-label="Đóng">
@@ -606,8 +616,8 @@
             <div class="custom-bg-info">
               <span id="preview-hero-bg" class="custom-bg-thumb" aria-hidden="true"></span>
               <div class="custom-bg-meta">
-                <strong>Ảnh thẻ tiêu đề</strong>
-                <span id="status-hero-bg" class="settings-hint">Mặc định</span>
+                <strong>Ảnh đài quan sát</strong>
+                <span id="status-hero-bg" class="settings-hint">Theo bầu trời thực</span>
               </div>
             </div>
             <div class="custom-bg-actions">
@@ -649,13 +659,13 @@
     <div class="modal-card modal-whats-new" role="dialog" aria-modal="true" aria-labelledby="modal-whats-new-title">
       <div class="wn-banner">
         <div class="wn-banner-top">
-          <span class="wn-version-pill" id="wn-version-pill">Bản cập nhật · 25/12</span>
+          <span class="wn-version-pill" id="wn-version-pill">Phiên bản Sổ Hành Tinh · v3</span>
           <button class="modal-close wn-close" type="button" data-close="modal-whats-new" aria-label="Đóng">
             <i data-ui-icon="x" class="ico-sm"></i>
           </button>
         </div>
-        <h2 id="modal-whats-new-title">Giao diện 4 chặng &amp; Sổ tay Hàng Xóm</h2>
-        <p class="wn-subtitle">Thiết kế lại theo lộ trình 4 chặng chuẩn gameta.gg, thêm mặt Hàng Xóm cùng sổ tay quà yêu thích.</p>
+        <h2 id="modal-whats-new-title">Đài Quan Sát Biển Sao &amp; Thẻ Hàng Xóm Sống Động</h2>
+        <p class="wn-subtitle">Phong cách Sổ Hành Tinh chạm khắc nổi, hiệu ứng đóng dấu vật lý và chuyển động GSAP 60fps.</p>
       </div>
 
       <div id="wn-list" class="wn-list"></div>
@@ -672,7 +682,6 @@
     <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="modal-reset-title">
       <div class="modal-head">
         <div class="modal-title-wrap">
-          <span class="section-dot is-danger" aria-hidden="true"></span>
           <h2 id="modal-reset-title">Đặt lại tiến độ hôm nay?</h2>
         </div>
         <button class="modal-close" type="button" data-close="modal-reset" aria-label="Đóng">
@@ -691,9 +700,9 @@
     </div>
   </div>
 
-  <script src="icons.js" defer></script>
-  <script src="neighbors.js" defer></script>
-  <script src="fx.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="icons.js?v=3" defer></script>
+  <script src="neighbors.js?v=3" defer></script>
+  <script src="fx.js?v=3" defer></script>
+  <script src="app.js?v=3" defer></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 (() => {
-  // ===== 1. Procedural Cozy Web Audio SFX =====
+  // ===== 1. Procedural Tactile & Music-Box Web Audio SFX =====
   const SFX = (() => {
     let ctx = null;
     let enabled = localStorage.getItem("pp_sfx_enabled") !== "false";
@@ -18,7 +18,7 @@
       return ctx;
     }
 
-    function playTone(freq, duration = 0.2, type = "triangle", gainPeak = 0.1, delay = 0) {
+    function playTone(freq, duration = 0.2, type = "triangle", gainPeak = 0.1, delay = 0, slideTo = null) {
       const c = getCtx();
       if (!c) return;
       const now = c.currentTime + delay;
@@ -26,8 +26,9 @@
       const gain = c.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration * 0.85);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.014);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       osc.connect(gain);
       gain.connect(c.destination);
@@ -37,35 +38,51 @@
 
     return {
       isEnabled: () => enabled,
+      getCombo: () => comboIndex,
       toggle() {
         enabled = !enabled;
         localStorage.setItem("pp_sfx_enabled", String(enabled));
-        if (enabled) playTone(659.25, 0.14, "sine", 0.09);
+        if (enabled) playTone(659.25, 0.15, "sine", 0.09);
         return enabled;
       },
       check() {
         const freq = PENTATONIC[comboIndex % PENTATONIC.length];
         comboIndex++;
         clearTimeout(comboTimer);
-        comboTimer = setTimeout(() => { comboIndex = 0; }, 2200);
-        playTone(freq, 0.2, "triangle", 0.11, 0);
-        playTone(freq * 1.5, 0.15, "sine", 0.05, 0.04);
+        comboTimer = setTimeout(() => { comboIndex = 0; }, 2800);
+        // Tactile rubber-stamp thump + music-box harmonic bell
+        playTone(150, 0.055, "sine", 0.08, 0, 78);
+        playTone(freq, 0.22, "triangle", 0.11, 0.015);
+        playTone(freq * 1.5, 0.17, "sine", 0.055, 0.05);
+        return comboIndex;
       },
-      uncheck() { playTone(349.23, 0.12, "sine", 0.07, 0); },
-      step(progress = 1) {
-        const freq = PENTATONIC[Math.min(progress, PENTATONIC.length - 1)];
-        playTone(freq, 0.16, "triangle", 0.09, 0);
+      chat() {
+        playTone(587.33, 0.11, "sine", 0.08, 0, 659.25);
+        playTone(880.0, 0.16, "triangle", 0.09, 0.065);
       },
-      celebrate() {
-        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
-          playTone(f, 0.36, "triangle", 0.1, idx * 0.065);
+      gift() {
+        [523.25, 659.25, 783.99, 987.77].forEach((f, idx) => {
+          playTone(f, 0.24, "triangle", 0.085, idx * 0.045);
         });
       },
-      click() { playTone(466.16, 0.055, "sine", 0.04, 0); },
+      uncheck() {
+        playTone(392.0, 0.11, "sine", 0.065, 0, 293.66);
+      },
+      step(progress = 1) {
+        const freq = PENTATONIC[Math.min(progress, PENTATONIC.length - 1)];
+        playTone(140, 0.045, "sine", 0.06, 0, 82);
+        playTone(freq, 0.18, "triangle", 0.095, 0.01);
+      },
+      celebrate() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, idx) => {
+          playTone(f, 0.38, "triangle", 0.1, idx * 0.058);
+        });
+      },
+      click() { playTone(480, 0.05, "sine", 0.04, 0); },
     };
   })();
 
-  // Music-box notes and pad chords share an audio-clock lookahead.
+  // ===== 2. Background Music Controller =====
   const BGM = (() => {
     const volumeKey = "pp_bgm_volume";
     const trackKey = "pp_bgm_track";
@@ -159,11 +176,8 @@
         audio.volume = 0;
         audio.load();
       }
-      if (autoPlay || playing) {
-        await start();
-      } else {
-        notify();
-      }
+      if (autoPlay || playing) await start();
+      else notify();
       return TRACKS[currentIndex];
     }
 
@@ -181,7 +195,7 @@
       nextTrack,
       onChange(fn) { listeners.add(fn); },
       setVolume(value) {
-        if (!Number.isFinite(value) || value < 0 || value > 1) throw new RangeError("Music volume must be between 0 and 1.");
+        if (!Number.isFinite(value) || value < 0 || value > 1) return;
         volume = value;
         localStorage.setItem(volumeKey, String(value));
         if (audio && playing) {
@@ -197,7 +211,7 @@
     };
   })();
 
-  // ===== 2. 60fps HTML5 Canvas Physics Confetti & Starburst Engine =====
+  // ===== 3. 60fps Canvas Physics Engine (Hearts, Chat Sparkles, Ink Rings & Snow) =====
   const CanvasFX = (() => {
     let canvas, ctx, width = 0, height = 0;
     const particles = [];
@@ -206,6 +220,13 @@
     let flakes = [];
     let lastFrame = 0;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const PALETTES = {
+      stamp: ["#efc55a", "#ffe38e", "#469650", "#76d983", "#5bb8e8", "#fffdf5"],
+      heart: ["#e85d75", "#ff8fa3", "#efc55a", "#ffe08c", "#f4976c", "#fffdf5"],
+      chat:  ["#52b788", "#80ed99", "#64b5f6", "#efc55a", "#fffdf5"],
+      winter: ["#fffdf5", "#efc55a", "#e56b81", "#cbe8fa", "#ffe19a"],
+    };
 
     function init() {
       canvas = document.getElementById("fx-canvas");
@@ -230,19 +251,19 @@
     function reconcileSnow() {
       if (!ctx) return;
       const snowing = winter && !motion.matches;
-      const count = Math.min(105, Math.max(48, Math.round(width / 13)));
+      const count = Math.min(96, Math.max(44, Math.round(width / 14)));
       flakes = snowing ? Array.from({ length: count }, (_, i) => {
-        const layer = i % 10 === 0 ? 2 : i % 3 === 0 ? 1 : 0; // 0=far, 1=mid, 2=foreground crystal
+        const layer = i % 10 === 0 ? 2 : i % 3 === 0 ? 1 : 0;
         return {
           x: Math.random() * width,
           y: Math.random() * height,
           layer,
-          radius: layer === 2 ? 4.4 + Math.random() * 2.8 : layer === 1 ? 2.4 + Math.random() * 1.8 : 1.3 + Math.random() * 1.2,
-          speed: layer === 2 ? 34 + Math.random() * 22 : layer === 1 ? 22 + Math.random() * 18 : 13 + Math.random() * 12,
-          drift: layer === 2 ? 22 : layer === 1 ? 15 : 9,
+          radius: layer === 2 ? 4.2 + Math.random() * 2.4 : layer === 1 ? 2.2 + Math.random() * 1.6 : 1.2 + Math.random() * 1.1,
+          speed: layer === 2 ? 32 + Math.random() * 20 : layer === 1 ? 20 + Math.random() * 16 : 12 + Math.random() * 10,
+          drift: layer === 2 ? 20 : layer === 1 ? 14 : 8,
           phase: Math.random() * Math.PI * 2,
           rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 0.9,
+          vrot: (Math.random() - 0.5) * 0.85,
         };
       }) : [];
       if (motion.matches) particles.length = 0;
@@ -272,7 +293,6 @@
         const ey = Math.sin(a) * r;
         ctx.moveTo(0, 0);
         ctx.lineTo(ex, ey);
-        // Tiny crystalline V-branch at 62% along each arm
         const bx = ex * 0.62;
         const by = ey * 0.62;
         const branch = r * 0.34;
@@ -287,28 +307,24 @@
 
     function drawSnow(seconds, time) {
       ctx.save();
-      const gust = Math.sin(time / 4800) * 10;
+      const gust = Math.sin(time / 4800) * 9;
       for (const flake of flakes) {
         flake.y += flake.speed * seconds;
-        flake.x += (gust + 7 + flake.drift * Math.sin(time / 1600 + flake.phase)) * seconds;
+        flake.x += (gust + 6 + flake.drift * Math.sin(time / 1600 + flake.phase)) * seconds;
         flake.rot += flake.vrot * seconds;
         if (flake.y > height + 12) { flake.y = -12; flake.x = Math.random() * width; }
         if (flake.x > width + 12) flake.x = -12;
         if (flake.x < -12) flake.x = width + 12;
 
         if (flake.layer === 2) {
-          ctx.globalAlpha = 0.82;
+          ctx.globalAlpha = 0.8;
           ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 1.35;
+          ctx.lineWidth = 1.3;
           ctx.lineCap = "round";
-          ctx.shadowColor = "rgba(56, 130, 196, 0.55)";
-          ctx.shadowBlur = 4;
           drawCrystal(flake.x, flake.y, flake.radius, flake.rot);
         } else {
-          ctx.shadowColor = "rgba(56, 130, 196, 0.42)";
-          ctx.shadowBlur = flake.layer === 1 ? 4 : 2;
           ctx.fillStyle = "#ffffff";
-          ctx.globalAlpha = flake.layer === 1 ? 0.85 : 0.6;
+          ctx.globalAlpha = flake.layer === 1 ? 0.82 : 0.55;
           ctx.beginPath();
           ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
           ctx.fill();
@@ -335,15 +351,32 @@
       c.restore();
     }
 
+    function drawHeart(c, x, y, size, rot, color, alpha) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(rot * 0.25);
+      c.scale(size / 10, size / 10);
+      c.globalAlpha = Math.max(0, alpha);
+      c.fillStyle = color;
+      c.beginPath();
+      c.moveTo(0, 3.5);
+      c.bezierCurveTo(-5, -1.5, -10, 2.5, 0, 10);
+      c.bezierCurveTo(10, 2.5, 5, -1.5, 0, 3.5);
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+
     function loop(time) {
       if (!ctx) return;
       ctx.clearRect(0, 0, width, height);
       const seconds = lastFrame ? Math.min((time - lastFrame) / 1000, 0.04) : 0;
       lastFrame = time;
       if (flakes.length) drawSnow(seconds, time);
+
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx;
+        p.x += p.vx + (p.sway ? Math.sin(time / 140 + p.phase) * p.sway : 0);
         p.y += p.vy;
         p.vy += p.gravity;
         p.vx *= p.drag;
@@ -355,22 +388,26 @@
         if (p.kind === "ring") {
           p.r += p.vr;
           ctx.save();
-          ctx.globalAlpha = p.life * 0.72;
+          ctx.globalAlpha = p.life * 0.75;
           ctx.strokeStyle = p.color;
-          ctx.lineWidth = 2.5;
+          ctx.lineWidth = 2.4 * p.life + 0.6;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
+        } else if (p.kind === "heart") {
+          drawHeart(ctx, p.x, p.y, p.r * (0.65 + p.life * 0.45), p.rot, p.color, p.life);
         } else if (p.kind === "star") {
-          drawStar(ctx, p.x, p.y, p.r * (0.5 + p.life * 0.5), p.rot, p.color, p.life);
+          drawStar(ctx, p.x, p.y, p.r * (0.5 + p.life * 0.55), p.rot, p.color, p.life);
         } else {
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
           ctx.globalAlpha = p.life;
           ctx.fillStyle = p.color;
-          ctx.fillRect(-p.r, -p.r * 0.52, p.r * 2, p.r * 1.04);
+          ctx.beginPath();
+          ctx.roundRect(-p.r, -p.r * 0.48, p.r * 2, p.r * 0.96, 2);
+          ctx.fill();
           ctx.restore();
         }
       }
@@ -385,33 +422,41 @@
       if (!rafId && ctx) rafId = requestAnimationFrame(loop);
     }
 
-    const PALETTE = ["#f5cd56", "#ffe484", "#4cae5d", "#6fe683", "#38bdf8", "#ff9e7d", "#ffffff"];
-
-    const WINTER_PALETTE = ["#fffdf5", "#f0c865", "#d36c85", "#dceffa", "#ffe19a", "#b84256"];
-
-    function burst(x, y, count) {
+    function burst(x, y, opts = 18) {
       if (motion.matches) return;
-      const palette = winter ? WINTER_PALETTE : PALETTE;
+      const count = typeof opts === "number" ? opts : (opts?.count ?? 18);
+      const theme = typeof opts === "object" && opts?.theme ? opts.theme : (winter ? "winter" : "stamp");
+      const palette = PALETTES[theme] || PALETTES.stamp;
+      const ringColor = theme === "heart" ? "#ff8fa3" : theme === "chat" ? "#52b788" : "#efc55a";
+
       particles.push({
-        kind: "ring", x, y, r: 8, vr: 3, vx: 0, vy: 0, gravity: 0, drag: 1, rot: 0, vrot: 0,
-        color: "#f5cd56", life: 1, decay: 0.044,
+        kind: "ring", x, y, r: 6, vr: 3.4, vx: 0, vy: 0, gravity: 0, drag: 1, rot: 0, vrot: 0,
+        color: ringColor, life: 1, decay: 0.048,
       });
+
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const speed = 2.5 + Math.random() * 5.2;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.42;
+        const speed = 2.4 + Math.random() * 5.4;
+        let kind = i % 3 === 0 ? "confetti" : "star";
+        if (theme === "heart" && i % 2 === 0) kind = "heart";
+        if (theme === "chat" && i % 2 === 0) kind = "star";
+
         particles.push({
-          kind: i % 3 === 0 ? "confetti" : "star",
-          x, y,
+          kind,
+          x,
+          y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 2.3,
-          gravity: 0.16,
-          drag: 0.965,
-          r: 4.5 + Math.random() * 4.5,
+          vy: Math.sin(angle) * speed - (theme === "heart" ? 3.1 : 2.3),
+          gravity: theme === "heart" ? 0.09 : 0.15,
+          drag: 0.962,
+          sway: theme === "heart" ? 0.45 : 0,
+          phase: Math.random() * Math.PI * 2,
+          r: (kind === "heart" ? 6.5 : 4.6) + Math.random() * 4.2,
           rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 0.24,
+          vrot: (Math.random() - 0.5) * 0.22,
           color: palette[i % palette.length],
           life: 1,
-          decay: 0.018 + Math.random() * 0.014,
+          decay: 0.017 + Math.random() * 0.013,
         });
       }
       ensureRunning();
@@ -419,9 +464,10 @@
 
     function celebration() {
       if (motion.matches) return;
-      burst(width * 0.22, height * 0.32, 28);
-      setTimeout(() => burst(width * 0.5, height * 0.22, 34), 120);
-      setTimeout(() => burst(width * 0.78, height * 0.32, 28), 240);
+      burst(width * 0.2, height * 0.34, { count: 26, theme: "stamp" });
+      setTimeout(() => burst(width * 0.5, height * 0.22, { count: 34, theme: "heart" }), 110);
+      setTimeout(() => burst(width * 0.8, height * 0.34, { count: 26, theme: "stamp" }), 220);
+      setTimeout(() => burst(width * 0.5, height * 0.42, { count: 24, theme: "chat" }), 340);
     }
 
     return { init, burst, celebration, setWinter };

@@ -18,41 +18,51 @@
     ${[3, 8, 13].map((y) => `<circle cx="5" cy="${y}" r="1.25"/><circle cx="11" cy="${y}" r="1.25"/>`).join("")}
   </svg>`;
 
-  const RING_CIRCUMFERENCE = 2 * Math.PI * 26;
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 50;
   const STORAGE_KEY = "petit_planet_daily_web_v1";
   const SYNC_CODE_KEY = "petit_planet_sync_code_v1";
   const COLLAPSED_KEY = "pp_collapsed_groups";
   const WINTER_KEY = "pp_christmas_enabled";
   const THEME_KEY = "pp_theme";
+  const SKY_MODE_KEY = "pp_sky_mode";
   const PAGE_BG_KEY = "pp_custom_page_bg";
   const HERO_BG_KEY = "pp_custom_hero_bg";
+  const EMPTY_PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
   const RELEASE_KEY = "pp_seen_release";
-  const APP_RELEASE = "2026.12.25";
+  const APP_RELEASE = "2026.12.25.v3";
+
+  const SKY_MODES = ["auto", "dawn", "day", "sunset", "night"];
+  const SKY_META = {
+    dawn:   { key: "dawn",   label: "Bình minh", icon: "sunrise" },
+    day:    { key: "day",    label: "Ban ngày",  icon: "sun" },
+    sunset: { key: "sunset", label: "Hoàng hôn", icon: "sunset" },
+    night:  { key: "night",  label: "Đêm sao",   icon: "moon" },
+  };
 
   const WHATS_NEW_ITEMS = [
     {
+      icon: "planet",
+      tone: "sky",
+      title: "Đài Quan Sát Biển Sao & Vé Hành Tinh đục lỗ",
+      desc: "Hành tinh thu nhỏ quay quỹ đạo theo tiến độ thật. Chạm vào hành tinh hoặc nút bầu trời để đổi Bình minh, Ban ngày, Hoàng hôn và Đêm sao.",
+    },
+    {
       icon: "heart",
       tone: "peach",
-      title: "Mặt Hàng Xóm & Sổ tay Quà Chuẩn Gu",
-      desc: "Theo dõi riêng Trò chuyện và Tặng quà cho 11 Hàng Xóm cùng 5 cư dân đảo. Chạm vào mặt Hàng Xóm để xem ngay món quà yêu thích và lưu cấp Độ Thân Thiết.",
+      title: "Thẻ sưu tầm Hàng Xóm sống động & Pháo tim",
+      desc: "11 Hàng Xóm phản hồi khi di chuột, gật đầu khi Trò chuyện, tung tim khi Tặng quà và mở Sổ tay Quà Chuẩn Gu khi chạm vào chân dung.",
+    },
+    {
+      icon: "sparkles",
+      tone: "gold",
+      title: "Chuyển động GSAP 60fps & Nút đóng dấu vật lý",
+      desc: "Hiệu ứng nghiêng 3D theo chuột, con dấu dập mực đàn hồi, thanh trượt máy chủ mượt, đường nối chặng tự dâng đầy và đếm Combo liên hoàn.",
     },
     {
       icon: "compass",
-      tone: "gold",
-      title: "Lộ trình 4 chặng chuẩn gameta.gg",
-      desc: "Sắp xếp theo đúng nhịp chơi: Trên điện thoại, Trên hành tinh của bạn, Hàng Xóm của bạn và Nếu còn thời gian, kèm huy hiệu chặng nối liền bên trái.",
-    },
-    {
-      icon: "anchor",
-      tone: "sky",
-      title: "Nút đóng dấu 1 · 2 · 3 & Sửa danh sách nhanh",
-      desc: "Chạm trực tiếp 1 · 2 · 3 cho Mỏ Neo Sao, Người Tuyết và mở Sửa danh sách để ẩn Hàng Xóm chưa gặp hoặc bật thêm nhiệm vụ phụ.",
-    },
-    {
-      icon: "planet",
       tone: "leaf",
-      title: "Chọn máy chủ Châu Á, Âu, Mỹ, TW/HK/MO",
-      desc: "Tự tính giờ sang ngày mới theo máy chủ hoặc giữ đồng hồ 24 giờ tự chỉnh, đồng bộ trọn vẹn qua mã PP-XXXX-XXXX.",
+      title: "Sửa danh sách & Đồng bộ mã PP-XXXX-XXXX",
+      desc: "Ẩn nhanh Hàng Xóm chưa gặp, bật thêm nhiệm vụ phụ và đồng bộ xuyên máy tính – điện thoại qua Upstash Redis.",
     },
   ];
 
@@ -63,7 +73,10 @@
   let editingTaskId = null;
   let inspectingNeighborId = null;
   let collapsedGroups = new Set();
+  let skyMode = localStorage.getItem(SKY_MODE_KEY) || "auto";
+  if (!SKY_MODES.includes(skyMode)) skyMode = "auto";
   let toastTimer = null;
+  let comboHideTimer = null;
   let syncCode = "";
   let cloudSyncTimer = null;
   let cloudUpload = Promise.resolve();
@@ -75,10 +88,12 @@
   let suppressCardClickUntil = 0;
   let suppressSectionClickUntil = 0;
   let renderedFpMax = 0;
+  const displayedCounters = { pct: 0, footprints: 0 };
 
   const hasGsap = () => typeof window.gsap !== "undefined";
   const hasFlip = () => typeof window.Flip !== "undefined";
   const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = () => !window.matchMedia("(pointer: coarse)").matches;
   const isHttp = () => location.protocol === "http:" || location.protocol === "https:";
 
   function refreshIcons(root = document) {
@@ -92,6 +107,7 @@
     });
   }
 
+  // ===== Choreographed GSAP Motion Helpers =====
   function spawnFloatLabel(x, y, text) {
     if (reducedMotion()) return;
     const layer = document.getElementById("fx-layer");
@@ -100,53 +116,204 @@
     el.className = "fx-float-text";
     el.textContent = text;
     el.style.left = `${x}px`;
-    el.style.top = `${y - 8}px`;
+    el.style.top = `${y - 10}px`;
     layer.appendChild(el);
     if (hasGsap()) {
-      gsap.fromTo(
+      const tl = gsap.timeline({ onComplete: () => el.remove() });
+      tl.fromTo(
         el,
-        { xPercent: -50, y: 0, scale: 0.85, autoAlpha: 0 },
-        {
-          y: -36,
-          scale: 1,
-          autoAlpha: 1,
-          duration: 0.36,
-          ease: "power2.out",
-          onComplete: () =>
-            gsap.to(el, {
-              y: -52,
-              autoAlpha: 0,
-              duration: 0.22,
-              ease: "power2.in",
-              onComplete: () => el.remove(),
-            }),
-        }
-      );
+        { xPercent: -50, y: 6, scale: 0.6, rotation: (Math.random() - 0.5) * 8, autoAlpha: 0 },
+        { y: -34, scale: 1, rotation: 0, autoAlpha: 1, duration: 0.36, ease: "back.out(2)" }
+      ).to(el, { y: -54, autoAlpha: 0, scale: 0.92, duration: 0.24, ease: "power2.in" }, "+=0.14");
     } else {
-      setTimeout(() => el.remove(), 620);
+      setTimeout(() => el.remove(), 680);
     }
   }
 
-  // ===== Realtime Day Phase =====
-  function getRealtimePhase(now) {
-    const h = now.getHours();
-    if (h >= 5 && h < 9) return { key: "dawn", label: "Bình minh", icon: "sunrise" };
-    if (h >= 9 && h < 17) return { key: "day", label: "Ban ngày", icon: "sun" };
-    if (h >= 17 && h < 20) return { key: "sunset", label: "Hoàng hôn", icon: "sunset" };
-    return { key: "night", label: "Đêm sao", icon: "moon" };
+  function showComboBadge(comboCount) {
+    const pill = document.getElementById("combo-pill");
+    if (!pill || comboCount < 2) return;
+    pill.textContent = `Combo x${comboCount}`;
+    pill.hidden = false;
+    if (hasGsap() && !reducedMotion()) {
+      gsap.fromTo(
+        pill,
+        { scale: 0.65, y: -6, rotation: -6 },
+        { scale: 1, y: 0, rotation: 0, duration: 0.38, ease: "elastic.out(1.1, 0.45)", overwrite: true }
+      );
+    }
+    clearTimeout(comboHideTimer);
+    comboHideTimer = setTimeout(() => {
+      if (hasGsap() && !reducedMotion()) {
+        gsap.to(pill, {
+          scale: 0.8,
+          autoAlpha: 0,
+          duration: 0.2,
+          onComplete: () => {
+            pill.hidden = true;
+            gsap.set(pill, { clearProps: "all" });
+          },
+        });
+      } else {
+        pill.hidden = true;
+      }
+    }, 2400);
   }
 
-  let lastPhaseKey = "";
-  function updateRealtimeClockAndSky() {
-    const phase = getRealtimePhase(new Date());
-    if (phase.key === lastPhaseKey) return;
-    lastPhaseKey = phase.key;
+  function animateRubberStamp(buttonEl, artEl = null) {
+    if (!hasGsap() || reducedMotion() || !buttonEl) return;
+    const tilt = (Math.random() - 0.5) * 14;
+    gsap.fromTo(
+      buttonEl,
+      { scale: 1.46, rotation: tilt },
+      { scale: 1, rotation: 0, duration: 0.44, ease: "elastic.out(1.15, 0.42)", overwrite: true }
+    );
+    const svgPath = buttonEl.querySelector("svg path");
+    if (svgPath) {
+      gsap.fromTo(svgPath, { scale: 0.4, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.28, ease: "back.out(2.2)" });
+    }
+    if (artEl) {
+      gsap.fromTo(
+        artEl,
+        { y: -6, scale: 1.14, rotation: -6 },
+        { y: 0, scale: 1, rotation: 0, duration: 0.46, ease: "elastic.out(1, 0.45)", overwrite: true }
+      );
+    }
+  }
+
+  function attach3DCardTilt(card, avatarSelector = null) {
+    if (reducedMotion() || !hasGsap() || !finePointer()) return;
+    const rotX = gsap.quickTo(card, "rotationX", { duration: 0.24, ease: "power2.out" });
+    const rotY = gsap.quickTo(card, "rotationY", { duration: 0.24, ease: "power2.out" });
+    const liftY = gsap.quickTo(card, "y", { duration: 0.2, ease: "power2.out" });
+
+    card.addEventListener("pointermove", (e) => {
+      if (document.body.classList.contains("is-dragging-card")) return;
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--mx", `${Math.round(px * 100)}%`);
+      card.style.setProperty("--my", `${Math.round(py * 100)}%`);
+      rotX((0.5 - py) * 7.5);
+      rotY((px - 0.5) * 7.5);
+      liftY(-2.5);
+    });
+
+    card.addEventListener("pointerleave", () => {
+      rotX(0);
+      rotY(0);
+      liftY(0);
+    });
+
+    if (avatarSelector) {
+      const avatar = card.querySelector(avatarSelector);
+      if (avatar) {
+        card.addEventListener("pointerenter", () => {
+          if (reducedMotion()) return;
+          gsap.timeline({ overwrite: "auto" })
+            .to(avatar, { y: -5, scale: 1.1, rotation: -5, duration: 0.16, ease: "power2.out" })
+            .to(avatar, { rotation: 4, duration: 0.14, ease: "sine.inOut" })
+            .to(avatar, { y: -2, scale: 1.05, rotation: 0, duration: 0.18, ease: "power2.out" });
+        });
+        card.addEventListener("pointerleave", () => {
+          gsap.to(avatar, { y: 0, scale: 1, rotation: 0, duration: 0.22, ease: "power2.out", overwrite: "auto" });
+        });
+      }
+    }
+  }
+
+  function movePillGlider(containerId, gliderId, activeSelector, animate = true) {
+    const container = document.getElementById(containerId);
+    const glider = document.getElementById(gliderId);
+    const active = container?.querySelector(activeSelector);
+    if (!container || !glider || !active) return;
+    const x = active.offsetLeft;
+    const y = active.offsetTop;
+    const width = active.offsetWidth;
+    const height = active.offsetHeight;
+    if (width <= 0 || height <= 0) {
+      container.classList.remove("is-gliding");
+      return;
+    }
+    const hadBox = parseFloat(glider.style.width || "0") > 0;
+    if (hasGsap() && animate && hadBox && !reducedMotion()) {
+      container.classList.add("is-gliding");
+      gsap.to(glider, {
+        x,
+        y,
+        width,
+        height,
+        duration: 0.34,
+        ease: "back.out(1.35)",
+        overwrite: true,
+        onComplete: () => container.classList.remove("is-gliding"),
+      });
+    } else {
+      container.classList.remove("is-gliding");
+      if (hasGsap()) gsap.set(glider, { x, y, width, height });
+      else Object.assign(glider.style, { transform: `translate3d(${x}px, ${y}px, 0)`, width: `${width}px`, height: `${height}px` });
+    }
+  }
+
+  function playEntranceChoreography() {
+    if (!hasGsap()) return;
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // Gentle perpetual zero-gravity float on the miniature planet core
+      gsap.to(".orrery-planet-core", {
+        y: -5,
+        rotation: 3,
+        duration: 2.8,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
+
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.from(".top-navbar", { y: -20, autoAlpha: 0, duration: 0.36 })
+        .from(".observatory-passport", { y: 18, scale: 0.985, autoAlpha: 0, duration: 0.44, clearProps: "transform" }, "-=0.2")
+        .from(".planet-orrery", { scale: 0.55, rotation: -22, autoAlpha: 0, duration: 0.56, ease: "back.out(1.7)" }, "-=0.3")
+        .from(".stage-medallion", { scale: 0.6, autoAlpha: 0, duration: 0.38, stagger: 0.07, ease: "back.out(1.6)", clearProps: "transform" }, "-=0.32")
+        .from(".task-section", { y: 16, autoAlpha: 0, duration: 0.38, stagger: 0.07, clearProps: "transform" }, "<0.04")
+        .from(".task-card, .neighbor-card", {
+          y: 12,
+          scale: 0.95,
+          autoAlpha: 0,
+          duration: 0.3,
+          stagger: { each: 0.018, from: "start" },
+          clearProps: "transform,opacity,visibility",
+        }, "-=0.26");
+    });
+  }
+
+  // ===== Realtime & Interactive Sky Phase =====
+  function getAutoPhase(now) {
+    const h = now.getHours();
+    if (h >= 5 && h < 9) return SKY_META.dawn;
+    if (h >= 9 && h < 17) return SKY_META.day;
+    if (h >= 17 && h < 20) return SKY_META.sunset;
+    return SKY_META.night;
+  }
+
+  function updateRealtimeClockAndSky(forceAnimate = false) {
+    const phase = skyMode === "auto" ? getAutoPhase(new Date()) : (SKY_META[skyMode] || SKY_META.day);
+    const hero = document.getElementById("hero-banner");
+    if (hero) {
+      hero.classList.remove("sky-dawn", "sky-day", "sky-sunset", "sky-night");
+      hero.classList.add(`sky-${phase.key}`);
+    }
     document.body.classList.remove("phase-dawn", "phase-day", "phase-sunset", "phase-night");
     document.body.classList.add(`phase-${phase.key}`);
+
     const labelWrap = document.getElementById("live-sky-label");
     if (labelWrap) {
-      labelWrap.innerHTML = `<i data-ui-icon="${phase.icon}" class="ico-xs"></i><span>${phase.label}</span>`;
+      const suffix = skyMode === "auto" ? " · Tự động" : " · Thủ công";
+      labelWrap.innerHTML = `<i data-ui-icon="${phase.icon}" class="ico-xs"></i><span>${phase.label}${suffix}</span>`;
       refreshIcons(labelWrap);
+    }
+
+    if (forceAnimate && hasGsap() && !reducedMotion()) {
+      gsap.fromTo(".orrery-planet-img", { scale: 0.84, rotation: -18 }, { scale: 1, rotation: 0, duration: 0.48, ease: "back.out(1.8)" });
     }
   }
 
@@ -245,7 +412,6 @@
     if (!state || !Array.isArray(state.tasks)) throw new TypeError("Danh sách việc không hợp lệ.");
     const validId = (id) => typeof id === "string" && /^[a-z0-9_-]+$/i.test(id);
 
-    // Upgrade legacy 4-group layout (core, stars, shops, chill) to 4-stage gameta.gg layout while preserving custom groups
     const rawGroups = Array.isArray(state.groups) && state.groups.length > 0 ? state.groups : STAGE_GROUPS;
     const isLegacyGroups = rawGroups.some((g) => g && LEGACY_GROUP_MAP[g.id]);
     let groups;
@@ -323,7 +489,6 @@
       }
     });
 
-    // Ensure all preset tasks exist in smooth 4-stage order while keeping user edits/order where present
     const mergedTasks = [];
     if (!isLegacyGroups && Number(state.version) >= 8) {
       state.tasks.forEach((t) => {
@@ -358,9 +523,8 @@
       });
     } else {
       PRESET_TASKS.forEach((p) => {
-        if (existingMap.has(p.id)) {
-          mergedTasks.push(existingMap.get(p.id));
-        } else {
+        if (existingMap.has(p.id)) mergedTasks.push(existingMap.get(p.id));
+        else {
           mergedTasks.push({
             id: p.id,
             title: p.title,
@@ -393,7 +557,6 @@
     };
 
     const neighbors = normalizeNeighborsState(state.neighbors);
-    // Migrate legacy single "neighbors" task completion into neighbor stamps on first upgrade
     const legacyNeighborsTask = state.tasks.find((t) => t && t.id === "neighbors");
     if (!state.neighbors && legacyNeighborsTask?.completed) {
       Object.values(neighbors).forEach((nb) => {
@@ -480,7 +643,7 @@
       st.last_completed_day = st.current_game_day;
       window.PetitFX?.CanvasFX.celebration();
       window.PetitFX?.SFX.celebrate();
-      showToast(`Đã hoàn thành hết mục ưu tiên hôm nay · Chuỗi ${st.streak_days} ngày`);
+      showToast(`Hoàn tất mọi mục ưu tiên hôm nay · Chuỗi ${st.streak_days} ngày`);
     }
   }
 
@@ -607,7 +770,7 @@
       }
       const result = await pushToCloud(code);
       return { ...result, existed: data.exists };
-    } catch (error) {
+    } catch (_) {
       if (code === syncCode) {
         updateSyncUI("Lỗi đồng bộ");
         reportFailure("Chưa kết nối được máy chủ đồng bộ. Thử lại sau giây lát.");
@@ -694,11 +857,13 @@
     fp.laps = Math.min(fp.max_laps, Math.max(0, next));
     if (fp.laps > prev) {
       window.PetitFX?.SFX.step(fp.laps);
+      const dot = evt?.currentTarget?.querySelector(".fp-dot");
+      if (dot) animateRubberStamp(dot);
       const r = evt?.currentTarget?.getBoundingClientRect();
       if (r) {
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
-        window.PetitFX?.CanvasFX.burst(cx, cy, fp.laps === fp.max_laps ? 24 : 12);
+        window.PetitFX?.CanvasFX.burst(cx, cy, { count: fp.laps === fp.max_laps ? 26 : 12, theme: "stamp" });
         spawnFloatLabel(cx, cy, lapReward(fp.laps));
       }
       if (fp.laps === fp.max_laps) {
@@ -710,8 +875,8 @@
     }
     syncFootprintsTaskCard();
     updateLocalStreak(appState);
-    updateFootprintsTrackUI();
-    updateSummaryUI();
+    updateFootprintsTrackUI(true);
+    updateSummaryUI(true);
     persistState();
   }
 
@@ -736,7 +901,7 @@
     }
   }
 
-  function updateFootprintsTrackUI() {
+  function updateFootprintsTrackUI(animateScore = false) {
     const { laps, max_laps } = ensureFootprintsState();
     if (renderedFpMax !== max_laps) buildFootprintsTrack();
     const inp = document.getElementById("fp-max-input");
@@ -744,7 +909,22 @@
     const total = calcFootprints(laps);
     const maxTotal = calcFootprints(max_laps);
     const scoreEl = document.getElementById("fp-track-score");
-    if (scoreEl) scoreEl.textContent = `${total.toLocaleString("vi-VN")} / ${maxTotal.toLocaleString("vi-VN")} Dấu Chân`;
+    if (scoreEl) {
+      if (animateScore && hasGsap() && !reducedMotion()) {
+        gsap.to(displayedCounters, {
+          footprints: total,
+          duration: 0.36,
+          ease: "power2.out",
+          overwrite: "auto",
+          onUpdate: () => {
+            scoreEl.textContent = `${Math.round(displayedCounters.footprints).toLocaleString("vi-VN")} / ${maxTotal.toLocaleString("vi-VN")} Dấu Chân`;
+          },
+        });
+      } else {
+        displayedCounters.footprints = total;
+        scoreEl.textContent = `${total.toLocaleString("vi-VN")} / ${maxTotal.toLocaleString("vi-VN")} Dấu Chân`;
+      }
+    }
     const bonus = document.getElementById("fp-track-bonus");
     if (bonus) {
       bonus.textContent = laps >= 1 ? "Đã nhận +25 Mầm Luca" : "+25 Mầm Luca ở vòng 1";
@@ -835,13 +1015,14 @@
     return { label: "Chờ đợt giá 12:00" };
   }
 
-  function updateServerRegionUI() {
+  function updateServerRegionUI(animate = true) {
     const region = appState?.settings?.server_region || "asia";
     document.querySelectorAll("#server-region-group .server-pill").forEach((pill) => {
       const active = pill.dataset.region === region;
       pill.classList.toggle("is-active", active);
       pill.setAttribute("aria-checked", String(active));
     });
+    movePillGlider("server-region-group", "server-pill-glider", ".server-pill.is-active", animate);
   }
 
   function updateTimers() {
@@ -855,7 +1036,7 @@
     nextReset.setHours(rh, rm, 0, 0);
     if (nextReset <= now) nextReset.setDate(nextReset.getDate() + 1);
     const timeTag = `${String(rh).padStart(2, "0")}:${String(rm).padStart(2, "0")}`;
-    document.getElementById("reset-label").textContent = `Ngày mới (${timeTag}) sau`;
+    document.getElementById("reset-label").textContent = `Ngày mới (${timeTag})`;
     document.getElementById("reset-countdown").textContent = formatCountdownWords(nextReset - now);
 
     const noon = new Date(now.getTime()); noon.setHours(12, 0, 0, 0);
@@ -901,7 +1082,7 @@
     }
     el.hidden = false;
     if (hasGsap() && !reducedMotion()) {
-      gsap.fromTo(el, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.22, ease: "power2.out" });
+      gsap.fromTo(el, { y: 18, scale: 0.92, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.26, ease: "back.out(1.7)" });
     }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
@@ -944,10 +1125,11 @@
       total += activeNbs.length;
       done += activeNbs.filter((n) => isNeighborDone(appState.neighbors[n.id])).length;
     }
-    return { done, total, complete: total > 0 && done === total };
+    const ratio = total > 0 ? done / total : 0;
+    return { done, total, ratio, complete: total > 0 && done === total };
   }
 
-  function updateSummaryUI() {
+  function updateSummaryUI(animateBump = false) {
     if (!appState) return;
     document.getElementById("streak-text").textContent = `Chuỗi ${appState.streak_days} ngày`;
     document.getElementById("streak-pill")?.classList.toggle("is-lit", appState.streak_days > 0);
@@ -967,14 +1149,31 @@
     const ratio = totalItems > 0 ? doneItems / totalItems : 0;
     const pct = Math.round(ratio * 100);
 
-    document.getElementById("progress-count").textContent = `${doneItems} / ${totalItems} mục`;
-    document.getElementById("progress-pct").textContent = `${pct}%`;
+    const countEl = document.getElementById("progress-count");
+    countEl.textContent = `${doneItems} / ${totalItems} mục`;
+    const pctEl = document.getElementById("progress-pct");
+
+    if (animateBump && hasGsap() && !reducedMotion()) {
+      gsap.to(displayedCounters, {
+        pct,
+        duration: 0.42,
+        ease: "power2.out",
+        overwrite: "auto",
+        onUpdate: () => {
+          pctEl.textContent = `${Math.round(displayedCounters.pct)}%`;
+        },
+      });
+      gsap.fromTo(countEl, { scale: 1.1 }, { scale: 1, duration: 0.28, ease: "back.out(2)" });
+    } else {
+      displayedCounters.pct = pct;
+      pctEl.textContent = `${pct}%`;
+    }
 
     const arc = document.getElementById("progress-ring-arc");
     if (arc) {
       const targetOffset = RING_CIRCUMFERENCE * (1 - ratio);
       if (hasGsap() && !reducedMotion()) {
-        gsap.to(arc, { strokeDashoffset: targetOffset, duration: 0.4, ease: "power2.out" });
+        gsap.to(arc, { strokeDashoffset: targetOffset, duration: 0.52, ease: "power2.out", overwrite: "auto" });
       } else {
         arc.setAttribute("stroke-dashoffset", String(targetOffset));
       }
@@ -996,9 +1195,10 @@
       btn.classList.toggle("is-active", isActive);
       btn.setAttribute("aria-selected", String(isActive));
     });
+    movePillGlider("filter-group", "nav-filter-glider", ".filter-pill.is-active", animateBump);
 
-    updateServerRegionUI();
-    updateFootprintsTrackUI();
+    updateServerRegionUI(animateBump);
+    updateFootprintsTrackUI(false);
 
     const nbChatCount = activeNbs.filter((n) => appState.neighbors[n.id]?.chat).length;
     const nbGiftCount = activeNbs.filter((n) => appState.neighbors[n.id]?.gift).length;
@@ -1010,13 +1210,28 @@
     appState.groups.forEach((g) => {
       const metrics = getStageMetrics(g.id);
       const badge = document.querySelector(`.section-badge[data-group="${g.id}"]`);
+      const stageRow = document.querySelector(`.journey-stage[data-group="${g.id}"]`);
+      const wasComplete = stageRow?.classList.contains("is-stage-complete");
+
       if (badge) {
         badge.textContent = `${metrics.done}/${metrics.total}`;
         badge.classList.toggle("is-complete", metrics.complete);
       }
-      const stageRow = document.querySelector(`.journey-stage[data-group="${g.id}"]`);
       if (stageRow) {
+        stageRow.style.setProperty("--stage-ratio", metrics.ratio.toFixed(3));
         stageRow.classList.toggle("is-stage-complete", metrics.complete);
+
+        if (animateBump && !wasComplete && metrics.complete && hasGsap() && !reducedMotion()) {
+          const med = stageRow.querySelector(".stage-medallion");
+          if (med) {
+            const r = med.getBoundingClientRect();
+            if (r.width > 0) {
+              window.PetitFX?.CanvasFX.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 22, theme: "stamp" });
+            }
+            gsap.fromTo(med, { scale: 0.78, rotation: -10 }, { scale: 1, rotation: 0, duration: 0.55, ease: "elastic.out(1.1, 0.4)" });
+          }
+          if (badge) gsap.fromTo(badge, { scale: 1.3 }, { scale: 1, duration: 0.42, ease: "elastic.out(1, 0.45)" });
+        }
       }
     });
   }
@@ -1037,23 +1252,27 @@
     card.classList.toggle("is-done", task.completed);
 
     const singleStamp = card.querySelector(".stamp-btn");
+    const artEl = card.querySelector(".task-art, .emblem-badge");
     if (singleStamp) {
       singleStamp.setAttribute("aria-pressed", String(task.completed));
-      if (animatePop && hasGsap() && !reducedMotion()) {
-        gsap.fromTo(singleStamp, { scale: 0.8 }, { scale: 1, duration: 0.24, ease: "power2.out" });
-      }
+      if (animatePop && task.completed) animateRubberStamp(singleStamp, artEl);
     }
 
     card.querySelectorAll(".step-stamp-btn").forEach((btn) => {
       const stepNum = parseInt(btn.dataset.step, 10);
       const stamped = (task.progress || 0) >= stepNum;
+      const wasStamped = btn.classList.contains("is-stamped");
       btn.classList.toggle("is-stamped", stamped);
       btn.setAttribute("aria-pressed", String(stamped));
+      if (animatePop && stamped && !wasStamped) animateRubberStamp(btn, artEl);
     });
 
     const stepVal = card.querySelector(".stepper-value");
     if (stepVal && task.target) {
       stepVal.textContent = `${task.progress}/${task.target}`;
+      if (animatePop && hasGsap() && !reducedMotion()) {
+        gsap.fromTo(stepVal, { scale: 1.3 }, { scale: 1, duration: 0.25, ease: "back.out(2)" });
+      }
     }
 
     const starBtn = card.querySelector(".star-btn");
@@ -1065,15 +1284,17 @@
     return true;
   }
 
-  function patchNeighborCard(nbId) {
+  function patchNeighborCard(nbId, actionField = null) {
     const card = document.querySelector(`.neighbor-card[data-neighbor="${nbId}"]`);
     const st = appState?.neighbors?.[nbId];
     if (!card || !st) return false;
     const bothDone = isNeighborDone(st);
+    const wasComplete = card.classList.contains("is-nb-complete");
     card.classList.toggle("is-nb-complete", bothDone);
 
     const chatBtn = card.querySelector(".nb-stamp-btn.is-chat");
     const giftBtn = card.querySelector(".nb-stamp-btn.is-gift");
+    const avatarImg = card.querySelector(".neighbor-avatar-wrap img");
     if (chatBtn) chatBtn.setAttribute("aria-pressed", String(Boolean(st.chat)));
     if (giftBtn) giftBtn.setAttribute("aria-pressed", String(Boolean(st.gift)));
 
@@ -1085,10 +1306,32 @@
       lvDot.textContent = `Lv.${st.affinity || 1}`;
       lvDot.hidden = (st.affinity || 1) <= 1;
     }
+
+    if (actionField && hasGsap() && !reducedMotion()) {
+      const targetBtn = actionField === "chat" ? chatBtn : giftBtn;
+      if (st[actionField]) animateRubberStamp(targetBtn);
+
+      if (bothDone && !wasComplete && avatarImg) {
+        // Joyful double-complete chibi hop & seal pop
+        gsap.timeline({ overwrite: "auto" })
+          .to(avatarImg, { y: -9, scale: 1.16, rotation: -8, duration: 0.16, ease: "power2.out" })
+          .to(avatarImg, { rotation: 8, duration: 0.14, ease: "sine.inOut" })
+          .to(avatarImg, { y: 0, scale: 1, rotation: 0, duration: 0.34, ease: "bounce.out" });
+        if (heartBadge) {
+          gsap.fromTo(heartBadge, { scale: 0 }, { scale: 1, duration: 0.4, ease: "back.out(2.4)" });
+        }
+      } else if (st[actionField] && avatarImg) {
+        gsap.fromTo(
+          avatarImg,
+          { y: -5, rotation: actionField === "chat" ? -6 : 6 },
+          { y: 0, rotation: 0, duration: 0.36, ease: "elastic.out(1.1, 0.45)" }
+        );
+      }
+    }
     return true;
   }
 
-  // ===== Build Neighbor Deck for Stage 3 =====
+  // ===== Build Neighbor Trading-Card Deck for Stage 3 =====
   function buildNeighborsDeckElement() {
     const activeNbs = getActiveNeighbors();
     const visibleNbs = activeNbs.filter((n) => {
@@ -1127,20 +1370,21 @@
       const tile = document.createElement("article");
       tile.className = `neighbor-card ${bothDone ? "is-nb-complete" : ""}`;
       tile.dataset.neighbor = nb.id;
+      tile.dataset.flipId = `nb-${nb.id}`;
 
       const faceBtn = document.createElement("button");
       faceBtn.type = "button";
       faceBtn.className = "neighbor-face-btn";
       faceBtn.setAttribute("aria-label", `Xem quà yêu thích và hồ sơ ${nb.name}`);
-      faceBtn.title = `${nb.name} · Chạm để xem quà yêu thích`;
+      faceBtn.title = `${nb.name} · Chạm để mở Sổ tay Quà Chuẩn Gu`;
 
       const avWrap = document.createElement("span");
       avWrap.className = "neighbor-avatar-wrap";
       const img = document.createElement("img");
       img.src = nb.avatar;
       img.alt = "";
-      img.width = 56;
-      img.height = 56;
+      img.width = 52;
+      img.height = 52;
       img.loading = "lazy";
       avWrap.appendChild(img);
 
@@ -1195,6 +1439,7 @@
 
       stamps.append(chatBtn, giftBtn);
       tile.append(faceBtn, stamps);
+      attach3DCardTilt(tile, ".neighbor-avatar-wrap img");
       grid.appendChild(tile);
     });
 
@@ -1209,14 +1454,21 @@
     st[field] = !st[field];
 
     if (st[field]) {
-      window.PetitFX?.SFX.check();
+      const combo = window.PetitFX?.SFX.check() || 1;
+      if (field === "gift") window.PetitFX?.SFX.gift();
+      else window.PetitFX?.SFX.chat();
+      showComboBadge(combo);
+
       const r = evt?.currentTarget?.getBoundingClientRect();
       if (r) {
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
         const both = isNeighborDone(st);
-        window.PetitFX?.CanvasFX.burst(cx, cy, both ? 20 : 10);
-        spawnFloatLabel(cx, cy, both ? `${nb.name} đủ 2 mục` : (field === "chat" ? "Đã trò chuyện" : "Đã tặng quà"));
+        window.PetitFX?.CanvasFX.burst(cx, cy, {
+          count: both ? 24 : 14,
+          theme: field === "gift" || both ? "heart" : "chat",
+        });
+        spawnFloatLabel(cx, cy, both ? `${nb.name} thân thiết` : (field === "chat" ? "Đã trò chuyện" : "Đã tặng quà"));
       }
     } else {
       window.PetitFX?.SFX.uncheck();
@@ -1225,9 +1477,9 @@
     if (activeFilter === "todo" && isNeighborDone(st)) {
       renderFullList(true);
     } else {
-      patchNeighborCard(nbId);
+      patchNeighborCard(nbId, field);
       refreshIcons(document.querySelector(`.neighbor-card[data-neighbor="${nbId}"]`) || document);
-      updateSummaryUI();
+      updateSummaryUI(true);
     }
     persistState();
   }
@@ -1255,7 +1507,7 @@
     persistState();
     renderFullList(true);
     showToast(
-      !allDone ? `Đã đánh dấu xong ${activeNbs.length} Hàng Xóm hôm nay.` : "Đã bỏ tích Hàng Xóm hôm nay.",
+      !allDone ? `Đã đóng dấu xong ${activeNbs.length} Hàng Xóm hôm nay.` : "Đã bỏ tích Hàng Xóm hôm nay.",
       {
         label: "Hoàn tác",
         onClick: () => {
@@ -1272,16 +1524,17 @@
     );
   }
 
-  // ===== Render Full 4-Stage Journey List =====
+  // ===== Render Full 4-Stage Journey List with GSAP Flip =====
   function renderFullList(useFlip = false) {
     if (!appState) return;
-    // Park footprints drawer safely before clearing checklist-container
     const fpDrawer = document.getElementById("footprints-drawer");
     if (fpDrawer && fpDrawer.parentElement !== document.getElementById("app")) {
       document.getElementById("app").insertBefore(fpDrawer, document.querySelector(".app-footer"));
     }
 
-    const flipState = useFlip && hasFlip() && !reducedMotion() ? Flip.getState(".task-card, .journey-stage") : null;
+    const flipState = useFlip && hasFlip() && !reducedMotion()
+      ? Flip.getState(".task-card, .neighbor-card, .journey-stage")
+      : null;
 
     const visibleTasks = appState.tasks.filter((t) => {
       if (t.hidden) return false;
@@ -1311,11 +1564,14 @@
         ? `<h3>Hôm nay đã hoàn tất mọi chặng</h3><p>Danh sách sẽ tự làm mới vào mốc ${rh}:${rm} cho ngày tiếp theo.</p><button class="gameta-btn gameta-btn-gold" type="button" id="empty-show-all">Xem toàn bộ danh sách</button>`
         : `<h3>Chưa có việc nào trong bộ lọc này</h3><p>Thêm việc riêng có chu kỳ tương ứng hoặc quay lại chế độ xem tất cả.</p><button class="gameta-btn gameta-btn-gold" type="button" id="empty-show-all">Xem tất cả</button>`;
       container.appendChild(empty);
+      if (hasGsap() && !reducedMotion()) {
+        gsap.from(empty, { y: 12, scale: 0.96, autoAlpha: 0, duration: 0.32, ease: "back.out(1.6)" });
+      }
       document.getElementById("empty-show-all")?.addEventListener("click", () => {
         activeFilter = "all";
         renderFullList(true);
       });
-      updateSummaryUI();
+      updateSummaryUI(useFlip);
       updateTimers();
       return;
     }
@@ -1329,7 +1585,7 @@
       return true;
     });
 
-    groupsToRender.forEach((g) => {
+    groupsToRender.forEach((g, stageIdx) => {
       const groupTasks = visibleTasks.filter((t) => t.group === g.id);
       const stageMeta = STAGE_MAP.get(g.id);
       const metrics = getStageMetrics(g.id);
@@ -1337,25 +1593,25 @@
 
       const stageRow = document.createElement("div");
       stageRow.className = `journey-stage ${metrics.complete ? "is-stage-complete" : ""}`;
+      stageRow.style.setProperty("--stage-ratio", metrics.ratio.toFixed(3));
       stageRow.dataset.group = g.id;
       stageRow.dataset.flipId = `stage-${g.id}`;
 
-      // Left Medallion & Dotted Trail
+      // Left Medallion & Animated Progress Trail
       const rail = document.createElement("div");
       rail.className = "stage-rail";
       rail.setAttribute("aria-hidden", "true");
       const medallionVisual = stageMeta?.img
-        ? `<img src="${stageMeta.img}" alt="" width="42" height="42" />`
+        ? `<img src="${stageMeta.img}" alt="" width="44" height="44" />`
         : renderIcon(g.icon, "ico-md");
       rail.innerHTML = `
         <div class="stage-medallion">
           <div class="stage-medallion-inner">${medallionVisual}</div>
           <span class="stage-seal"><i data-ui-icon="check" class="ico-xs"></i></span>
         </div>
-        <div class="stage-trail"></div>
+        <div class="stage-trail"><div class="stage-trail-fill"></div></div>
       `;
 
-      // Right Content Shelf
       const section = document.createElement("section");
       section.className = `task-section ${collapsedGroups.has(g.id) ? "is-collapsed" : ""}`;
       section.dataset.group = g.id;
@@ -1374,6 +1630,7 @@
       head.innerHTML = `
         <div class="section-heading-group">
           <span class="section-mobile-badge" aria-hidden="true">${mobileBadgeVisual}</span>
+          <span class="stage-step-tag">Chặng ${stageIdx + 1}</span>
           <h2 class="section-title"></h2>
           ${isNeighborsStage ? `
             <div class="nb-legend-row">
@@ -1435,8 +1692,7 @@
       body.id = `body-${g.id}`;
 
       if (isNeighborsStage && activeFilter !== "priority" && activeFilter !== "weekly") {
-        const nbDeck = buildNeighborsDeckElement();
-        body.appendChild(nbDeck);
+        body.appendChild(buildNeighborsDeckElement());
       }
 
       if (!isNeighborsStage || groupTasks.length > 0) {
@@ -1457,7 +1713,6 @@
         body.appendChild(list);
       }
 
-      // Mount interactive Daily Footprints lap bar inside Stage 1 ("phone") when visible
       if (g.id === "phone" && fpDrawer) {
         fpDrawer.hidden = false;
         body.appendChild(fpDrawer);
@@ -1476,13 +1731,15 @@
     document.getElementById("btn-empty-pick-nb")?.addEventListener("click", () => openCustomizeModal());
 
     refreshIcons(container);
-    updateSummaryUI();
+    updateSummaryUI(useFlip);
     updateTimers();
 
     if (flipState) {
       Flip.from(flipState, {
-        duration: 0.32,
-        ease: "power2.out",
+        duration: 0.36,
+        ease: "power2.inOut",
+        stagger: 0.012,
+        onEnter: (els) => gsap.fromTo(els, { scale: 0.9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.26, ease: "back.out(1.6)" }),
       });
     }
   }
@@ -1514,8 +1771,8 @@
       const im = document.createElement("img");
       im.src = visual.img;
       im.alt = "";
-      im.width = 44;
-      im.height = 44;
+      im.width = 34;
+      im.height = 34;
       artEl.appendChild(im);
     } else {
       artEl = document.createElement("span");
@@ -1553,7 +1810,6 @@
       content.appendChild(chip);
     }
 
-    // Stamp Zone (numbered 1-2-3 circles, stepper, or single dashed stamp)
     const stampZone = document.createElement("div");
     stampZone.className = "task-stamp-zone";
 
@@ -1613,7 +1869,6 @@
       stampZone.appendChild(checkBtn);
     }
 
-    // Subtle floating tools (star, edit, grip)
     const tools = document.createElement("div");
     tools.className = "task-card-tools";
 
@@ -1643,6 +1898,7 @@
 
     tools.append(starBtn, editBtn, grip);
     card.append(artEl, content, stampZone, tools);
+    attach3DCardTilt(card);
     return card;
   }
 
@@ -1658,13 +1914,14 @@
       const fp = ensureFootprintsState();
       if (t.completed && fp.laps === 0) fp.laps = fp.max_laps;
       else if (!t.completed) fp.laps = 0;
-      updateFootprintsTrackUI();
+      updateFootprintsTrackUI(true);
     }
     if (t.completed) {
-      window.PetitFX?.SFX.check();
+      const combo = window.PetitFX?.SFX.check() || 1;
+      showComboBadge(combo);
       if (evt?.clientX) {
-        window.PetitFX?.CanvasFX.burst(evt.clientX, evt.clientY, 18);
-        spawnFloatLabel(evt.clientX, evt.clientY, "Đã xong");
+        window.PetitFX?.CanvasFX.burst(evt.clientX, evt.clientY, { count: 20, theme: "stamp" });
+        spawnFloatLabel(evt.clientX, evt.clientY, combo >= 3 ? `Combo x${combo}` : "Đã đóng dấu");
       }
     } else {
       window.PetitFX?.SFX.uncheck();
@@ -1673,7 +1930,7 @@
     if (activeFilter === "todo") renderFullList(true);
     else {
       patchCardInPlace(t, true);
-      updateSummaryUI();
+      updateSummaryUI(true);
     }
     persistState();
   }
@@ -1684,14 +1941,18 @@
     const prev = t.progress || 0;
     const clamped = Math.max(0, Math.min(t.target, nextProgress));
     if (clamped === prev && t.completed === (clamped >= t.target)) return;
-    const wasDone = t.completed;
     t.progress = clamped;
     t.completed = clamped >= t.target;
 
     if (clamped > prev) {
-      window.PetitFX?.SFX.step(clamped);
+      if (t.completed) {
+        const combo = window.PetitFX?.SFX.check() || 1;
+        showComboBadge(combo);
+      } else {
+        window.PetitFX?.SFX.step(clamped);
+      }
       if (evt?.clientX) {
-        window.PetitFX?.CanvasFX.burst(evt.clientX, evt.clientY, t.completed ? 22 : 10);
+        window.PetitFX?.CanvasFX.burst(evt.clientX, evt.clientY, { count: t.completed ? 24 : 12, theme: "stamp" });
         spawnFloatLabel(evt.clientX, evt.clientY, `${clamped}/${t.target} ${t.unit || ""}`.trim());
       }
     } else {
@@ -1700,8 +1961,8 @@
     updateLocalStreak(appState);
     if (activeFilter === "todo" && t.completed) renderFullList(true);
     else {
-      patchCardInPlace(t, !wasDone && t.completed);
-      updateSummaryUI();
+      patchCardInPlace(t, true);
+      updateSummaryUI(true);
     }
     persistState();
   }
@@ -1722,12 +1983,12 @@
     if (activeFilter === "priority") renderFullList(true);
     else {
       patchCardInPlace(t);
-      updateSummaryUI();
+      updateSummaryUI(false);
     }
     persistState();
   }
 
-  // ===== "Sửa danh sách" Quick Customizer Modal (gameta.gg style) =====
+  // ===== "Sửa danh sách" Quick Customizer Modal =====
   function renderCustomizeModalContent() {
     const nbGrid = document.getElementById("customize-neighbors-grid");
     const resGrid = document.getElementById("customize-residents-grid");
@@ -1842,7 +2103,7 @@
         ...nb.gifts.map((g) => {
           const card = document.createElement("div");
           card.className = "nb-gift-card";
-          card.innerHTML = `<img src="${g.img}" alt="" width="36" height="36" /><span class="nb-gift-name"></span>`;
+          card.innerHTML = `<img src="${g.img}" alt="" width="38" height="38" /><span class="nb-gift-name"></span>`;
           card.querySelector(".nb-gift-name").textContent = g.name;
           return card;
         })
@@ -1869,9 +2130,11 @@
         btn.setAttribute("aria-checked", String(lv === curLv));
         btn.setAttribute("aria-label", `Độ Thân Thiết cấp ${lv}`);
         btn.textContent = `Lv.${lv}`;
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (e) => {
           st.affinity = lv;
           window.PetitFX?.SFX.step(lv);
+          const r = e.currentTarget.getBoundingClientRect();
+          window.PetitFX?.CanvasFX.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 12, theme: "heart" });
           persistState();
           renderNeighborModalContent(nbId);
           patchNeighborCard(nbId);
@@ -1891,9 +2154,13 @@
     inspectingNeighborId = nbId;
     renderNeighborModalContent(nbId);
     openModal("modal-neighbor");
+    if (hasGsap() && !reducedMotion()) {
+      gsap.fromTo("#nb-modal-avatar", { scale: 0.55, rotation: -12 }, { scale: 1, rotation: 0, duration: 0.48, ease: "back.out(1.9)" });
+      gsap.fromTo("#nb-modal-gifts > *", { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.3, stagger: 0.06, ease: "power2.out" });
+    }
   }
 
-  // ===== Icon & Tone Pickers + Group / Task Editor =====
+  // ===== Pickers & Group / Task Editors =====
   function selectPickerOption(picker, key) {
     const option = picker.querySelector(`[data-choice="${key}"]`) || picker.querySelector("[data-choice]");
     if (!option) return;
@@ -2023,7 +2290,10 @@
     document.addEventListener("click", (e) => {
       if (!e.target.closest("#group-dropdown")) setGroupDropdownOpen(false);
     });
-    document.getElementById("btn-add-group").addEventListener("click", () => openGroupModal(null));
+    document.getElementById("btn-add-group").addEventListener("click", () => {
+      if (!document.getElementById("modal-customize").hidden) closeModal("modal-customize");
+      openGroupModal(null);
+    });
     document.getElementById("form-group").addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("input-group-label");
@@ -2084,7 +2354,7 @@
     });
   }
 
-  // ===== Drag & Drop (Tasks & Stages) =====
+  // ===== Drag & Drop =====
   function moveGroup(groupId, targetGroupId, before) {
     const fromIdx = appState.groups.findIndex((g) => g.id === groupId);
     if (fromIdx < 0) return false;
@@ -2313,7 +2583,7 @@
       drag.x = e.clientX;
       drag.y = e.clientY;
       if (drag.ghost) {
-        drag.ghost.style.transform = `translate3d(${drag.x - drag.offsetX}px, ${drag.y - drag.offsetY}px, 0)`;
+        drag.ghost.style.transform = `translate3d(${drag.x - drag.offsetX}px, ${drag.y - drag.offsetY}px, 0) rotate(1.5deg)`;
       }
       showTarget(findDropTarget(drag.x, drag.y, drag.card));
     });
@@ -2372,7 +2642,7 @@
     if (!layer || !img) return;
     if (!dataUrl) {
       layer.hidden = true;
-      img.removeAttribute("src");
+      if (img.getAttribute("src") !== EMPTY_PIXEL) img.src = EMPTY_PIXEL;
       return;
     }
     if (img.getAttribute("src") !== dataUrl) img.src = dataUrl;
@@ -2401,7 +2671,7 @@
     const hStatus = document.getElementById("status-hero-bg");
     const hClear = document.getElementById("btn-clear-hero-bg");
     if (hThumb) hThumb.style.backgroundImage = heroBg ? `url("${heroBg}")` : "";
-    if (hStatus) hStatus.textContent = heroBg ? "Đang dùng ảnh riêng" : "Mặc định";
+    if (hStatus) hStatus.textContent = heroBg ? "Đang dùng ảnh riêng" : "Theo bầu trời thực";
     if (hClear) hClear.hidden = !heroBg;
   }
 
@@ -2431,7 +2701,7 @@
       });
     };
     wire("btn-pick-page-bg", "input-page-bg", "btn-clear-page-bg", PAGE_BG_KEY, 1920, "ảnh nền trang");
-    wire("btn-pick-hero-bg", "input-hero-bg", "btn-clear-hero-bg", HERO_BG_KEY, 1600, "ảnh thẻ tiêu đề");
+    wire("btn-pick-hero-bg", "input-hero-bg", "btn-clear-hero-bg", HERO_BG_KEY, 1600, "ảnh đài quan sát");
   }
 
   function updateThemeUI() {
@@ -2444,7 +2714,7 @@
     }
     if (iconWrap) iconWrap.innerHTML = renderIcon(dark ? "sun" : "moon", "ico-md");
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#1c1a17" : "#34312a");
+    if (meta) meta.setAttribute("content", dark ? "#16171c" : "#26231d");
     applyCustomBackgrounds();
   }
 
@@ -2459,6 +2729,9 @@
       pop.style.right = `${rightOffset}px`;
     }
     pop.hidden = !open;
+    if (open && hasGsap() && !reducedMotion()) {
+      gsap.fromTo(pop, { y: -8, scale: 0.96, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.2, ease: "power2.out" });
+    }
   }
 
   function updateAmbienceUI() {
@@ -2541,6 +2814,28 @@
       try { localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light"); } catch (_) {}
       updateThemeUI();
       window.PetitFX?.SFX.click();
+    });
+
+    document.getElementById("btn-sky-cycle").addEventListener("click", () => {
+      const nextIdx = (SKY_MODES.indexOf(skyMode) + 1) % SKY_MODES.length;
+      skyMode = SKY_MODES[nextIdx];
+      try { localStorage.setItem(SKY_MODE_KEY, skyMode); } catch (_) {}
+      window.PetitFX?.SFX.click();
+      updateRealtimeClockAndSky(true);
+    });
+
+    // Interactive Easter-egg spin on the Miniature Planet Orrery
+    document.getElementById("planet-orrery")?.addEventListener("click", (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      window.PetitFX?.SFX.gift();
+      window.PetitFX?.CanvasFX.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 24, theme: "stamp" });
+      if (hasGsap() && !reducedMotion()) {
+        gsap.fromTo(
+          ".orrery-planet-img",
+          { rotation: 0, scale: 0.9 },
+          { rotation: 360, scale: 1, duration: 0.72, ease: "back.out(1.5)" }
+        );
+      }
     });
 
     document.getElementById("btn-winter").addEventListener("click", (e) => {
@@ -2724,8 +3019,8 @@
     card.scrollTop = 0;
     card.querySelector("button, input")?.focus({ preventScroll: true });
     if (hasGsap() && !reducedMotion()) {
-      gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.16 });
-      gsap.fromTo(card, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, clearProps: "transform" });
+      gsap.fromTo(backdrop, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.18, clearProps: "visibility" });
+      gsap.fromTo(card, { y: 18, scale: 0.94, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.28, ease: "back.out(1.55)", clearProps: "transform,visibility" });
     }
   }
 
@@ -2771,7 +3066,7 @@
       if (nextRegion === "custom") {
         appState.settings.server_region = "custom";
         persistState();
-        updateServerRegionUI();
+        updateServerRegionUI(true);
         updateTimers();
         const rh = appState.settings.reset_hour ?? 5;
         const rm = appState.settings.reset_minute ?? 0;
@@ -2784,6 +3079,7 @@
       persistState();
       window.PetitFX?.SFX.click();
       renderFullList(false);
+      updateServerRegionUI(true);
     });
 
     document.getElementById("btn-customize-list").addEventListener("click", () => openCustomizeModal());
@@ -2791,9 +3087,6 @@
       closeModal("modal-customize");
       openTaskModal(null);
     });
-    document.getElementById("btn-add-group")?.addEventListener("click", () => {
-      if (!document.getElementById("modal-customize").hidden) closeModal("modal-customize");
-    }, true);
 
     document.getElementById("form-quick-task").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -2829,7 +3122,6 @@
       showToast("Đã thêm việc riêng vào chặng Nếu còn thời gian.");
     });
 
-    // Neighbor Modal buttons
     document.getElementById("btn-nb-modal-chat").addEventListener("click", (e) => {
       if (!inspectingNeighborId) return;
       toggleNeighborAction(inspectingNeighborId, "chat", e);
@@ -2847,11 +3139,14 @@
       st.chat = true;
       st.gift = true;
       const r = e.currentTarget.getBoundingClientRect();
-      window.PetitFX?.SFX.check();
-      window.PetitFX?.CanvasFX.burst(r.left + r.width / 2, r.top + r.height / 2, 18);
+      window.PetitFX?.SFX.gift();
+      window.PetitFX?.CanvasFX.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 24, theme: "heart" });
       persistState();
+      const targetId = inspectingNeighborId;
       closeModal("modal-neighbor");
-      renderFullList(false);
+      patchNeighborCard(targetId, "gift");
+      refreshIcons(document.querySelector(`.neighbor-card[data-neighbor="${targetId}"]`) || document);
+      updateSummaryUI(true);
     });
     document.getElementById("btn-nb-toggle-active").addEventListener("click", () => {
       if (!inspectingNeighborId) return;
@@ -2878,6 +3173,11 @@
     bindSectionDragAndDrop();
     bindAmbience();
     bindCustomBackgrounds();
+
+    window.addEventListener("resize", () => {
+      movePillGlider("filter-group", "nav-filter-glider", ".filter-pill.is-active", false);
+      movePillGlider("server-region-group", "server-pill-glider", ".server-pill.is-active", false);
+    });
 
     document.getElementById("btn-sound").addEventListener("click", () => {
       const on = window.PetitFX?.SFX.toggle();
@@ -3181,7 +3481,7 @@
       appState.settings.server_region = "custom";
       ensureDailyReset(appState);
       persistState();
-      updateServerRegionUI();
+      updateServerRegionUI(true);
       updateTimers();
       closeModal("modal-settings");
       const hh = String(appState.settings.reset_hour).padStart(2, "0");
@@ -3231,7 +3531,7 @@
 
   function init() {
     if (isHttp() && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      navigator.serviceWorker.register("sw.js").then((reg) => reg.update()).catch(() => {});
     }
     if (hasGsap() && hasFlip()) gsap.registerPlugin(Flip);
     window.PetitFX?.CanvasFX.init();
@@ -3266,7 +3566,13 @@
     updateSyncUI();
     renderFullList(false);
     refreshIcons();
-    updateRealtimeClockAndSky();
+    updateRealtimeClockAndSky(false);
+
+    requestAnimationFrame(() => {
+      movePillGlider("filter-group", "nav-filter-glider", ".filter-pill.is-active", false);
+      movePillGlider("server-region-group", "server-pill-glider", ".server-pill.is-active", false);
+      playEntranceChoreography();
+    });
 
     if (syncCode && isHttp()) {
       pullFromCloud(syncCode, joiningFromLink ? () => true : isRemoteNewer, urlSync ? showToast : console.warn).then((res) => {
@@ -3282,7 +3588,7 @@
     }
 
     setInterval(() => {
-      updateRealtimeClockAndSky();
+      updateRealtimeClockAndSky(false);
       updateTimers();
       if (ensureDailyReset(appState)) {
         persistState();
@@ -3293,5 +3599,9 @@
   }
 
   document.addEventListener("DOMContentLoaded", init);
-  window.addEventListener("load", () => refreshIcons());
+  window.addEventListener("load", () => {
+    refreshIcons();
+    movePillGlider("filter-group", "nav-filter-glider", ".filter-pill.is-active", false);
+    movePillGlider("server-region-group", "server-pill-glider", ".server-pill.is-active", false);
+  });
 })();
