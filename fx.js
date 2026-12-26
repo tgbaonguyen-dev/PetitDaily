@@ -535,6 +535,9 @@
         }
       }
 
+      if (particles.length === 0 && canvas) {
+        canvas.style.zIndex = "";
+      }
       if (particles.length || flakes.length) {
         rafId = requestAnimationFrame(loop);
       } else {
@@ -550,6 +553,9 @@
 
     function burst(x, y, opts = 20) {
       if (motion.matches) return;
+      if (canvas && document.querySelector(".modal-backdrop:not([hidden])")) {
+        canvas.style.zIndex = "68";
+      }
       const count = typeof opts === "number" ? opts : (opts?.count ?? 20);
       const theme = typeof opts === "object" && opts?.theme ? opts.theme : (winter ? "winter" : "stamp");
       const palette = PALETTES[theme] || PALETTES.stamp;
