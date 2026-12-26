@@ -245,6 +245,87 @@ a:focus-visible {
 .ico-md { width: 18px; height: 18px; stroke-width: 1.9; flex-shrink: 0; }
 .petit-icon { display: block; }
 
+/* ===== Ambient Starsea Aurora Mesh & Top Scroll Shooting-Star Laser ===== */
+.aurora-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aurora-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(76px);
+  will-change: transform;
+}
+
+.aurora-orb.orb-sky {
+  width: 560px;
+  height: 560px;
+  top: -160px;
+  left: -120px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0) 72%);
+  animation: auroraDriftA 22s ease-in-out infinite alternate;
+}
+
+.aurora-orb.orb-violet {
+  width: 620px;
+  height: 620px;
+  top: 18%;
+  right: -180px;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.26) 0%, rgba(167, 139, 250, 0) 72%);
+  animation: auroraDriftB 26s ease-in-out infinite alternate;
+}
+
+.aurora-orb.orb-starlight {
+  width: 520px;
+  height: 520px;
+  bottom: -160px;
+  left: 28%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.2) 0%, rgba(244, 114, 182, 0.14) 45%, transparent 74%);
+  animation: auroraDriftA 28s ease-in-out -8s infinite alternate-reverse;
+}
+
+:root[data-theme="dark"] .aurora-orb.orb-sky {
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.22) 0%, transparent 72%);
+}
+:root[data-theme="dark"] .aurora-orb.orb-violet {
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.24) 0%, transparent 72%);
+}
+:root[data-theme="dark"] .aurora-orb.orb-starlight {
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.16) 0%, rgba(236, 72, 153, 0.12) 48%, transparent 74%);
+}
+
+@keyframes auroraDriftA {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(64px, 42px, 0) scale(1.12); }
+}
+@keyframes auroraDriftB {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-72px, 56px, 0) scale(1.14); }
+}
+
+.scroll-star-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 46;
+  pointer-events: none;
+  background: transparent;
+}
+.scroll-star-beam {
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: 0% 50%;
+  background: linear-gradient(90deg, #38bdf8 0%, #818cf8 52%, #f59e0b 100%);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+}
+
 /* ===== FX Canvas & Floating Stamp Badges ===== */
 .fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
 .fx-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 52; }
@@ -760,16 +841,17 @@ a:focus-visible {
   gap: 20px;
 }
 
-/* Interactive Miniature Planet Orrery */
+/* Interactive Dual-Ring Celestial Astrolabe Orrery */
 .planet-orrery {
   position: relative;
-  width: 108px;
-  height: 108px;
+  width: 132px;
+  height: 132px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  will-change: transform;
 }
 
 .orrery-svg {
@@ -777,32 +859,53 @@ a:focus-visible {
   inset: 0;
   overflow: visible;
 }
+.orrery-outer-ring {
+  stroke: var(--dio-track);
+  transform-origin: 70px 70px;
+  animation: orbitSpinReverse 56s linear infinite;
+}
 .orrery-track {
   stroke: var(--dio-track);
-  transform-origin: 60px 60px;
-  animation: orbitSpin 36s linear infinite;
+  transform-origin: 70px 70px;
+  animation: orbitSpin 34s linear infinite;
 }
 @keyframes orbitSpin {
   to { transform: rotate(360deg); }
 }
+@keyframes orbitSpinReverse {
+  to { transform: rotate(-360deg); }
+}
 .orrery-progress {
   stroke: var(--dio-ring);
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.35));
+}
+.orrery-satellite-group {
+  transition: transform 480ms var(--ease-out);
+}
+.orrery-moon-glow {
+  fill: var(--dio-ring);
+  opacity: 0.32;
+}
+.orrery-moon-core {
+  fill: #fbbf24;
+  stroke: #ffffff;
+  stroke-width: 1.2;
 }
 
 .orrery-planet-core {
-  width: 72px;
-  height: 72px;
+  width: 82px;
+  height: 82px;
   border-radius: 50%;
   background: var(--dio-core-bg);
-  box-shadow: 0 6px 18px rgba(16, 34, 64, 0.1);
+  box-shadow: 0 8px 24px rgba(16, 34, 64, 0.16), inset 0 0 16px rgba(255, 255, 255, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   will-change: transform;
 }
 .orrery-planet-img {
-  width: 66px;
-  height: 66px;
+  width: 74px;
+  height: 74px;
   object-fit: contain;
   display: block;
 }
@@ -1052,17 +1155,17 @@ a:focus-visible {
 .gameta-btn-danger-soft:disabled { opacity: 0.5; cursor: not-allowed; }
 .gameta-btn-danger-soft.is-confirm { background: var(--berry); color: #ffffff; }
 
-/* ===== 4-Stage Connected Journey Rail & Tactile Shelves ===== */
+/* ===== 4-Stage Open Constellation Chapters & Bespoke Astral Cards ===== */
 .journey-main {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 28px;
 }
 
 .journey-stage {
   display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 18px;
   align-items: stretch;
 }
 
@@ -1070,31 +1173,47 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
+/* Circular Celestial Astrolabe Medallion */
 .stage-medallion {
   position: relative;
-  width: 72px;
-  height: 72px;
-  border-radius: 22px;
-  background: var(--surface-shelf);
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--surface-tile);
   border: 2px solid var(--shelf-border);
-  box-shadow: 0 4px 0 var(--shelf-lip);
-  padding: 6px;
+  box-shadow: 0 8px 22px rgba(21, 35, 62, 0.1), 0 3px 0 var(--shelf-lip);
+  padding: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   will-change: transform;
-  transition: border-color 220ms ease;
+  transition: border-color 240ms ease, box-shadow 240ms ease;
+}
+
+.stage-medallion-ring {
+  position: absolute;
+  inset: -7px;
+  width: calc(100% + 14px);
+  height: calc(100% + 14px);
+  stroke: #7cb3ff;
+  opacity: 0.65;
+  pointer-events: none;
+  will-change: transform;
+}
+:root[data-theme="dark"] .stage-medallion-ring {
+  stroke: #60a5fa;
+  opacity: 0.55;
 }
 
 .stage-medallion-inner {
   width: 100%;
   height: 100%;
-  border-radius: 16px;
-  background: var(--surface-tile);
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--nb-sky-top) 0%, var(--surface-shelf) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1109,22 +1228,30 @@ a:focus-visible {
 
 .journey-stage.is-stage-complete .stage-medallion {
   border-color: var(--leaf);
-  box-shadow: 0 4px 0 var(--leaf-lip);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.32), 0 3px 0 var(--leaf-lip);
+}
+.journey-stage.is-stage-complete .stage-medallion-ring {
+  stroke: #10b981;
+  opacity: 0.9;
 }
 
 .stage-seal {
   position: absolute;
-  right: -6px;
-  bottom: -6px;
+  right: -2px;
+  bottom: -2px;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: 6px;
+  transform: rotate(45deg);
   background: var(--leaf);
   color: #ffffff;
-  border: 2px solid var(--surface-shelf);
+  border: 2px solid var(--surface-tile);
   display: none;
   align-items: center;
   justify-content: center;
+}
+.stage-seal svg {
+  transform: rotate(-45deg);
 }
 .journey-stage.is-stage-complete .stage-seal {
   display: inline-flex;
@@ -1134,10 +1261,10 @@ a:focus-visible {
   position: relative;
   flex: 1;
   width: 4px;
-  margin-top: 10px;
-  margin-bottom: -14px;
-  background-image: radial-gradient(circle, var(--border-dotted) 1.6px, transparent 1.8px);
-  background-size: 4px 10px;
+  margin-top: 14px;
+  margin-bottom: -18px;
+  background-image: radial-gradient(circle, var(--border-dotted) 1.7px, transparent 1.9px);
+  background-size: 4px 11px;
   background-repeat: repeat-y;
   border-radius: var(--radius-pill);
   overflow: hidden;
@@ -1149,35 +1276,40 @@ a:focus-visible {
 .stage-trail-fill {
   position: absolute;
   inset: 0;
-  background: var(--leaf);
+  background: linear-gradient(180deg, #38bdf8 0%, #10b981 100%);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
   border-radius: var(--radius-pill);
   transform-origin: top center;
   transform: scaleY(var(--stage-ratio, 0));
-  transition: transform 360ms var(--ease-out);
+  transition: transform 380ms var(--ease-out);
 }
 
-/* Tactile Stage Shelf */
+/* Open Constellation Chapter (No boxy outer wrapper!) */
 .task-section {
   position: relative;
-  background: var(--surface-shelf);
-  border: 2px solid var(--shelf-border);
-  box-shadow: 0 4px 0 var(--shelf-lip);
-  border-radius: var(--radius-shelf);
-  padding: 20px 24px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
 }
 
+/* Sculpted Astral Chapter Ribbon Bar */
 .section-header {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1.5px dashed var(--border-dotted);
+  padding: 10px 16px;
+  border-radius: 8px 22px 8px 22px;
+  background: var(--surface-tile);
+  border: 1.5px solid var(--shelf-border);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05), 0 2px 0 var(--shelf-lip);
 }
 
 .section-heading-group {
@@ -1188,12 +1320,34 @@ a:focus-visible {
   min-width: 0;
 }
 
-.stage-step-tag {
-  padding: 2px 8px;
-  border-radius: 8px;
+.chapter-constellation-line {
+  flex: 1 1 60px;
+  min-width: 40px;
+  height: 1px;
+  margin: 0 8px;
+  background: linear-gradient(90deg, transparent 0%, var(--border-dotted) 25%, var(--border-dotted) 75%, transparent 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chapter-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #60a5fa;
   background: var(--surface-tile);
-  border: 1px solid var(--tile-border);
-  color: var(--ink-muted);
+  padding: 0 8px;
+}
+.journey-stage.is-stage-complete .chapter-star {
+  color: #10b981;
+}
+
+.stage-step-tag {
+  padding: 3px 10px;
+  border-radius: 4px 12px 4px 12px;
+  background: var(--nav-toggle-on-bg);
+  border: 1px solid var(--nav-toggle-on-border);
+  color: var(--nav-toggle-on-ink);
   font-family: var(--font-display);
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -1209,8 +1363,9 @@ a:focus-visible {
   display: none;
   width: 32px;
   height: 32px;
-  border-radius: 10px;
-  background: var(--surface-tile);
+  border-radius: 50%;
+  background: var(--surface-shelf);
+  border: 1px solid var(--border-subtle);
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
@@ -1243,16 +1398,15 @@ a:focus-visible {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  margin-left: auto;
 }
 
 .section-text-btn {
   min-height: 32px;
   padding: 4px 12px;
-  border-radius: 10px;
+  border-radius: 6px 14px 6px 14px;
   border: 1px solid var(--tile-border);
   box-shadow: 0 2px 0 var(--tile-lip);
-  background: var(--surface-tile);
+  background: var(--surface-shelf);
   color: var(--ink-primary);
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -1272,7 +1426,7 @@ a:focus-visible {
   font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--ink-primary);
-  background: var(--surface-tile);
+  background: var(--surface-shelf);
   border: 1px solid var(--tile-border);
   padding: 4px 10px;
   border-radius: var(--radius-pill);
@@ -1299,14 +1453,13 @@ a:focus-visible {
   transition: background-color 140ms ease, color 140ms ease;
 }
 .icon-btn:hover {
-  background: var(--surface-tile);
+  background: var(--surface-shelf);
   color: var(--ink-primary);
 }
 
 .section-chevron { transition: transform 180ms ease; }
 .task-section.is-collapsed .section-chevron { transform: rotate(-90deg); }
 .task-section.is-collapsed .stage-body { display: none; }
-.task-section.is-collapsed .section-header { padding-bottom: 0; border-bottom: none; }
 
 .stage-body {
   display: flex;
@@ -1314,138 +1467,256 @@ a:focus-visible {
   gap: 16px;
 }
 
-/* ===== 4-Column Tactile Keycap Task Cards with 3D Tilt & Spotlight ===== */
+/* ===== Shared Holographic Foil, Sweep Beam & HoYoverse Astral Filigree Frame ===== */
+.holo-foil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background:
+    radial-gradient(210px circle at var(--mx, 50%) var(--my, 35%), rgba(255, 255, 255, 0.55) 0%, transparent 62%),
+    linear-gradient(
+      var(--foil-angle, 125deg),
+      rgba(56, 189, 248, 0.14) 0%,
+      rgba(168, 85, 247, 0.14) 28%,
+      rgba(244, 114, 182, 0.14) 54%,
+      rgba(251, 191, 36, 0.16) 78%,
+      rgba(52, 211, 153, 0.14) 100%
+    );
+  transition: opacity 220ms ease;
+}
+:root[data-theme="dark"] .holo-foil {
+  background:
+    radial-gradient(210px circle at var(--mx, 50%) var(--my, 35%), rgba(255, 255, 255, 0.18) 0%, transparent 62%),
+    linear-gradient(
+      var(--foil-angle, 125deg),
+      rgba(56, 189, 248, 0.2) 0%,
+      rgba(168, 85, 247, 0.2) 30%,
+      rgba(244, 114, 182, 0.18) 56%,
+      rgba(251, 191, 36, 0.2) 82%,
+      rgba(52, 211, 153, 0.18) 100%
+    );
+}
+.task-card:hover .holo-foil,
+.neighbor-card:hover .holo-foil {
+  opacity: 1;
+}
+
+.ticket-shimmer {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 55%;
+  height: 140%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transform: skewX(-24deg) translateX(-160%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.72) 50%, transparent 100%);
+}
+:root[data-theme="dark"] .ticket-shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(186, 230, 253, 0.36) 50%, transparent 100%);
+}
+
+/* Inset Astral Filigree Border & 4-Point Corner Stars */
+.astral-frame {
+  position: absolute;
+  inset: 5px;
+  border-radius: inherit;
+  border: 1px solid rgba(100, 132, 186, 0.18);
+  pointer-events: none;
+  z-index: 1;
+  transition: border-color 200ms ease;
+}
+:root[data-theme="dark"] .astral-frame {
+  border-color: rgba(148, 185, 255, 0.15);
+}
+.task-card:hover .astral-frame,
+.neighbor-card:hover .astral-frame {
+  border-color: rgba(59, 130, 246, 0.38);
+}
+:root[data-theme="dark"] .task-card:hover .astral-frame,
+:root[data-theme="dark"] .neighbor-card:hover .astral-frame {
+  border-color: rgba(243, 212, 160, 0.42);
+}
+
+.c-star {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #93b4e8;
+  opacity: 0.78;
+  transition: transform 280ms var(--ease-out), color 200ms ease, opacity 200ms ease;
+}
+:root[data-theme="dark"] .c-star {
+  color: #d8c292;
+  opacity: 0.68;
+}
+.c-star.tl { top: 3px; left: 5px; }
+.c-star.tr { top: 3px; right: 5px; }
+.c-star.bl { bottom: 3px; left: 5px; }
+.c-star.br { bottom: 3px; right: 5px; }
+
+.task-card:hover .c-star,
+.neighbor-card:hover .c-star {
+  opacity: 1;
+  color: #f59e0b;
+  transform: rotate(90deg) scale(1.22);
+}
+:root[data-theme="dark"] .task-card:hover .c-star,
+:root[data-theme="dark"] .neighbor-card:hover .c-star {
+  color: #fde68a;
+}
+
+/* ===== Bespoke HoYoverse "Astral Stamp Tickets" (Task Cards) ===== */
 .task-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
   align-items: stretch;
-  perspective: 900px;
+  perspective: 1000px;
 }
 
 .task-card {
+  --tone-bar: #38bdf8;
   position: relative;
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
-  border-radius: var(--radius-tile);
+  padding: 16px 16px 16px 18px;
+  /* Asymmetric Crystal-Leaf Grimoire Silhouette (completely distinct from standard rounded boxes!) */
+  border-radius: 6px 26px 6px 26px;
   background: var(--surface-tile);
   border: 1.5px solid var(--tile-border);
-  box-shadow: 0 3px 0 var(--tile-lip);
+  box-shadow: 0 10px 24px rgba(20, 35, 66, 0.06), 0 3px 0 var(--tile-lip);
   cursor: pointer;
   transform-style: preserve-3d;
   will-change: transform;
   overflow: hidden;
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease;
 }
 
-/* Cursor-tracking starlight sheen */
-.task-card::before,
-.neighbor-card::before {
+.task-card[data-tone="gold"]     { --tone-bar: #f59e0b; }
+.task-card[data-tone="leaf"]     { --tone-bar: #10b981; }
+.task-card[data-tone="sky"]      { --tone-bar: #38bdf8; }
+.task-card[data-tone="peach"]    { --tone-bar: #fb7185; }
+.task-card[data-tone="lavender"] { --tone-bar: #a78bfa; }
+.task-card[data-tone="berry"]    { --tone-bar: #f43f5e; }
+.task-card[data-tone="mint"]     { --tone-bar: #2dd4bf; }
+.task-card[data-tone="snow"]     { --tone-bar: #93c5fd; }
+
+/* Left Elemental Prism Spine */
+.task-card::after {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(190px circle at var(--mx, 50%) var(--my, 30%), rgba(56, 189, 248, 0.12), transparent 68%);
-  opacity: 0;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--tone-bar);
+  box-shadow: 0 0 10px var(--tone-bar);
+  opacity: 0.85;
   pointer-events: none;
-  transition: opacity 200ms ease;
-}
-:root[data-theme="dark"] .task-card::before,
-:root[data-theme="dark"] .neighbor-card::before {
-  background: radial-gradient(190px circle at var(--mx, 50%) var(--my, 30%), rgba(96, 165, 250, 0.15), transparent 68%);
-}
-.task-card:hover::before,
-.neighbor-card:hover::before {
-  opacity: 1;
+  z-index: 2;
 }
 
 .task-card:hover {
-  background: var(--surface-tile-hover);
-  border-color: #7cb3ff;
-  box-shadow: 0 4px 0 #93c5fd;
+  border-color: #60a5fa;
+  box-shadow: 0 16px 32px rgba(37, 99, 235, 0.12), 0 4px 0 #93c5fd;
 }
 :root[data-theme="dark"] .task-card:hover {
-  border-color: #3b82f6;
-  box-shadow: 0 4px 0 #1d4ed8;
+  border-color: #60a5fa;
+  box-shadow: 0 16px 34px rgba(14, 165, 233, 0.2), 0 4px 0 #1d4ed8;
 }
 
 .task-card.is-done {
+  --tone-bar: #10b981;
   background: var(--surface-tile-done);
-  border-color: rgba(11, 128, 87, 0.28);
-  box-shadow: 0 1px 0 rgba(11, 128, 87, 0.18);
+  border-color: rgba(16, 185, 129, 0.42);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.09), 0 2px 0 rgba(16, 185, 129, 0.24);
 }
 
 .task-card.has-steps {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
+  grid-template-columns: 46px minmax(0, 1fr);
   align-items: start;
   column-gap: 12px;
-  row-gap: 8px;
+  row-gap: 10px;
 }
 .task-card.has-steps .task-stamp-zone {
   grid-column: 1 / -1;
   justify-self: end;
+  padding-left: 0;
+  border-left: none;
 }
 
+/* Sculpted Astral Icon Medallion inside Ticket */
 .task-art {
   position: relative;
-  z-index: 1;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: var(--surface-shelf);
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  border-radius: 6px 16px 6px 16px;
+  background: linear-gradient(145deg, var(--nb-sky-top) 0%, var(--surface-shelf) 100%);
   border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   will-change: transform;
 }
+:root[data-theme="dark"] .task-art {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
 .task-art img {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   object-fit: contain;
   display: block;
+  filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.14));
 }
 .task-card.is-done .task-art {
-  opacity: 0.68;
+  opacity: 0.76;
 }
 
 .emblem-badge {
   position: relative;
-  z-index: 1;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px 16px 6px 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
-.emblem-peach    { background: #f8e5d6; color: #9a451e; }
-.emblem-sky      { background: #dff0f8; color: #1e5f87; }
-.emblem-leaf     { background: #dfefe0; color: #2d6b35; }
-.emblem-gold     { background: #f7ecc7; color: #855b0b; }
-.emblem-lavender { background: #ebe5f6; color: #57388c; }
-.emblem-berry    { background: #f4dfe4; color: #82324a; }
-.emblem-mint     { background: #dcf1e8; color: #276350; }
-.emblem-snow     { background: #ebf3f7; color: #415d6d; }
+.emblem-peach    { background: #ffe8dc; color: #9a3412; }
+.emblem-sky      { background: #e0f2fe; color: #075985; }
+.emblem-leaf     { background: #dcfce7; color: #166534; }
+.emblem-gold     { background: #fef3c7; color: #92400e; }
+.emblem-lavender { background: #ede9fe; color: #5b21b6; }
+.emblem-berry    { background: #ffe4e6; color: #9f1239; }
+.emblem-mint     { background: #ccfbf1; color: #115e59; }
+.emblem-snow     { background: #e0f2fe; color: #1e40af; }
 
-:root[data-theme="dark"] .emblem-gold     { background: rgba(240, 200, 101, 0.18); color: #f6d47a; }
-:root[data-theme="dark"] .emblem-leaf     { background: rgba(94, 184, 106, 0.18);  color: #86db92; }
-:root[data-theme="dark"] .emblem-sky      { background: rgba(88, 178, 235, 0.18);  color: #88d0ff; }
-:root[data-theme="dark"] .emblem-peach    { background: rgba(245, 158, 107, 0.18); color: #ffb98f; }
-:root[data-theme="dark"] .emblem-lavender { background: rgba(176, 145, 245, 0.18); color: #cfb5ff; }
-:root[data-theme="dark"] .emblem-berry    { background: rgba(240, 123, 140, 0.18); color: #ffa6b6; }
-:root[data-theme="dark"] .emblem-mint     { background: rgba(86, 204, 168, 0.18);  color: #84e6c7; }
-:root[data-theme="dark"] .emblem-snow     { background: rgba(186, 224, 255, 0.16); color: #cfe9ff; }
+:root[data-theme="dark"] .emblem-gold     { background: rgba(245, 158, 11, 0.2);  color: #fde68a; }
+:root[data-theme="dark"] .emblem-leaf     { background: rgba(16, 185, 129, 0.2);  color: #6ee7b7; }
+:root[data-theme="dark"] .emblem-sky      { background: rgba(56, 189, 248, 0.2);  color: #7dd3fc; }
+:root[data-theme="dark"] .emblem-peach    { background: rgba(251, 113, 133, 0.2); color: #fda4af; }
+:root[data-theme="dark"] .emblem-lavender { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
+:root[data-theme="dark"] .emblem-berry    { background: rgba(244, 63, 94, 0.2);   color: #fda4af; }
+:root[data-theme="dark"] .emblem-mint     { background: rgba(45, 212, 191, 0.2);  color: #99f6e4; }
+:root[data-theme="dark"] .emblem-snow     { background: rgba(147, 197, 253, 0.2); color: #bfdbfe; }
 
 .task-content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -1459,8 +1730,6 @@ a:focus-visible {
   font-weight: 600;
   line-height: 1.3;
   color: var(--ink-primary);
-  overflow-wrap: normal;
-  word-break: normal;
 }
 .task-card.is-done .task-title {
   text-decoration: line-through;
@@ -1471,8 +1740,6 @@ a:focus-visible {
   font-size: var(--fs-xs);
   line-height: 1.45;
   color: var(--ink-muted);
-  overflow-wrap: normal;
-  word-break: normal;
 }
 
 .cadence-chip {
@@ -1494,22 +1761,34 @@ a:focus-visible {
   color: var(--leaf-ink);
 }
 
-/* Tactile Rubber Ink-Stamps */
+/* Ticket Tear Seam + 45° Faceted Astral Diamond Seal (replaces plain circle checkbox!) */
 .task-stamp-zone {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  padding-left: 12px;
+  border-left: 1.5px dashed var(--border-dotted);
   flex-shrink: 0;
 }
 
+.diamond-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-45deg);
+}
+
 .stamp-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 2px dashed var(--stamp-border);
+  width: 32px;
+  height: 32px;
+  margin: 3px;
+  border-radius: 8px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--stamp-border);
   background: var(--stamp-bg);
+  box-shadow: inset 0 0 0 2px var(--surface-tile);
   color: transparent;
   display: inline-flex;
   align-items: center;
@@ -1517,32 +1796,33 @@ a:focus-visible {
   padding: 0;
   flex-shrink: 0;
   will-change: transform;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 120ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 .stamp-btn:hover {
-  border-style: solid;
   border-color: var(--primary);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
 }
 .task-card.is-done .stamp-btn,
 .stamp-btn[aria-pressed="true"] {
-  border-style: solid;
   border-color: var(--leaf-lip);
   background: var(--leaf);
-  box-shadow: 0 2px 0 var(--leaf-lip);
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.45), 0 2px 0 var(--leaf-lip);
   color: #ffffff;
 }
 
 .step-stamps {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 10px;
+  padding: 2px 4px;
 }
 
 .step-stamp-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1.5px dashed var(--stamp-border);
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--stamp-border);
   background: var(--stamp-bg);
   color: var(--ink-body);
   font-family: var(--font-display);
@@ -1554,17 +1834,16 @@ a:focus-visible {
   justify-content: center;
   padding: 0;
   will-change: transform;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 .step-stamp-btn:hover {
-  border-style: solid;
   border-color: var(--primary);
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.32);
 }
 .step-stamp-btn.is-stamped {
-  border-style: solid;
   border-color: var(--leaf-lip);
   background: var(--leaf);
-  box-shadow: 0 2px 0 var(--leaf-lip);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.4), 0 2px 0 var(--leaf-lip);
   color: #ffffff;
 }
 
@@ -1605,9 +1884,9 @@ a:focus-visible {
 /* Floating Card Quick Tools */
 .task-card-tools {
   position: absolute;
-  top: 5px;
-  right: 6px;
-  z-index: 3;
+  top: 7px;
+  right: 10px;
+  z-index: 4;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -1641,53 +1920,48 @@ a:focus-visible {
 .task-tool-btn.is-starred { color: var(--gold-ink); }
 .task-tool-btn.is-starred svg path { fill: currentColor; }
 
-/* ===== Stage 3: Collector's Neighbor Trading Cards ("Hàng Xóm của bạn") ===== */
+/* ===== Stage 3: Holographic SSR Tarot / Character Collector Deck ("Hàng Xóm của bạn") ===== */
 .neighbor-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-  gap: 10px;
-  perspective: 900px;
-}
-.neighbor-grid.is-standard-eleven {
-  grid-template-columns: repeat(11, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  perspective: 1100px;
 }
 
 .neighbor-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 6px 10px;
-  border-radius: var(--radius-tile);
+  gap: 10px;
+  padding: 12px 12px 12px;
+  border-radius: 22px 22px 14px 14px;
   background: var(--surface-tile);
   border: 1.5px solid var(--tile-border);
-  box-shadow: 0 3px 0 var(--tile-lip);
+  box-shadow: 0 12px 26px rgba(20, 35, 66, 0.07), 0 3px 0 var(--tile-lip);
   transform-style: preserve-3d;
   will-change: transform;
   overflow: hidden;
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  transition: background-color 160ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 .neighbor-card:hover {
-  background: var(--surface-tile-hover);
-  border-color: #7cb3ff;
-  box-shadow: 0 4px 0 #93c5fd;
+  border-color: #60a5fa;
+  box-shadow: 0 18px 36px rgba(59, 130, 246, 0.16), 0 4px 0 #93c5fd;
 }
 :root[data-theme="dark"] .neighbor-card:hover {
-  border-color: #3b82f6;
-  box-shadow: 0 4px 0 #1d4ed8;
+  border-color: #f3d4a0;
+  box-shadow: 0 18px 38px rgba(56, 189, 248, 0.22), 0 4px 0 #2563eb;
 }
 .neighbor-card.is-nb-complete {
   background: var(--surface-tile-done);
   border-color: var(--leaf);
-  box-shadow: 0 2px 0 var(--leaf-lip);
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.16), 0 3px 0 var(--leaf-lip);
 }
 
 .neighbor-face-btn {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: 100%;
   border: none;
   background: transparent;
@@ -1695,40 +1969,70 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  border-radius: var(--radius-ctrl);
+  gap: 4px;
+  border-radius: 16px;
 }
 
-/* Arched Collector Portrait Frame */
+/* Cathedral Astrolabe Dome Arch + Rotating Halo SVG */
 .neighbor-avatar-wrap {
   position: relative;
   width: 100%;
-  height: 62px;
-  border-radius: 12px 12px 10px 10px;
-  background: linear-gradient(180deg, var(--nb-sky-top) 0%, var(--nb-sky-bot) 100%);
+  height: 86px;
+  margin-bottom: 2px;
+  border-radius: 999px 999px 16px 16px;
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, var(--nb-sky-top) 62%, var(--nb-sky-bot) 100%);
   border: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+:root[data-theme="dark"] .neighbor-avatar-wrap {
+  background: radial-gradient(circle at 50% 35%, #2a3f66 0%, var(--nb-sky-top) 64%, var(--nb-sky-bot) 100%);
 }
 .neighbor-card.is-nb-complete .neighbor-avatar-wrap {
-  border-color: rgba(47, 115, 56, 0.45);
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.nb-halo-svg {
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  stroke: rgba(59, 130, 246, 0.34);
+  animation: orbitSpin 26s linear infinite;
+  pointer-events: none;
+}
+:root[data-theme="dark"] .nb-halo-svg {
+  stroke: rgba(243, 212, 160, 0.34);
+}
+.nb-halo-star {
+  fill: #f59e0b;
+  stroke: none;
 }
 
 .neighbor-avatar-wrap img {
-  width: 52px;
-  height: 52px;
+  position: relative;
+  z-index: 1;
+  width: 60px;
+  height: 60px;
   object-fit: contain;
   display: block;
+  filter: drop-shadow(0 5px 8px rgba(15, 23, 42, 0.16));
+  animation: chibiFloat 3.4s ease-in-out var(--float-delay, 0s) infinite alternate;
   will-change: transform;
+}
+@keyframes chibiFloat {
+  0%   { transform: translateY(1.5px); }
+  100% { transform: translateY(-3.5px); }
 }
 
 .nb-done-heart {
   position: absolute;
-  right: 2px;
-  bottom: -4px;
-  width: 20px;
-  height: 20px;
+  right: 6px;
+  bottom: 6px;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--leaf);
   color: #ffffff;
@@ -1740,12 +2044,13 @@ a:focus-visible {
 
 .nb-bday-badge {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  padding: 1px 6px;
+  top: 6px;
+  left: 8px;
+  z-index: 2;
+  padding: 1px 7px;
   border-radius: var(--radius-pill);
   background: var(--gold);
-  color: #28251e;
+  color: #1f1909;
   font-family: var(--font-display);
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -1753,13 +2058,14 @@ a:focus-visible {
 
 .nb-lv-dot {
   position: absolute;
-  left: 2px;
-  bottom: -4px;
-  padding: 0 5px;
+  left: 6px;
+  bottom: 6px;
+  z-index: 2;
+  padding: 0 6px;
   border-radius: var(--radius-pill);
-  background: var(--surface-shelf);
+  background: var(--surface-tile);
   border: 1px solid var(--border-subtle);
-  color: var(--ink-muted);
+  color: var(--primary-text);
   font-family: var(--font-display);
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -1768,7 +2074,7 @@ a:focus-visible {
 
 .neighbor-name {
   font-family: var(--font-display);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-base);
   font-weight: 600;
   line-height: 1.25;
   color: var(--ink-primary);
@@ -1782,58 +2088,69 @@ a:focus-visible {
   color: var(--leaf-ink);
 }
 
+.neighbor-planet {
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .neighbor-stamps {
   position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
 
 .nb-stamp-btn {
-  width: 32px;
-  height: 32px;
+  min-height: 32px;
   border-radius: 10px;
-  border: 1.5px dashed var(--stamp-border);
-  background: var(--stamp-bg);
-  color: var(--ink-muted);
+  border: 1px solid var(--tile-border);
+  box-shadow: 0 2px 0 var(--tile-lip);
+  background: var(--surface-shelf);
+  color: var(--ink-body);
+  font-size: var(--fs-xs);
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  gap: 4px;
+  padding: 4px 6px;
   will-change: transform;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 120ms ease;
 }
 .nb-stamp-btn:hover {
-  border-style: solid;
   border-color: var(--primary);
   color: var(--ink-primary);
 }
 .nb-stamp-btn.is-chat[aria-pressed="true"] {
-  border-style: solid;
   border-color: var(--leaf-lip);
   background: var(--leaf);
-  box-shadow: 0 2px 0 var(--leaf-lip);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.35), 0 2px 0 var(--leaf-lip);
   color: #ffffff;
 }
 .nb-stamp-btn.is-gift[aria-pressed="true"] {
-  border-style: solid;
   border-color: var(--gift-lip);
   background: var(--gift-amber);
-  box-shadow: 0 2px 0 var(--gift-lip);
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.35), 0 2px 0 var(--gift-lip);
   color: #ffffff;
 }
 
-/* ===== Integrated Daily Footprints Track ===== */
+/* ===== Integrated Daily Footprints Constellation Star-Path ===== */
 .footprints-bar {
+  position: relative;
   background: var(--surface-tile);
   border: 1.5px solid var(--tile-border);
-  box-shadow: 0 2px 0 var(--tile-lip);
-  border-radius: var(--radius-tile);
-  padding: 12px 16px;
+  box-shadow: 0 10px 24px rgba(20, 35, 66, 0.06), 0 3px 0 var(--tile-lip);
+  border-radius: 6px 26px 6px 26px;
+  padding: 14px 18px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .fp-inline-head {
@@ -1932,7 +2249,7 @@ a:focus-visible {
 }
 .fp-rail-fill {
   height: 100%;
-  background: var(--leaf);
+  background: linear-gradient(90deg, #38bdf8 0%, #10b981 100%);
   transition: width 300ms var(--ease-out);
 }
 .fp-nodes {
@@ -1946,17 +2263,17 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   background: transparent;
   border: none;
   padding: 0;
 }
 .fp-dot {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
   background: var(--stamp-bg);
-  border: 1.5px dashed var(--stamp-border);
+  border: 1.5px solid var(--stamp-border);
   color: var(--ink-body);
   font-family: var(--font-display);
   font-size: var(--fs-xs);
@@ -1966,15 +2283,14 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   will-change: transform;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
 }
-.fp-node:hover .fp-dot { border-style: solid; border-color: var(--gold-ink); }
+.fp-node:hover .fp-dot { border-color: var(--primary); transform: scale(1.08); }
 .fp-node.is-reached .fp-dot {
-  border-style: solid;
   background: var(--gold);
   border-color: var(--gold-lip);
-  box-shadow: 0 2px 0 var(--gold-lip);
-  color: #28251e;
+  box-shadow: 0 0 12px rgba(246, 190, 59, 0.45), 0 2px 0 var(--gold-lip);
+  color: #1f1909;
 }
 .fp-node.is-final.is-reached .fp-dot {
   background: var(--leaf);
@@ -2498,8 +2814,8 @@ body.is-dragging-card, body.is-dragging-card * { cursor: grabbing !important; us
 
 /* ===== Responsive Breakpoints (1440 / 1024 / 768 / 390) ===== */
 @media (max-width: 1160px) {
-  .neighbor-grid.is-standard-eleven {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  .neighbor-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -2550,6 +2866,7 @@ body.is-dragging-card, body.is-dragging-card * { cursor: grabbing !important; us
   .journey-stage { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .stage-rail { display: none; }
   .section-mobile-badge { display: inline-flex; }
+  .neighbor-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 640px) {
@@ -2559,7 +2876,8 @@ body.is-dragging-card, body.is-dragging-card * { cursor: grabbing !important; us
   .filter-pill { flex: 1 1 auto; justify-content: center; min-height: 30px; padding: 4px 9px; font-size: var(--fs-xs); gap: 4px; }
   .pill-count { padding: 0 5px; min-width: 18px; }
   .app-shell { padding: 16px 12px 44px; gap: 16px; }
-  .diorama-pane, .ticket-stub, .task-section, .modal-card { padding: 16px; }
+  .diorama-pane, .ticket-stub, .modal-card { padding: 16px; }
+  .chapter-constellation-line { display: none; }
   .diorama-center { flex-direction: column; align-items: flex-start; gap: 14px; }
   .sky-star.s-3, .sky-star.s-5 { display: none; }
   .sky-star.s-1 { top: 24%; left: 56%; }
@@ -2569,11 +2887,14 @@ body.is-dragging-card, body.is-dragging-card * { cursor: grabbing !important; us
   .ticket-clocks-grid { grid-template-columns: 1fr 1fr; }
   .ticket-clock-cell.is-primary-clock { grid-column: 1 / -1; }
   .task-list, .customize-tasks-grid, .nb-gifts-grid, .nb-today-actions, .field-row { grid-template-columns: minmax(0, 1fr); }
-  .neighbor-grid, .neighbor-grid.is-standard-eleven { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .neighbor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .customize-nb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .server-pill-group { flex-wrap: wrap; border-radius: 16px; gap: 4px; }
   .server-pill { flex: 1 1 calc(33.333% - 4px); min-height: 32px; }
-  .section-actions { width: 100%; justify-content: flex-start; }
+  .section-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 4px; }
+  .section-actions .section-grip { display: none; }
+  .section-text-btn { padding: 4px 8px; }
+  .icon-btn { width: 28px; height: 28px; }
   .section-badge { margin-left: auto; }
   .task-card-tools { opacity: 1; position: static; background: transparent; border: none; padding: 0; }
   .task-card-tools .star-btn, .task-card-tools .task-grip { display: none; }

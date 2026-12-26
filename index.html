@@ -17,13 +17,26 @@
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Be+Vietnam+Pro:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
   <script>try{if(localStorage.getItem("pp_theme")==="dark")document.documentElement.dataset.theme="dark";}catch(_){}</script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/Flip.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
 </head>
 <body>
   <a href="#checklist-container" class="skip-link">Chuyển tới danh sách việc</a>
+
+  <!-- Ambient Starsea Aurora Mesh Clouds -->
+  <div class="aurora-backdrop" aria-hidden="true">
+    <span class="aurora-orb orb-sky"></span>
+    <span class="aurora-orb orb-violet"></span>
+    <span class="aurora-orb orb-starlight"></span>
+  </div>
+
+  <!-- Top Scroll Shooting-Star Progress Laser -->
+  <div class="scroll-star-track" aria-hidden="true">
+    <div id="scroll-star-beam" class="scroll-star-beam"></div>
+  </div>
 
   <div id="page-bg-layer" class="page-bg-layer" aria-hidden="true" hidden>
     <img id="page-bg-img" class="page-bg-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" />
@@ -132,13 +145,18 @@
 
         <div class="diorama-center">
           <div class="planet-orrery" id="planet-orrery" aria-hidden="true">
-            <svg class="orrery-svg" viewBox="0 0 120 120" width="108" height="108">
-              <circle class="orrery-track" cx="60" cy="60" r="50" fill="none" stroke-width="4" stroke-dasharray="4 6" />
-              <circle id="progress-ring-arc" class="orrery-progress" cx="60" cy="60" r="50" fill="none" stroke-width="5" stroke-linecap="round"
-                stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)" />
+            <svg class="orrery-svg" viewBox="0 0 140 140" width="132" height="132">
+              <circle class="orrery-outer-ring" cx="70" cy="70" r="63" fill="none" stroke-width="1.2" stroke-dasharray="2 8" />
+              <circle class="orrery-track" cx="70" cy="70" r="52" fill="none" stroke-width="3.5" stroke-dasharray="4 6" />
+              <circle id="progress-ring-arc" class="orrery-progress" cx="70" cy="70" r="52" fill="none" stroke-width="5" stroke-linecap="round"
+                stroke-dasharray="326.73" stroke-dashoffset="326.73" transform="rotate(-90 70 70)" />
+              <g id="orrery-satellite-group" class="orrery-satellite-group" transform="rotate(-90 70 70)">
+                <circle cx="122" cy="70" r="5.5" class="orrery-moon-glow" />
+                <circle cx="122" cy="70" r="3.2" class="orrery-moon-core" />
+              </g>
             </svg>
             <div class="orrery-planet-core">
-              <img src="assets/tasks/planet_build.webp" alt="" width="68" height="68" class="orrery-planet-img" />
+              <img src="assets/tasks/planet_build.webp" alt="" width="76" height="76" class="orrery-planet-img" />
             </div>
             <span id="progress-pct" class="orrery-pct-badge">0%</span>
           </div>
@@ -700,9 +718,9 @@
     </div>
   </div>
 
-  <script src="icons.js?v=4" defer></script>
-  <script src="neighbors.js?v=4" defer></script>
-  <script src="fx.js?v=4" defer></script>
-  <script src="app.js?v=4" defer></script>
+  <script src="icons.js?v=5" defer></script>
+  <script src="neighbors.js?v=5" defer></script>
+  <script src="fx.js?v=5" defer></script>
+  <script src="app.js?v=5" defer></script>
 </body>
 </html>

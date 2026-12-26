@@ -14,11 +14,12 @@
     chill: "extra",
   };
 
+  const STAR_SVG = `<svg viewBox="0 0 12 12" width="9" height="9" fill="currentColor" aria-hidden="true"><path d="M6 0L7.4 4.6L12 6L7.4 7.4L6 12L4.6 7.4L0 6L4.6 4.6Z"/></svg>`;
   const GRIP_ICON = `<svg viewBox="0 0 16 16" class="ico-sm" fill="currentColor" stroke="none" aria-hidden="true">
     ${[3, 8, 13].map((y) => `<circle cx="5" cy="${y}" r="1.25"/><circle cx="11" cy="${y}" r="1.25"/>`).join("")}
   </svg>`;
 
-  const RING_CIRCUMFERENCE = 2 * Math.PI * 50;
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
   const STORAGE_KEY = "petit_planet_daily_web_v1";
   const SYNC_CODE_KEY = "petit_planet_sync_code_v1";
   const COLLAPSED_KEY = "pp_collapsed_groups";
@@ -92,6 +93,7 @@
 
   const hasGsap = () => typeof window.gsap !== "undefined";
   const hasFlip = () => typeof window.Flip !== "undefined";
+  const hasScrollTrigger = () => typeof window.ScrollTrigger !== "undefined";
   const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = () => !window.matchMedia("(pointer: coarse)").matches;
   const isHttp = () => location.protocol === "http:" || location.protocol === "https:";
@@ -162,12 +164,30 @@
 
   function animateRubberStamp(buttonEl, artEl = null) {
     if (!hasGsap() || reducedMotion() || !buttonEl) return;
-    const tilt = (Math.random() - 0.5) * 14;
-    gsap.fromTo(
-      buttonEl,
-      { scale: 1.46, rotation: tilt },
-      { scale: 1, rotation: 0, duration: 0.44, ease: "elastic.out(1.15, 0.42)", overwrite: true }
-    );
+    const isDiamond = buttonEl.classList.contains("stamp-btn") || buttonEl.classList.contains("step-stamp-btn");
+    if (isDiamond) {
+      gsap.fromTo(
+        buttonEl,
+        { scale: 1.48, rotation: -45 },
+        { scale: 1, rotation: 45, duration: 0.48, ease: "elastic.out(1.15, 0.44)", overwrite: true }
+      );
+    } else {
+      const tilt = (Math.random() - 0.5) * 14;
+      gsap.fromTo(
+        buttonEl,
+        { scale: 1.36, rotation: tilt },
+        { scale: 1, rotation: 0, duration: 0.44, ease: "elastic.out(1.15, 0.42)", overwrite: true }
+      );
+    }
+    const hostCard = buttonEl.closest(".task-card, .neighbor-card");
+    const shimmer = hostCard?.querySelector(".ticket-shimmer");
+    if (shimmer) {
+      gsap.fromTo(
+        shimmer,
+        { xPercent: -140, opacity: 0.95 },
+        { xPercent: 240, opacity: 0, duration: 0.68, ease: "power2.out", overwrite: true }
+      );
+    }
     const svgPath = buttonEl.querySelector("svg path");
     if (svgPath) {
       gsap.fromTo(svgPath, { scale: 0.4, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.28, ease: "back.out(2.2)" });
@@ -175,13 +195,29 @@
     if (artEl) {
       gsap.fromTo(
         artEl,
-        { y: -6, scale: 1.14, rotation: -6 },
-        { y: 0, scale: 1, rotation: 0, duration: 0.46, ease: "elastic.out(1, 0.45)", overwrite: true }
+        { y: -7, scale: 1.16, rotation: -7 },
+        { y: 0, scale: 1, rotation: 0, duration: 0.48, ease: "elastic.out(1, 0.45)", overwrite: true }
       );
     }
   }
 
-  function attach3DCardTilt(card, avatarSelector = null) {
+  function attachMagnetic(el, strength = 0.24) {
+    if (!el || reducedMotion() || !hasGsap() || !finePointer()) return;
+    const xTo = gsap.quickTo(el, "x", { duration: 0.28, ease: "power3.out" });
+    const yTo = gsap.quickTo(el, "y", { duration: 0.28, ease: "power3.out" });
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * strength;
+      const dy = (e.clientY - (r.top + r.height / 2)) * strength;
+      xTo(dx);
+      yTo(dy);
+    });
+    el.addEventListener("pointerleave", () => {
+      gsap.to(el, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.4)", overwrite: "auto" });
+    });
+  }
+
+  function attach3DCardTilt(card, avatarSelector = null, maxDeg = 8.5) {
     if (reducedMotion() || !hasGsap() || !finePointer()) return;
     const rotX = gsap.quickTo(card, "rotationX", { duration: 0.24, ease: "power2.out" });
     const rotY = gsap.quickTo(card, "rotationY", { duration: 0.24, ease: "power2.out" });
@@ -190,13 +226,14 @@
     card.addEventListener("pointermove", (e) => {
       if (document.body.classList.contains("is-dragging-card")) return;
       const r = card.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      card.style.setProperty("--mx", `${Math.round(px * 100)}%`);
-      card.style.setProperty("--my", `${Math.round(py * 100)}%`);
-      rotX((0.5 - py) * 7.5);
-      rotY((px - 0.5) * 7.5);
-      liftY(-2.5);
+      const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+      card.style.setProperty("--foil-angle", `${Math.round(115 + (px - 0.5) * 70)}deg`);
+      rotX((0.5 - py) * maxDeg * 2);
+      rotY((px - 0.5) * maxDeg * 2);
+      liftY(-3.5);
     });
 
     card.addEventListener("pointerleave", () => {
@@ -211,12 +248,12 @@
         card.addEventListener("pointerenter", () => {
           if (reducedMotion()) return;
           gsap.timeline({ overwrite: "auto" })
-            .to(avatar, { y: -5, scale: 1.1, rotation: -5, duration: 0.16, ease: "power2.out" })
-            .to(avatar, { rotation: 4, duration: 0.14, ease: "sine.inOut" })
-            .to(avatar, { y: -2, scale: 1.05, rotation: 0, duration: 0.18, ease: "power2.out" });
+            .to(avatar, { y: -6, scale: 1.12, rotation: -6, duration: 0.16, ease: "power2.out" })
+            .to(avatar, { rotation: 5, duration: 0.14, ease: "sine.inOut" })
+            .to(avatar, { y: -3, scale: 1.07, rotation: 0, duration: 0.18, ease: "power2.out" });
         });
         card.addEventListener("pointerleave", () => {
-          gsap.to(avatar, { y: 0, scale: 1, rotation: 0, duration: 0.22, ease: "power2.out", overwrite: "auto" });
+          gsap.to(avatar, { y: 0, scale: 1, rotation: 0, duration: 0.24, ease: "power2.out", overwrite: "auto" });
         });
       }
     }
@@ -255,31 +292,71 @@
     }
   }
 
+  function initScrollChoreography() {
+    if (!hasGsap() || !hasScrollTrigger() || reducedMotion()) return;
+    ScrollTrigger.getAll().forEach((t) => t.kill());
+
+    const beam = document.getElementById("scroll-star-beam");
+    if (beam) {
+      gsap.set(beam, { scaleX: 0, transformOrigin: "0% 50%" });
+      gsap.to(beam, {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: document.documentElement,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.25,
+        },
+      });
+    }
+
+    document.querySelectorAll(".stage-medallion").forEach((med) => {
+      const halo = med.querySelector(".stage-medallion-ring");
+      if (!halo) return;
+      gsap.to(halo, {
+        rotation: 160,
+        ease: "none",
+        scrollTrigger: {
+          trigger: med.closest(".journey-stage") || med,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.6,
+        },
+      });
+    });
+  }
+
   function playEntranceChoreography() {
     if (!hasGsap()) return;
+    attachMagnetic(document.getElementById("planet-orrery"), 0.22);
+    attachMagnetic(document.getElementById("btn-customize-list"), 0.16);
+
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // Gentle perpetual zero-gravity float on the miniature planet core
       gsap.to(".orrery-planet-core", {
-        y: -5,
-        rotation: 3,
+        y: -6,
+        rotation: 4,
         duration: 2.8,
         repeat: -1,
         yoyo: true,
         ease: "sine.inOut",
       });
 
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      const tl = gsap.timeline({
+        defaults: { ease: "power3.out" },
+        onComplete: () => initScrollChoreography(),
+      });
       tl.from(".top-navbar", { y: -20, autoAlpha: 0, duration: 0.36 })
-        .from(".observatory-passport", { y: 18, scale: 0.985, autoAlpha: 0, duration: 0.44, clearProps: "transform" }, "-=0.2")
-        .from(".planet-orrery", { scale: 0.55, rotation: -22, autoAlpha: 0, duration: 0.56, ease: "back.out(1.7)" }, "-=0.3")
-        .from(".stage-medallion", { scale: 0.6, autoAlpha: 0, duration: 0.38, stagger: 0.07, ease: "back.out(1.6)", clearProps: "transform" }, "-=0.32")
-        .from(".task-section", { y: 16, autoAlpha: 0, duration: 0.38, stagger: 0.07, clearProps: "transform" }, "<0.04")
+        .from(".observatory-passport", { y: 20, scale: 0.98, autoAlpha: 0, duration: 0.46, clearProps: "transform" }, "-=0.2")
+        .from(".planet-orrery", { scale: 0.5, rotation: -26, autoAlpha: 0, duration: 0.58, ease: "back.out(1.75)" }, "-=0.32")
+        .from(".stage-medallion", { scale: 0.55, rotation: -18, autoAlpha: 0, duration: 0.4, stagger: 0.07, ease: "back.out(1.65)", clearProps: "transform" }, "-=0.32")
+        .from(".section-header", { y: 14, autoAlpha: 0, duration: 0.36, stagger: 0.06, clearProps: "transform" }, "<0.04")
         .from(".task-card, .neighbor-card", {
-          y: 12,
-          scale: 0.95,
+          y: 16,
+          scale: 0.94,
           autoAlpha: 0,
-          duration: 0.3,
+          duration: 0.34,
           stagger: { each: 0.018, from: "start" },
           clearProps: "transform,opacity,visibility",
         }, "-=0.26");
@@ -1179,6 +1256,12 @@
       }
     }
 
+    const sat = document.getElementById("orrery-satellite-group");
+    if (sat) {
+      const deg = -90 + ratio * 360;
+      sat.setAttribute("transform", `rotate(${deg.toFixed(1)} 70 70)`);
+    }
+
     document.getElementById("priority-summary").textContent =
       prioAll.length > 0 && prioDone === prioAll.length
         ? `Ưu tiên: ${prioDone}/${prioAll.length} · đã giữ chuỗi`
@@ -1359,9 +1442,9 @@
     }
 
     const grid = document.createElement("div");
-    grid.className = `neighbor-grid ${visibleNbs.length <= 11 ? "is-standard-eleven" : ""}`;
+    grid.className = "neighbor-grid";
 
-    visibleNbs.forEach((nb) => {
+    visibleNbs.forEach((nb, idx) => {
       const st = appState.neighbors[nb.id] || { active: true, chat: false, gift: false, affinity: 1 };
       const bothDone = isNeighborDone(st);
       const bdayStatus = getBirthdayStatus(nb.birthday);
@@ -1371,6 +1454,20 @@
       tile.className = `neighbor-card ${bothDone ? "is-nb-complete" : ""}`;
       tile.dataset.neighbor = nb.id;
       tile.dataset.flipId = `nb-${nb.id}`;
+      tile.style.setProperty("--float-delay", `${-(idx * 0.37).toFixed(2)}s`);
+
+      const foil = document.createElement("span");
+      foil.className = "holo-foil";
+      foil.setAttribute("aria-hidden", "true");
+
+      const shimmer = document.createElement("span");
+      shimmer.className = "ticket-shimmer";
+      shimmer.setAttribute("aria-hidden", "true");
+
+      const frame = document.createElement("span");
+      frame.className = "astral-frame is-tarot";
+      frame.setAttribute("aria-hidden", "true");
+      frame.innerHTML = `<i class="c-star tl">${STAR_SVG}</i><i class="c-star tr">${STAR_SVG}</i><i class="c-star bl">${STAR_SVG}</i><i class="c-star br">${STAR_SVG}</i>`;
 
       const faceBtn = document.createElement("button");
       faceBtn.type = "button";
@@ -1380,18 +1477,24 @@
 
       const avWrap = document.createElement("span");
       avWrap.className = "neighbor-avatar-wrap";
+      avWrap.innerHTML = `
+        <svg class="nb-halo-svg" viewBox="0 0 84 84" aria-hidden="true">
+          <circle cx="42" cy="42" r="35" fill="none" stroke-width="1.2" stroke-dasharray="3 5" />
+          <circle cx="42" cy="7" r="2.3" class="nb-halo-star" />
+        </svg>
+      `;
       const img = document.createElement("img");
       img.src = nb.avatar;
       img.alt = "";
-      img.width = 52;
-      img.height = 52;
+      img.width = 60;
+      img.height = 60;
       img.loading = "lazy";
       avWrap.appendChild(img);
 
       if (isTodayBday) {
         const bday = document.createElement("span");
         bday.className = "nb-bday-badge";
-        bday.textContent = "SN";
+        bday.textContent = "SN ✦";
         bday.title = `Hôm nay là sinh nhật ${nb.name} (${nb.birthday.label})`;
         avWrap.appendChild(bday);
       }
@@ -1413,7 +1516,14 @@
       nameEl.className = "neighbor-name";
       nameEl.textContent = nb.name;
 
-      faceBtn.append(avWrap, nameEl);
+      const planetEl = document.createElement("span");
+      planetEl.className = "neighbor-planet";
+      planetEl.textContent = (nb.planet || "")
+        .replace(/^Hành [Tt]inh [Nn]hỏ\s+/u, "")
+        .replace(/^Hành [Tt]inh [Cc]ủa [^·]+·\s*/u, "Tinh hệ ")
+        .replace(/\s*·\s*Biển Sao$/u, "");
+
+      faceBtn.append(avWrap, nameEl, planetEl);
       faceBtn.addEventListener("click", () => openNeighborModal(nb.id));
 
       const stamps = document.createElement("div");
@@ -1425,7 +1535,7 @@
       chatBtn.setAttribute("aria-label", `${nb.name}: Đã trò chuyện`);
       chatBtn.setAttribute("aria-pressed", String(Boolean(st.chat)));
       chatBtn.title = `${nb.name}: Đã trò chuyện`;
-      chatBtn.innerHTML = `<i data-ui-icon="chat" class="ico-sm"></i>`;
+      chatBtn.innerHTML = `<i data-ui-icon="chat" class="ico-xs"></i><span>Chat</span>`;
       chatBtn.addEventListener("click", (e) => toggleNeighborAction(nb.id, "chat", e));
 
       const giftBtn = document.createElement("button");
@@ -1434,12 +1544,12 @@
       giftBtn.setAttribute("aria-label", `${nb.name}: Đã tặng quà`);
       giftBtn.setAttribute("aria-pressed", String(Boolean(st.gift)));
       giftBtn.title = `${nb.name}: Đã tặng quà`;
-      giftBtn.innerHTML = `<i data-ui-icon="gift_box" class="ico-sm"></i>`;
+      giftBtn.innerHTML = `<i data-ui-icon="gift_box" class="ico-xs"></i><span>Quà</span>`;
       giftBtn.addEventListener("click", (e) => toggleNeighborAction(nb.id, "gift", e));
 
       stamps.append(chatBtn, giftBtn);
-      tile.append(faceBtn, stamps);
-      attach3DCardTilt(tile, ".neighbor-avatar-wrap img");
+      tile.append(foil, shimmer, frame, faceBtn, stamps);
+      attach3DCardTilt(tile, ".neighbor-avatar-wrap img", 11);
       grid.appendChild(tile);
     });
 
@@ -1606,6 +1716,9 @@
         : renderIcon(g.icon, "ico-md");
       rail.innerHTML = `
         <div class="stage-medallion">
+          <svg class="stage-medallion-ring" viewBox="0 0 88 88" aria-hidden="true">
+            <circle cx="44" cy="44" r="40" fill="none" stroke-width="1.3" stroke-dasharray="3 6" />
+          </svg>
           <div class="stage-medallion-inner">${medallionVisual}</div>
           <span class="stage-seal"><i data-ui-icon="check" class="ico-xs"></i></span>
         </div>
@@ -1630,7 +1743,7 @@
       head.innerHTML = `
         <div class="section-heading-group">
           <span class="section-mobile-badge" aria-hidden="true">${mobileBadgeVisual}</span>
-          <span class="stage-step-tag">Chặng ${stageIdx + 1}</span>
+          <span class="stage-step-tag">✦ Chặng 0${stageIdx + 1}</span>
           <h2 class="section-title"></h2>
           ${isNeighborsStage ? `
             <div class="nb-legend-row">
@@ -1639,6 +1752,7 @@
             </div>
           ` : ""}
         </div>
+        <span class="chapter-constellation-line" aria-hidden="true"><i class="chapter-star">${STAR_SVG}</i></span>
         <div class="section-actions">
           ${isNeighborsStage ? `
             <button type="button" class="section-text-btn" data-nb-action="pick">Chọn Hàng Xóm</button>
@@ -1746,10 +1860,25 @@
 
   function buildTaskCardElement(task) {
     const hasSteps = Boolean(task.target && task.target >= 2);
+    const visual = getTaskVisual(task);
     const card = document.createElement("article");
     card.className = `task-card ${task.completed ? "is-done" : ""} ${hasSteps ? "has-steps" : ""}`;
     card.dataset.id = task.id;
+    card.dataset.tone = visual.tone || "sky";
     card.dataset.flipId = `card-${task.id}`;
+
+    const holo = document.createElement("span");
+    holo.className = "holo-foil";
+    holo.setAttribute("aria-hidden", "true");
+
+    const shimmer = document.createElement("span");
+    shimmer.className = "ticket-shimmer";
+    shimmer.setAttribute("aria-hidden", "true");
+
+    const astralFrame = document.createElement("span");
+    astralFrame.className = "astral-frame";
+    astralFrame.setAttribute("aria-hidden", "true");
+    astralFrame.innerHTML = `<i class="c-star tl">${STAR_SVG}</i><i class="c-star tr">${STAR_SVG}</i><i class="c-star bl">${STAR_SVG}</i><i class="c-star br">${STAR_SVG}</i>`;
 
     card.addEventListener("click", (e) => {
       if (Date.now() < suppressCardClickUntil) return;
@@ -1762,17 +1891,16 @@
       }
     });
 
-    const visual = getTaskVisual(task);
     let artEl;
     if (visual.img) {
       artEl = document.createElement("span");
-      artEl.className = "task-art";
+      artEl.className = `task-art tone-${visual.tone || "sky"}`;
       artEl.setAttribute("aria-hidden", "true");
       const im = document.createElement("img");
       im.src = visual.img;
       im.alt = "";
-      im.width = 34;
-      im.height = 34;
+      im.width = 36;
+      im.height = 36;
       artEl.appendChild(im);
     } else {
       artEl = document.createElement("span");
@@ -1824,7 +1952,7 @@
         const stamped = (task.progress || 0) >= i;
         sBtn.className = `step-stamp-btn ${stamped ? "is-stamped" : ""}`;
         sBtn.dataset.step = String(i);
-        sBtn.textContent = String(i);
+        sBtn.innerHTML = `<span class="diamond-inner">${i}</span>`;
         sBtn.setAttribute("aria-label", `${task.title} lần ${i}`);
         sBtn.setAttribute("aria-pressed", String(stamped));
         sBtn.addEventListener("click", (e) => {
@@ -1864,7 +1992,7 @@
       checkBtn.className = "stamp-btn";
       checkBtn.setAttribute("aria-label", `Đánh dấu ${task.title}`);
       checkBtn.setAttribute("aria-pressed", String(Boolean(task.completed)));
-      checkBtn.innerHTML = `<i data-ui-icon="check" class="ico-sm"></i>`;
+      checkBtn.innerHTML = `<span class="diamond-inner"><i data-ui-icon="check" class="ico-sm"></i></span>`;
       checkBtn.addEventListener("click", (e) => handleToggle(task.id, e));
       stampZone.appendChild(checkBtn);
     }
@@ -1897,8 +2025,8 @@
     grip.innerHTML = GRIP_ICON;
 
     tools.append(starBtn, editBtn, grip);
-    card.append(artEl, content, stampZone, tools);
-    attach3DCardTilt(card);
+    card.append(holo, shimmer, astralFrame, artEl, content, stampZone, tools);
+    attach3DCardTilt(card, null, 7.5);
     return card;
   }
 
@@ -3533,7 +3661,10 @@
     if (isHttp() && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").then((reg) => reg.update()).catch(() => {});
     }
-    if (hasGsap() && hasFlip()) gsap.registerPlugin(Flip);
+    if (hasGsap()) {
+      if (hasFlip()) gsap.registerPlugin(Flip);
+      if (hasScrollTrigger()) gsap.registerPlugin(ScrollTrigger);
+    }
     window.PetitFX?.CanvasFX.init();
     bindResetDial();
 
