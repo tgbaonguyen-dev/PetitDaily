@@ -1991,10 +1991,11 @@ jigg-icon > svg {
 
 .neighbor-card {
   --nb-top-bg: #ffffff;
-  --nb-wash-mid: #e2effd;
-  --nb-wash-bot: #c6def9;
+  --nb-wash-upper: #eef6ff;
+  --nb-wash-mid: #dfecfd;
+  --nb-wash-bot: #c9dcfb;
   --nb-mandala-fill: rgba(147, 191, 248, 0.24);
-  --nb-mandala-ink: #5d8dd3;
+  --nb-mandala-ink: #4f7fd0;
   --nb-mandala-soft: rgba(93, 141, 211, 0.24);
   --nb-aura-color: rgba(96, 165, 250, 0.26);
   --nb-gothic-ink: rgba(255, 255, 255, 0.72);
@@ -2012,7 +2013,14 @@ jigg-icon > svg {
   padding: 10px 14px 12px;
   border-radius: 14px;
   background-color: var(--nb-top-bg);
-  background-image: linear-gradient(180deg, var(--nb-top-bg) 0%, var(--nb-top-bg) 34%, var(--nb-wash-mid) 68%, var(--nb-wash-bot) 100%);
+  background-image: linear-gradient(
+    180deg,
+    var(--nb-top-bg) 0%,
+    var(--nb-top-bg) 28%,
+    var(--nb-wash-upper) 54%,
+    var(--nb-wash-mid) 78%,
+    var(--nb-wash-bot) 100%
+  );
   border: 1.5px solid var(--nb-frame-edge);
   box-shadow: 0 12px 26px rgba(20, 35, 66, 0.08), 0 3px 0 var(--nb-frame-lip);
   transform-style: preserve-3d;
@@ -2024,112 +2032,123 @@ jigg-icon > svg {
   z-index: 12;
 }
 
-/* 8 Curated HoYoverse Elemental & Mythic Foil Washes (Light Mode) */
+/* 12 Duo-Tone HoYoverse Elemental & Mythic Washes (Light Mode) */
 .neighbor-card[data-elem="cryo"] {
-  --nb-wash-mid: #e1effd;
-  --nb-wash-bot: #c3dcf9;
+  --nb-wash-upper: #ebf6ff;
+  --nb-wash-mid: #ddeafe;
+  --nb-wash-bot: #c7d7fe;
   --nb-mandala-fill: rgba(138, 185, 246, 0.24);
-  --nb-mandala-ink: #5687cf;
+  --nb-mandala-ink: #4678c9;
   --nb-mandala-soft: rgba(86, 135, 207, 0.24);
-  --nb-aura-color: rgba(56, 189, 248, 0.28);
-  --nb-frame-edge: #cadbf3;
-  --nb-frame-lip: #adc5e8;
+  --nb-aura-color: rgba(56, 189, 248, 0.3);
+  --nb-frame-edge: #c7daf5;
+  --nb-frame-lip: #aabfe8;
 }
 .neighbor-card[data-elem="pyro"] {
-  --nb-wash-mid: #fde9e1;
-  --nb-wash-bot: #f8cfc0;
+  --nb-wash-upper: #fff4e8;
+  --nb-wash-mid: #fde4dc;
+  --nb-wash-bot: #f9c8d2;
   --nb-mandala-fill: rgba(244, 162, 136, 0.23);
-  --nb-mandala-ink: #c76b52;
+  --nb-mandala-ink: #c9564c;
   --nb-mandala-soft: rgba(199, 107, 82, 0.22);
-  --nb-aura-color: rgba(251, 113, 133, 0.28);
-  --nb-frame-edge: #efd3c8;
-  --nb-frame-lip: #e2b8a8;
+  --nb-aura-color: rgba(251, 113, 133, 0.3);
+  --nb-frame-edge: #efd0c8;
+  --nb-frame-lip: #e3b3b8;
 }
 .neighbor-card[data-elem="geo"] {
-  --nb-wash-mid: #fdf1d8;
-  --nb-wash-bot: #f6dead;
+  --nb-wash-upper: #fff9e6;
+  --nb-wash-mid: #fdefcf;
+  --nb-wash-bot: #f6d7a7;
   --nb-mandala-fill: rgba(235, 193, 108, 0.25);
-  --nb-mandala-ink: #b5872f;
+  --nb-mandala-ink: #b57e27;
   --nb-mandala-soft: rgba(181, 135, 47, 0.24);
-  --nb-aura-color: rgba(251, 191, 36, 0.3);
-  --nb-frame-edge: #ead9b9;
-  --nb-frame-lip: #dcc396;
+  --nb-aura-color: rgba(251, 191, 36, 0.32);
+  --nb-frame-edge: #ead7b4;
+  --nb-frame-lip: #dcbe8e;
 }
 .neighbor-card[data-elem="dendro"] {
-  --nb-wash-mid: #dff5ea;
-  --nb-wash-bot: #bfe8d3;
+  --nb-wash-upper: #eefcf3;
+  --nb-wash-mid: #daf5e8;
+  --nb-wash-bot: #bae7dc;
   --nb-mandala-fill: rgba(114, 205, 162, 0.24);
-  --nb-mandala-ink: #3c936f;
+  --nb-mandala-ink: #2a8c6c;
   --nb-mandala-soft: rgba(60, 147, 111, 0.24);
-  --nb-aura-color: rgba(52, 211, 153, 0.28);
-  --nb-frame-edge: #c7e4d6;
-  --nb-frame-lip: #a8d2be;
+  --nb-aura-color: rgba(45, 212, 191, 0.28);
+  --nb-frame-edge: #c2e4d6;
+  --nb-frame-lip: #9fd2c3;
 }
 .neighbor-card[data-elem="electro"] {
-  --nb-wash-mid: #ece6fe;
-  --nb-wash-bot: #d6cbfa;
+  --nb-wash-upper: #f8f0ff;
+  --nb-wash-mid: #eae3fe;
+  --nb-wash-bot: #d8c6fb;
   --nb-mandala-fill: rgba(169, 146, 246, 0.24);
-  --nb-mandala-ink: #7960c5;
+  --nb-mandala-ink: #7952c8;
   --nb-mandala-soft: rgba(121, 96, 197, 0.24);
-  --nb-aura-color: rgba(167, 139, 250, 0.3);
-  --nb-frame-edge: #d8d0f2;
-  --nb-frame-lip: #bfb3e6;
+  --nb-aura-color: rgba(192, 132, 252, 0.32);
+  --nb-frame-edge: #d8ccf4;
+  --nb-frame-lip: #c1afea;
 }
 .neighbor-card[data-elem="anemo"] {
-  --nb-wash-mid: #dff7f4;
-  --nb-wash-bot: #bdebe4;
+  --nb-wash-upper: #ebfdf9;
+  --nb-wash-mid: #d6f5f2;
+  --nb-wash-bot: #bce5f5;
   --nb-mandala-fill: rgba(45, 212, 191, 0.22);
-  --nb-mandala-ink: #258780;
+  --nb-mandala-ink: #1f8582;
   --nb-mandala-soft: rgba(37, 135, 128, 0.24);
   --nb-aura-color: rgba(45, 212, 191, 0.28);
-  --nb-frame-edge: #bfe6e0;
-  --nb-frame-lip: #9dd4cc;
+  --nb-frame-edge: #bce5e2;
+  --nb-frame-lip: #9bcfe0;
 }
 .neighbor-card[data-elem="hydro"] {
-  --nb-wash-mid: #e3ecff;
-  --nb-wash-bot: #c5d6fd;
+  --nb-wash-upper: #ecf7ff;
+  --nb-wash-mid: #dceafe;
+  --nb-wash-bot: #c5d2fd;
   --nb-mandala-fill: rgba(96, 145, 248, 0.23);
-  --nb-mandala-ink: #3c67c4;
+  --nb-mandala-ink: #3563c4;
   --nb-mandala-soft: rgba(60, 103, 196, 0.24);
-  --nb-aura-color: rgba(96, 165, 250, 0.28);
-  --nb-frame-edge: #cad7f5;
-  --nb-frame-lip: #aebfe9;
+  --nb-aura-color: rgba(56, 189, 248, 0.3);
+  --nb-frame-edge: #c6d6f6;
+  --nb-frame-lip: #abbce9;
 }
 .neighbor-card[data-elem="sakura"] {
-  --nb-wash-mid: #fce7f2;
-  --nb-wash-bot: #f4cce1;
+  --nb-wash-upper: #fff0f7;
+  --nb-wash-mid: #fbe3f2;
+  --nb-wash-bot: #ebd0f8;
   --nb-mandala-fill: rgba(236, 154, 196, 0.24);
-  --nb-mandala-ink: #bc608f;
+  --nb-mandala-ink: #bd538c;
   --nb-mandala-soft: rgba(188, 96, 143, 0.23);
-  --nb-aura-color: rgba(244, 114, 182, 0.28);
-  --nb-frame-edge: #ecd0e0;
-  --nb-frame-lip: #ddb4cb;
+  --nb-aura-color: rgba(244, 114, 182, 0.3);
+  --nb-frame-edge: #eccde2;
+  --nb-frame-lip: #d8b2e2;
 }
 .neighbor-card[data-elem="solaris"] {
-  --nb-wash-mid: #fff2de;
-  --nb-wash-bot: #fbd8ab;
+  --nb-wash-upper: #fff8e7;
+  --nb-wash-mid: #ffe9cf;
+  --nb-wash-bot: #fbcbb9;
   --nb-mandala-fill: rgba(249, 155, 69, 0.24);
-  --nb-mandala-ink: #c26a27;
+  --nb-mandala-ink: #c76224;
   --nb-mandala-soft: rgba(194, 106, 39, 0.24);
-  --nb-aura-color: rgba(251, 146, 60, 0.28);
-  --nb-frame-edge: #efd4b3;
-  --nb-frame-lip: #e0ba8e;
+  --nb-aura-color: rgba(251, 146, 60, 0.3);
+  --nb-frame-edge: #efd2b3;
+  --nb-frame-lip: #e2b39c;
 }
 .neighbor-card[data-elem="lunar"] {
-  --nb-wash-mid: #e9effe;
-  --nb-wash-bot: #cddafd;
+  --nb-wash-upper: #eef5ff;
+  --nb-wash-mid: #e4eafe;
+  --nb-wash-bot: #cfd4fc;
   --nb-mandala-fill: rgba(145, 164, 244, 0.24);
-  --nb-mandala-ink: #586fb5;
+  --nb-mandala-ink: #5468b8;
   --nb-mandala-soft: rgba(88, 111, 181, 0.24);
-  --nb-aura-color: rgba(165, 180, 252, 0.3);
-  --nb-frame-edge: #ced8f3;
-  --nb-frame-lip: #b3c1e8;
+  --nb-aura-color: rgba(129, 140, 248, 0.3);
+  --nb-frame-edge: #ccd6f4;
+  --nb-frame-lip: #b0bdea;
 }
 /* Mythic Dark-Foil Theme: Ngân Hà (Abyssal Starsea — Dark Obsidian even in Light Mode) */
 .neighbor-card[data-elem="abyss"] {
-  --nb-top-bg: #131c34;
-  --nb-wash-mid: #1c2951;
-  --nb-wash-bot: #27376e;
+  --nb-top-bg: #121a32;
+  --nb-wash-upper: #182347;
+  --nb-wash-mid: #202d5c;
+  --nb-wash-bot: #2c3570;
   --nb-mandala-fill: rgba(129, 140, 248, 0.2);
   --nb-mandala-ink: #ebd08b;
   --nb-mandala-soft: rgba(235, 208, 139, 0.28);
@@ -2143,14 +2162,15 @@ jigg-icon > svg {
 /* Iridescent Opal SSR Theme: Thiên Lý (Celestia Prismatic) */
 .neighbor-card[data-elem="celestia"] {
   --nb-top-bg: #ffffff;
-  --nb-wash-mid: #edf3ff;
-  --nb-wash-bot: #f9e4f3;
+  --nb-wash-upper: #eef7ff;
+  --nb-wash-mid: #efeaff;
+  --nb-wash-bot: #fae2f2;
   --nb-mandala-fill: rgba(245, 198, 105, 0.24);
   --nb-mandala-ink: #b9872d;
   --nb-mandala-soft: rgba(185, 135, 45, 0.26);
   --nb-aura-color: rgba(244, 114, 182, 0.28);
-  --nb-frame-edge: #e2d5f3;
-  --nb-frame-lip: #cbbbe6;
+  --nb-frame-edge: #dfd3f3;
+  --nb-frame-lip: #cab8e6;
 }
 .neighbor-card[data-elem="abyss"] .holo-foil,
 .neighbor-card[data-elem="celestia"] .holo-foil {
@@ -2199,8 +2219,9 @@ jigg-icon > svg {
 /* Dark Mode Elemental & Mythic Ombré Washes */
 :root[data-theme="dark"] .neighbor-card {
   --nb-top-bg: #151f33;
-  --nb-wash-mid: #1a2d4c;
-  --nb-wash-bot: #203b63;
+  --nb-wash-upper: #172742;
+  --nb-wash-mid: #1b2f52;
+  --nb-wash-bot: #223b66;
   --nb-mandala-fill: rgba(96, 165, 250, 0.16);
   --nb-mandala-ink: #8cbaf8;
   --nb-mandala-soft: rgba(140, 186, 248, 0.24);
@@ -2212,8 +2233,9 @@ jigg-icon > svg {
   --nb-sub-ink: #b9cbe6;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="pyro"] {
-  --nb-wash-mid: #2d202d;
-  --nb-wash-bot: #3f2835;
+  --nb-wash-upper: #241d2e;
+  --nb-wash-mid: #312130;
+  --nb-wash-bot: #432836;
   --nb-mandala-fill: rgba(248, 138, 112, 0.16);
   --nb-mandala-ink: #f4a48e;
   --nb-mandala-soft: rgba(244, 164, 142, 0.24);
@@ -2221,8 +2243,9 @@ jigg-icon > svg {
   --nb-frame-edge: #4e3442;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="geo"] {
-  --nb-wash-mid: #2c261f;
-  --nb-wash-bot: #3d3322;
+  --nb-wash-upper: #222126;
+  --nb-wash-mid: #2e271f;
+  --nb-wash-bot: #403422;
   --nb-mandala-fill: rgba(243, 198, 105, 0.16);
   --nb-mandala-ink: #ebd08b;
   --nb-mandala-soft: rgba(235, 208, 139, 0.24);
@@ -2230,26 +2253,29 @@ jigg-icon > svg {
   --nb-frame-edge: #4c402b;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="dendro"] {
-  --nb-wash-mid: #172e2d;
-  --nb-wash-bot: #1d3d38;
+  --nb-wash-upper: #15272d;
+  --nb-wash-mid: #17302f;
+  --nb-wash-bot: #1e403b;
   --nb-mandala-fill: rgba(82, 209, 156, 0.16);
   --nb-mandala-ink: #82dbb7;
   --nb-mandala-soft: rgba(130, 219, 183, 0.24);
-  --nb-aura-color: rgba(52, 211, 153, 0.28);
+  --nb-aura-color: rgba(52, 212, 191, 0.28);
   --nb-frame-edge: #2a4d47;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="electro"] {
-  --nb-wash-mid: #242142;
-  --nb-wash-bot: #312b59;
+  --nb-wash-upper: #1f1f3b;
+  --nb-wash-mid: #272247;
+  --nb-wash-bot: #352b5e;
   --nb-mandala-fill: rgba(167, 139, 250, 0.17);
   --nb-mandala-ink: #bdb0fa;
   --nb-mandala-soft: rgba(189, 176, 250, 0.24);
-  --nb-aura-color: rgba(167, 139, 250, 0.3);
+  --nb-aura-color: rgba(192, 132, 252, 0.3);
   --nb-frame-edge: #3e3769;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="anemo"] {
-  --nb-wash-mid: #152d32;
-  --nb-wash-bot: #1b3d42;
+  --nb-wash-upper: #142731;
+  --nb-wash-mid: #163038;
+  --nb-wash-bot: #1c3f49;
   --nb-mandala-fill: rgba(45, 212, 191, 0.16);
   --nb-mandala-ink: #7ee5dc;
   --nb-mandala-soft: rgba(126, 229, 220, 0.24);
@@ -2257,8 +2283,9 @@ jigg-icon > svg {
   --nb-frame-edge: #285056;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="hydro"] {
-  --nb-wash-mid: #172342;
-  --nb-wash-bot: #20325e;
+  --nb-wash-upper: #15213c;
+  --nb-wash-mid: #182749;
+  --nb-wash-bot: #213463;
   --nb-mandala-fill: rgba(96, 165, 250, 0.17);
   --nb-mandala-ink: #93b8ff;
   --nb-mandala-soft: rgba(147, 184, 255, 0.24);
@@ -2266,8 +2293,9 @@ jigg-icon > svg {
   --nb-frame-edge: #2e4578;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="sakura"] {
-  --nb-wash-mid: #2d2138;
-  --nb-wash-bot: #3e2a4a;
+  --nb-wash-upper: #241e35;
+  --nb-wash-mid: #2f223d;
+  --nb-wash-bot: #402b50;
   --nb-mandala-fill: rgba(240, 149, 198, 0.16);
   --nb-mandala-ink: #eea4cc;
   --nb-mandala-soft: rgba(238, 164, 204, 0.24);
@@ -2275,8 +2303,9 @@ jigg-icon > svg {
   --nb-frame-edge: #4d355c;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="solaris"] {
-  --nb-wash-mid: #2e221b;
-  --nb-wash-bot: #422e1f;
+  --nb-wash-upper: #251e22;
+  --nb-wash-mid: #31231f;
+  --nb-wash-bot: #452e23;
   --nb-mandala-fill: rgba(251, 155, 70, 0.17);
   --nb-mandala-ink: #f7bc7e;
   --nb-mandala-soft: rgba(247, 188, 126, 0.24);
@@ -2284,8 +2313,9 @@ jigg-icon > svg {
   --nb-frame-edge: #543b28;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="lunar"] {
-  --nb-wash-mid: #1a213c;
-  --nb-wash-bot: #243057;
+  --nb-wash-upper: #171f38;
+  --nb-wash-mid: #1d2647;
+  --nb-wash-bot: #273361;
   --nb-mandala-fill: rgba(165, 180, 252, 0.17);
   --nb-mandala-ink: #bcc9fd;
   --nb-mandala-soft: rgba(188, 201, 253, 0.24);
@@ -2294,16 +2324,18 @@ jigg-icon > svg {
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="abyss"] {
   --nb-top-bg: #0c1224;
-  --nb-wash-mid: #162146;
-  --nb-wash-bot: #232f66;
+  --nb-wash-upper: #121b3a;
+  --nb-wash-mid: #18234c;
+  --nb-wash-bot: #243069;
   --nb-mandala-fill: rgba(129, 140, 248, 0.22);
   --nb-mandala-ink: #f3d68f;
   --nb-frame-edge: #4b5ba0;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="celestia"] {
   --nb-top-bg: #181f36;
-  --nb-wash-mid: #262547;
-  --nb-wash-bot: #3a2a54;
+  --nb-wash-upper: #202242;
+  --nb-wash-mid: #2a264d;
+  --nb-wash-bot: #3c2b59;
   --nb-mandala-fill: rgba(245, 198, 105, 0.19);
   --nb-mandala-ink: #f5d896;
   --nb-mandala-soft: rgba(245, 216, 150, 0.28);
@@ -2665,11 +2697,11 @@ jigg-icon > svg {
   color: #fde68a;
 }
 
-/* Zone 2: Open Sacred Rose-Window Mandala + Golden 4-Point Star Crown + 3D Pop-Out Chibi */
+/* Zone 2: Open Sacred Rose-Window Mandala + Airy Multi-Faceted Celestial Crest + 3D Pop-Out Chibi */
 .nb-mandala-stage {
   position: relative;
   width: 100%;
-  height: 112px;
+  height: 132px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2687,12 +2719,12 @@ jigg-icon > svg {
 /* Radial Elemental Halo Bloom Behind Rose-Window */
 .nb-aura-glow {
   position: absolute;
-  top: 14px;
-  width: 96px;
-  height: 96px;
+  top: 27px;
+  width: 98px;
+  height: 98px;
   border-radius: 50%;
   background: radial-gradient(circle, var(--nb-aura-color) 0%, transparent 72%);
-  opacity: 0.55;
+  opacity: 0.62;
   z-index: 0;
   pointer-events: none;
   transition: opacity 240ms ease, transform 280ms var(--ease-out);
@@ -2706,13 +2738,12 @@ jigg-icon > svg {
 /* Counter-Rotating Inner Astrolabe Star Ring */
 .nb-mandala-inner-svg {
   position: absolute;
-  top: 21px;
+  top: 35px;
   width: 82px;
   height: 82px;
   z-index: 1;
   pointer-events: none;
-  color: var(--nb-mandala-ink);
-  opacity: 0.52;
+  opacity: 0.72;
   animation: orbitSpinReverse 32s linear infinite;
 }
 @keyframes orbitSpinReverse {
@@ -2720,132 +2751,61 @@ jigg-icon > svg {
   to   { transform: rotate(0deg); }
 }
 
-/* Peaking Preset Crown / Halo Crest Behind Character Head */
+/* Airy Multi-Faceted Celestial Astrolabe Crest Spaced Well Above Character Head */
 .nb-star-crown-svg {
   position: absolute;
-  top: -2px;
+  top: -3px;
   left: 50%;
-  width: 50px;
-  height: 50px;
-  margin-left: -25px;
-  z-index: 1;
+  width: 112px;
+  height: 41px;
+  margin-left: -56px;
+  z-index: 2;
   pointer-events: none;
-  color: #c79c3b;
-  filter: drop-shadow(0 2px 6px rgba(212, 163, 56, 0.26));
+  filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.14));
   transition: transform 280ms var(--ease-out);
 }
 .neighbor-card:hover .nb-star-crown-svg {
-  transform: translateY(-1px) scale(1.03);
-}
-.nb-crown-outer {
-  fill: #ecd7a4;
-  stroke: #c79c3b;
-  stroke-width: 1.05;
-}
-.cp-gold-fill:not(.nb-crown-outer) {
-  fill: #c79c3b;
-}
-.nb-crown-inner {
-  fill: #fffaf0;
-}
-.nb-crown-detail,
-.cp-gold-stroke:not(.nb-crown-outer) {
-  fill: none;
-  stroke: #b98928;
-  stroke-width: 0.9;
-}
-:root[data-theme="dark"] .nb-crown-outer,
-.neighbor-card[data-elem="abyss"] .nb-crown-outer {
-  fill: #cca654;
-  stroke: #f3d796;
-}
-:root[data-theme="dark"] .cp-gold-fill:not(.nb-crown-outer),
-.neighbor-card[data-elem="abyss"] .cp-gold-fill:not(.nb-crown-outer) {
-  fill: #f3d796;
-}
-:root[data-theme="dark"] .nb-crown-inner,
-.neighbor-card[data-elem="abyss"] .nb-crown-inner {
-  fill: #2f2514;
-}
-:root[data-theme="dark"] .nb-crown-detail,
-:root[data-theme="dark"] .cp-gold-stroke:not(.nb-crown-outer),
-.neighbor-card[data-elem="abyss"] .nb-crown-detail,
-.neighbor-card[data-elem="abyss"] .cp-gold-stroke:not(.nb-crown-outer) {
-  stroke: #f3d796;
+  transform: translateY(-1.5px) scale(1.025);
 }
 
-/* Sacred Rose-Window Wheel with Bespoke Preset Medallions */
+/* Sacred Rose-Window Wheel with Multi-Color Faceted Medallions */
 .nb-mandala-svg {
   position: absolute;
-  top: 9px;
+  top: 23px;
   width: 106px;
   height: 106px;
   z-index: 0;
-  color: var(--nb-mandala-ink);
   pointer-events: none;
   animation: orbitSpin 44s linear infinite;
 }
-.nb-mandala-plate,
-.cp-plate {
-  fill: var(--nb-mandala-fill);
-  fill-opacity: 1;
-}
-.nb-mandala-ring-outer,
-.cp-stroke {
-  fill: none;
-  stroke: var(--nb-mandala-ink);
-  stroke-width: 1.05;
-  opacity: 0.68;
-}
-.nb-mandala-ring-fine {
-  fill: none;
-  stroke: var(--nb-mandala-ink);
-  stroke-width: 0.75;
-  stroke-dasharray: 2.5 3.5;
-  opacity: 0.5;
-}
-.nb-rosette-disc,
-.cp-disc {
-  fill: rgba(255, 255, 255, 0.82);
-  fill-opacity: 1;
-  stroke: var(--nb-mandala-ink);
-  stroke-width: 0.85;
-  opacity: 0.9;
+.nb-rosette-disc {
+  fill: rgba(255, 255, 255, 0.88);
 }
 :root[data-theme="dark"] .nb-rosette-disc,
-:root[data-theme="dark"] .cp-disc {
-  fill: rgba(17, 26, 44, 0.86);
+.neighbor-card[data-elem="abyss"] .nb-rosette-disc {
+  fill: rgba(16, 24, 42, 0.88);
 }
-.nb-rosette-star,
-.cp-fill:not(.nb-crown-inner) {
-  fill: var(--nb-mandala-ink);
-  opacity: 0.78;
-}
-.nb-mandala-core,
-.cp-core {
-  fill: rgba(255, 255, 255, 0.66);
-  fill-opacity: 1;
-  stroke: var(--nb-mandala-soft);
-  stroke-width: 1;
+.nb-mandala-core {
+  fill: rgba(255, 255, 255, 0.68);
 }
 :root[data-theme="dark"] .nb-mandala-core,
-:root[data-theme="dark"] .cp-core {
-  fill: rgba(15, 23, 40, 0.62);
+.neighbor-card[data-elem="abyss"] .nb-mandala-core {
+  fill: rgba(15, 23, 40, 0.64);
 }
 
-/* Unclipped 3D Pop-Out Chibi Breaking Out in Front of the Mandala */
+/* Unclipped 3D Pop-Out Chibi Spaced Cleanly Below the Celestial Crest */
 .nb-chibi-stage {
   position: relative;
-  z-index: 2;
-  margin-top: 8px;
+  z-index: 3;
+  margin-top: 25px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transform: translateZ(16px);
 }
 .nb-chibi-stage img {
-  width: 72px;
-  height: 72px;
+  width: 70px;
+  height: 70px;
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.2));
@@ -2916,12 +2876,10 @@ jigg-icon > svg {
   white-space: nowrap;
 }
 
-/* Zone 4: Circular Favorite-Gift Emblem Rosettes + Preset Filigree Divider */
+/* Zone 4: Circular Favorite-Gift Emblem Rosettes + Multi-Color Jewel Divider */
 .nb-divider-wrap {
   width: 100%;
-  height: 10px;
-  color: var(--nb-mandala-ink);
-  opacity: 0.58;
+  height: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2929,8 +2887,8 @@ jigg-icon > svg {
 }
 .nb-divider-svg {
   width: 100%;
-  max-width: 118px;
-  height: 10px;
+  max-width: 122px;
+  height: 13px;
   display: block;
 }
 

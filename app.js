@@ -210,8 +210,8 @@
       });
     } else if (ownCrown) {
       animate(ownCrown, {
-        rotate: "+=90deg",
-        scale: [1, 1.24, 1],
+        translateY: [0, -3, 0],
+        scale: [1, 1.08, 1],
         ease: createSpring ? createSpring({ stiffness: 300, damping: 15 }) : "outBack",
       });
     }
@@ -1671,9 +1671,9 @@
         const crown = card.querySelector(".nb-star-crown-svg");
         if (crown) {
           window.anime.animate(crown, {
-            rotate: "+=180deg",
-            scale: [1, 1.22, 1],
-            duration: 580,
+            translateY: [0, -3.5, 0],
+            scale: [1, 1.1, 1],
+            duration: 540,
             ease: window.anime.createSpring ? window.anime.createSpring({ stiffness: 280, damping: 14 }) : "outBack",
           });
         }
@@ -1745,9 +1745,9 @@
           const crown = card.querySelector(".nb-star-crown-svg");
           if (crown) {
             window.anime.animate(crown, {
-              scale: [1, 1.32, 1],
-              rotate: "+=180deg",
-              duration: 620,
+              translateY: [0, -4, 0],
+              scale: [1, 1.12, 1],
+              duration: 560,
               ease: window.anime.createSpring ? window.anime.createSpring({ stiffness: 280, damping: 14 }) : "outBack",
             });
           }
