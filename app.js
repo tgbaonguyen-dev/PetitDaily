@@ -14,7 +14,9 @@
     chill: "extra",
   };
 
-  const STAR_SVG = `<svg viewBox="0 0 12 12" width="9" height="9" fill="currentColor" aria-hidden="true"><path d="M6 0L7.4 4.6L12 6L7.4 7.4L6 12L4.6 7.4L0 6L4.6 4.6Z"/></svg>`;
+  const STAR_PATH_4 = "M6 0L7.4 4.6L12 6L7.4 7.4L6 12L4.6 7.4L0 6L4.6 4.6Z";
+  const STAR_PATH_8 = "M6 0L7.1 3.5L10.2 1.8L8.5 4.9L12 6L8.5 7.1L10.2 10.2L7.1 8.5L6 12L4.9 8.5L1.8 10.2L3.5 7.1L0 6L3.5 4.9L1.8 1.8L4.9 3.5Z";
+  const STAR_SVG = `<svg viewBox="0 0 12 12" width="9" height="9" fill="currentColor" aria-hidden="true"><path d="${STAR_PATH_4}"/></svg>`;
   const GRIP_ICON = `<svg viewBox="0 0 16 16" class="ico-sm" fill="currentColor" stroke="none" aria-hidden="true">
     ${[3, 8, 13].map((y) => `<circle cx="5" cy="${y}" r="1.25"/><circle cx="11" cy="${y}" r="1.25"/>`).join("")}
   </svg>`;
@@ -94,6 +96,7 @@
   const hasGsap = () => typeof window.gsap !== "undefined";
   const hasFlip = () => typeof window.Flip !== "undefined";
   const hasScrollTrigger = () => typeof window.ScrollTrigger !== "undefined";
+  const hasAnime = () => typeof window.anime !== "undefined" && typeof window.anime.animate === "function";
   const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = () => !window.matchMedia("(pointer: coarse)").matches;
   const isHttp = () => location.protocol === "http:" || location.protocol === "https:";
@@ -162,6 +165,126 @@
     }, 2400);
   }
 
+  // ===== Anime.js v4.5.0 Tween Value Types Micro-Choreography =====
+  function animeDrawConstellations() {
+    if (!hasAnime() || reducedMotion()) return;
+    const { animate, stagger, createDrawable, createSpring } = window.anime;
+    const lines = document.querySelectorAll(".constellation-line");
+    const nodes = document.querySelectorAll(".constellation-node");
+    if (lines.length && createDrawable) {
+      animate(createDrawable(lines), {
+        draw: ["0 0", "0 1"],
+        opacity: [0.06, 0.3],
+        duration: 1200,
+        delay: stagger(160),
+        ease: "inOutQuart",
+      });
+    }
+    if (nodes.length) {
+      animate(nodes, {
+        scale: [0, 1.35, 1],
+        opacity: [0, 0.85, 0.62],
+        delay: stagger(95, { start: 120 }),
+        ease: createSpring ? createSpring({ stiffness: 260, damping: 14 }) : "outBack",
+      });
+    }
+  }
+
+  function animeStageShockwave(sourceCard) {
+    if (!hasAnime() || reducedMotion() || !sourceCard) return;
+    const { animate, stagger, createSpring } = window.anime;
+    const dark = document.documentElement.dataset.theme === "dark";
+    const restStarColor = dark ? "#d8c292" : "#93b4e8";
+    const restBorder = dark ? "rgba(148, 185, 255, 0.15)" : "rgba(100, 132, 186, 0.18)";
+
+    // 1. Relative ('+=90deg') + Color + Spring mechanical ratchet on clicked card's 4 corner star pins
+    const ownStars = sourceCard.querySelectorAll(".c-star");
+    if (ownStars.length) {
+      animate(ownStars, {
+        rotate: "+=90deg",
+        scale: [1, 1.55, 1],
+        color: [restStarColor, "#fbbf24", "#10b981", restStarColor],
+        delay: stagger(32),
+        ease: createSpring ? createSpring({ stiffness: 320, damping: 15 }) : "outBack",
+      });
+    }
+
+    // 2. CSS Variable ('--pulse-glow') + Function-based Color shockwave across sibling cards in stage
+    const stageBody = sourceCard.closest(".stage-body");
+    if (!stageBody) return;
+    const siblingCards = [...stageBody.querySelectorAll(".task-card, .neighbor-card")];
+    const clickedIdx = Math.max(0, siblingCards.indexOf(sourceCard));
+    const siblingFrames = siblingCards.map((c) => c.querySelector(".astral-frame")).filter(Boolean);
+    if (siblingFrames.length > 1) {
+      animate(siblingFrames, {
+        "--pulse-glow": [0, 1, 0],
+        borderColor: [
+          restBorder,
+          (_, i) => (i === clickedIdx ? "#10b981" : "#60a5fa"),
+          restBorder,
+        ],
+        duration: 640,
+        delay: stagger(52, { from: clickedIdx }),
+        ease: "outCubic",
+      });
+    }
+  }
+
+  function animeMorphChapterStar(stageRow, completed) {
+    if (!hasAnime() || reducedMotion() || !stageRow) return;
+    const { animate, morphTo, createSpring } = window.anime;
+    const starWrap = stageRow.querySelector(".chapter-star");
+    const starPath = starWrap?.querySelector("path");
+    if (!starWrap || !starPath) return;
+    const targetPath = completed ? STAR_PATH_8 : STAR_PATH_4;
+    if (morphTo) {
+      const proxy = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      proxy.setAttribute("d", targetPath);
+      animate(starPath, {
+        d: morphTo(proxy),
+        duration: 560,
+        ease: "outQuart",
+      });
+    } else {
+      starPath.setAttribute("d", targetPath);
+    }
+    animate(starWrap, {
+      rotate: "+=0.25turn",
+      scale: [1, 1.45, 1],
+      color: completed ? ["#60a5fa", "#fbbf24", "#10b981"] : "#60a5fa",
+      ease: createSpring ? createSpring({ stiffness: 280, damping: 14 }) : "outBack",
+    });
+  }
+
+  function animeCascadeServerClocks() {
+    if (!hasAnime() || reducedMotion()) return;
+    const { animate, stagger, createSpring } = window.anime;
+    const vals = document.querySelectorAll(".ticket-clock-cell .timer-value");
+    if (!vals.length) return;
+    animate(vals, {
+      y: ["-0.38rem", "0rem"],
+      opacity: [0.28, 1],
+      delay: stagger(55),
+      ease: createSpring ? createSpring({ stiffness: 300, damping: 18 }) : "outCubic",
+    });
+  }
+
+  function animeFootprintsWave(reachedLap) {
+    if (!hasAnime() || reducedMotion() || reachedLap < 1) return;
+    const { animate, stagger, createSpring } = window.anime;
+    const dots = [...document.querySelectorAll("#fp-nodes .fp-node")]
+      .filter((n) => parseInt(n.dataset.lap, 10) <= reachedLap)
+      .map((n) => n.querySelector(".fp-dot"))
+      .filter(Boolean);
+    if (!dots.length) return;
+    animate(dots, {
+      scale: (_, i, total) => [1, 1.1 + ((i + 1) / Math.max(1, total)) * 0.28, 1],
+      rotate: ["-10deg", "0deg"],
+      delay: stagger(36, { from: "first" }),
+      ease: createSpring ? createSpring({ stiffness: 310, damping: 14 }) : "outBack",
+    });
+  }
+
   function animateRubberStamp(buttonEl, artEl = null) {
     if (!hasGsap() || reducedMotion() || !buttonEl) return;
     const isDiamond = buttonEl.classList.contains("stamp-btn") || buttonEl.classList.contains("step-stamp-btn");
@@ -180,6 +303,7 @@
       );
     }
     const hostCard = buttonEl.closest(".task-card, .neighbor-card");
+    if (hostCard) animeStageShockwave(hostCard);
     const shimmer = hostCard?.querySelector(".ticket-shimmer");
     if (shimmer) {
       gsap.fromTo(
@@ -345,7 +469,10 @@
 
       const tl = gsap.timeline({
         defaults: { ease: "power3.out" },
-        onComplete: () => initScrollChoreography(),
+        onComplete: () => {
+          initScrollChoreography();
+          animeDrawConstellations();
+        },
       });
       tl.from(".top-navbar", { y: -20, autoAlpha: 0, duration: 0.36 })
         .from(".observatory-passport", { y: 20, scale: 0.98, autoAlpha: 0, duration: 0.46, clearProps: "transform" }, "-=0.2")
@@ -934,8 +1061,9 @@
     fp.laps = Math.min(fp.max_laps, Math.max(0, next));
     if (fp.laps > prev) {
       window.PetitFX?.SFX.step(fp.laps);
+      animeFootprintsWave(fp.laps);
       const dot = evt?.currentTarget?.querySelector(".fp-dot");
-      if (dot) animateRubberStamp(dot);
+      if (dot && !hasAnime()) animateRubberStamp(dot);
       const r = evt?.currentTarget?.getBoundingClientRect();
       if (r) {
         const cx = r.left + r.width / 2;
@@ -1303,6 +1431,10 @@
       if (stageRow) {
         stageRow.style.setProperty("--stage-ratio", metrics.ratio.toFixed(3));
         stageRow.classList.toggle("is-stage-complete", metrics.complete);
+
+        if (animateBump && wasComplete !== metrics.complete && !reducedMotion()) {
+          animeMorphChapterStar(stageRow, metrics.complete);
+        }
 
         if (animateBump && !wasComplete && metrics.complete && hasGsap() && !reducedMotion()) {
           const med = stageRow.querySelector(".stage-medallion");
@@ -2950,12 +3082,14 @@
       try { localStorage.setItem(SKY_MODE_KEY, skyMode); } catch (_) {}
       window.PetitFX?.SFX.click();
       updateRealtimeClockAndSky(true);
+      animeDrawConstellations();
     });
 
     // Interactive Easter-egg spin on the Miniature Planet Orrery
     document.getElementById("planet-orrery")?.addEventListener("click", (e) => {
       const r = e.currentTarget.getBoundingClientRect();
       window.PetitFX?.SFX.gift();
+      animeDrawConstellations();
       window.PetitFX?.CanvasFX.burst(r.left + r.width / 2, r.top + r.height / 2, { count: 24, theme: "stamp" });
       if (hasGsap() && !reducedMotion()) {
         gsap.fromTo(
@@ -3208,6 +3342,7 @@
       window.PetitFX?.SFX.click();
       renderFullList(false);
       updateServerRegionUI(true);
+      animeCascadeServerClocks();
     });
 
     document.getElementById("btn-customize-list").addEventListener("click", () => openCustomizeModal());
