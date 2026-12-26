@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="wjGlass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/><stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.92"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#fff8eb" stroke-width="7" stroke-linejoin="round">
+    <rect x="22" y="10" width="20" height="8" rx="3" fill="#fff8eb"/>
+    <rect x="15" y="18" width="34" height="37" rx="11" fill="#fff8eb"/>
+  </g>
+  <rect x="22" y="10" width="20" height="8" rx="3" fill="#d97706" stroke="#451a03" stroke-width="2.5"/>
+  <rect x="15" y="18" width="34" height="37" rx="11" fill="url(#wjGlass)" stroke="#312e81" stroke-width="2.7"/>
+  <path d="M20 24v21" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <path d="M32 25l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fde047" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="24" cy="45" r="3" fill="#fda4af" stroke="#881337" stroke-width="1.4"/>
+  <circle cx="40" cy="44" r="2.8" fill="#6ee7b7" stroke="#065f46" stroke-width="1.4"/>
+  <path d="M20 18h24" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

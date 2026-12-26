@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bnMesh" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ecfccb"/><stop offset="55%" stop-color="#86efac"/><stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#fff8eb" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M11 53l18-18" fill="none"/>
+    <path d="M26 20c8-10 25-8 27 4 1 11-11 21-22 17-7-3-10-14-5-21z" fill="#fff8eb"/>
+    <circle cx="16" cy="20" r="5" fill="#fff8eb"/>
+  </g>
+  <path d="M11 53l19-19" fill="none" stroke="#854d0e" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M27 20c7-9 23-7 25 4 1.5 10.5-10 20-20.5 16.5C25 38 22 27 27 20z" fill="url(#bnMesh)" stroke="#14532d" stroke-width="2.6"/>
+  <path d="M31 18l14 20M39 15l11 15M26 26l16 13" stroke="#ffffff" stroke-width="1.6" opacity="0.65" stroke-linecap="round"/>
+  <ellipse cx="34" cy="26" rx="10" ry="13" transform="rotate(-36 34 26)" fill="none" stroke="#fef08a" stroke-width="3"/>
+  <ellipse cx="34" cy="26" rx="10" ry="13" transform="rotate(-36 34 26)" fill="none" stroke="#14532d" stroke-width="2.4"/>
+  <path d="M14 19c-3-3-6-1-5 3 1 2 4 2 5 0zm3 0c3-3 6-1 5 3-1 2-4 2-5 0z" fill="#f472b6" stroke="#831843" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>
