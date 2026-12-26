@@ -197,8 +197,9 @@
     const restStarColor = dark ? "#d8c292" : "#93b4e8";
     const restBorder = dark ? "rgba(148, 185, 255, 0.15)" : "rgba(100, 132, 186, 0.18)";
 
-    // 1. Relative ('+=90deg') + Color + Spring mechanical ratchet on clicked card's 4 corner star pins
+    // 1. Relative ('+=90deg') + Color + Spring mechanical ratchet on clicked card's star pins or Drip-Card crown
     const ownStars = sourceCard.querySelectorAll(".c-star");
+    const ownCrown = sourceCard.querySelector(".nb-star-crown-svg");
     if (ownStars.length) {
       animate(ownStars, {
         rotate: "+=90deg",
@@ -206,6 +207,12 @@
         color: [restStarColor, "#fbbf24", "#10b981", restStarColor],
         delay: stagger(32),
         ease: createSpring ? createSpring({ stiffness: 320, damping: 15 }) : "outBack",
+      });
+    } else if (ownCrown) {
+      animate(ownCrown, {
+        rotate: "+=90deg",
+        scale: [1, 1.24, 1],
+        ease: createSpring ? createSpring({ stiffness: 300, damping: 15 }) : "outBack",
       });
     }
 
@@ -1509,33 +1516,47 @@
 
     const chatBtn = card.querySelector(".nb-stamp-btn.is-chat");
     const giftBtn = card.querySelector(".nb-stamp-btn.is-gift");
-    const avatarImg = card.querySelector(".neighbor-avatar-wrap img");
+    const avatarImg = card.querySelector(".nb-chibi-stage img");
     if (chatBtn) chatBtn.setAttribute("aria-pressed", String(Boolean(st.chat)));
     if (giftBtn) giftBtn.setAttribute("aria-pressed", String(Boolean(st.gift)));
 
     const heartBadge = card.querySelector(".nb-done-heart");
     if (heartBadge) heartBadge.hidden = !bothDone;
 
-    const lvDot = card.querySelector(".nb-lv-dot");
-    if (lvDot) {
-      lvDot.textContent = `Lv.${st.affinity || 1}`;
-      lvDot.hidden = (st.affinity || 1) <= 1;
+    const lvDot = card.querySelector(".nb-lv-text");
+    const lvWrap = card.querySelector(".nb-lv-dot");
+    if (lvDot && lvWrap) {
+      const aff = st.affinity || 1;
+      lvDot.textContent = `Lv.${aff}`;
+      lvWrap.classList.toggle("is-high-lv", aff >= 4);
     }
 
-    if (actionField && hasGsap() && !reducedMotion()) {
+    if (actionField && !reducedMotion()) {
       const targetBtn = actionField === "chat" ? chatBtn : giftBtn;
-      if (st[actionField]) animateRubberStamp(targetBtn);
+      if (st[actionField] && hasGsap()) animateRubberStamp(targetBtn);
 
-      if (bothDone && !wasComplete && avatarImg) {
-        // Joyful double-complete chibi hop & seal pop
-        gsap.timeline({ overwrite: "auto" })
-          .to(avatarImg, { y: -9, scale: 1.16, rotation: -8, duration: 0.16, ease: "power2.out" })
-          .to(avatarImg, { rotation: 8, duration: 0.14, ease: "sine.inOut" })
-          .to(avatarImg, { y: 0, scale: 1, rotation: 0, duration: 0.34, ease: "bounce.out" });
-        if (heartBadge) {
-          gsap.fromTo(heartBadge, { scale: 0 }, { scale: 1, duration: 0.4, ease: "back.out(2.4)" });
+      if (bothDone && !wasComplete) {
+        if (hasGsap() && avatarImg) {
+          gsap.timeline({ overwrite: "auto" })
+            .to(avatarImg, { y: -10, scale: 1.16, rotation: -7, duration: 0.16, ease: "power2.out" })
+            .to(avatarImg, { rotation: 7, duration: 0.14, ease: "sine.inOut" })
+            .to(avatarImg, { y: 0, scale: 1, rotation: 0, duration: 0.34, ease: "bounce.out" });
+          if (heartBadge) {
+            gsap.fromTo(heartBadge, { scale: 0 }, { scale: 1, duration: 0.4, ease: "back.out(2.4)" });
+          }
         }
-      } else if (st[actionField] && avatarImg) {
+        if (hasAnime()) {
+          const crown = card.querySelector(".nb-star-crown-svg");
+          if (crown) {
+            window.anime.animate(crown, {
+              scale: [1, 1.32, 1],
+              rotate: "+=180deg",
+              duration: 620,
+              ease: window.anime.createSpring ? window.anime.createSpring({ stiffness: 280, damping: 14 }) : "outBack",
+            });
+          }
+        }
+      } else if (st[actionField] && hasGsap() && avatarImg) {
         gsap.fromTo(
           avatarImg,
           { y: -5, rotation: actionField === "chat" ? -6 : 6 },
@@ -1546,7 +1567,41 @@
     return true;
   }
 
-  // ===== Build Neighbor Trading-Card Deck for Stage 3 =====
+  const NEIGHBOR_ELEM_MAP = {
+    yunguo: "pyro",
+    manna: "pyro",
+    isaki: "geo",
+    msafiri: "geo",
+    glenn: "geo",
+    heyu: "dendro",
+    tika: "dendro",
+    mobai: "dendro",
+    dorjelang: "electro",
+    harpeno: "electro",
+    trixie: "electro",
+    medowlyn: "anemo",
+    mors: "anemo",
+    rebella: "cryo",
+    nerina: "cryo",
+    elsasani: "cryo",
+  };
+
+  const MANDALA_ROSETTES_SVG = Array.from({ length: 8 }, (_, i) => {
+    const rad = (i * 45 * Math.PI) / 180;
+    const cx = (56 + 33.5 * Math.cos(rad)).toFixed(2);
+    const cy = (56 + 33.5 * Math.sin(rad)).toFixed(2);
+    return `<g transform="translate(${cx} ${cy})">
+      <circle r="7.8" class="nb-rosette-disc" />
+      <path d="M0 -4.8L1.25 -1.25L4.8 0L1.25 1.25L0 4.8L-1.25 1.25L-4.8 0L-1.25 -1.25Z" class="nb-rosette-star" />
+    </g>`;
+  }).join("");
+
+  const GOTHIC_ARCHES_SVG = `<svg class="nb-gothic-svg" viewBox="0 0 160 110" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M12 110V52Q12 22 34 10Q56 22 56 52V110M58 110V44Q58 12 80 2Q102 12 102 44V110M104 110V52Q104 22 126 10Q148 22 148 52V110" fill="none" stroke="currentColor" stroke-width="1.1"/>
+    <path d="M34 26L36.5 32.5L43 35L36.5 37.5L34 44L31.5 37.5L25 35L31.5 32.5ZM80 18L83 25.5L90.5 28.5L83 31.5L80 39L77 31.5L69.5 28.5L77 25.5ZM126 26L128.5 32.5L135 35L128.5 37.5L126 44L123.5 37.5L117 35L123.5 32.5Z" fill="currentColor" opacity="0.55"/>
+  </svg>`;
+
+  // ===== Build Mini Genshin Drip-Marketing Collector Deck for Stage 3 =====
   function buildNeighborsDeckElement() {
     const activeNbs = getActiveNeighbors();
     const visibleNbs = activeNbs.filter((n) => {
@@ -1581,12 +1636,30 @@
       const bothDone = isNeighborDone(st);
       const bdayStatus = getBirthdayStatus(nb.birthday);
       const isTodayBday = bdayStatus === "Sinh nhật hôm nay";
+      const catalogIdx = Math.max(0, NEIGHBORS.findIndex((x) => x.id === nb.id)) + 1;
+      const serialCode = `#${String(catalogIdx).padStart(2, "0")}`;
+      const aff = st.affinity || 1;
+      const elem = NEIGHBOR_ELEM_MAP[nb.id] || "cryo";
 
       const tile = document.createElement("article");
       tile.className = `neighbor-card ${bothDone ? "is-nb-complete" : ""}`;
       tile.dataset.neighbor = nb.id;
+      tile.dataset.elem = elem;
       tile.dataset.flipId = `nb-${nb.id}`;
       tile.style.setProperty("--float-delay", `${-(idx * 0.37).toFixed(2)}s`);
+
+      const friezeL = document.createElement("span");
+      friezeL.className = "nb-drip-frieze is-left";
+      friezeL.setAttribute("aria-hidden", "true");
+
+      const friezeR = document.createElement("span");
+      friezeR.className = "nb-drip-frieze is-right";
+      friezeR.setAttribute("aria-hidden", "true");
+
+      const gothicBg = document.createElement("span");
+      gothicBg.className = "nb-gothic-bg";
+      gothicBg.setAttribute("aria-hidden", "true");
+      gothicBg.innerHTML = GOTHIC_ARCHES_SVG;
 
       const foil = document.createElement("span");
       foil.className = "holo-foil";
@@ -1597,9 +1670,8 @@
       shimmer.setAttribute("aria-hidden", "true");
 
       const frame = document.createElement("span");
-      frame.className = "astral-frame is-tarot";
+      frame.className = "astral-frame is-drip-frame";
       frame.setAttribute("aria-hidden", "true");
-      frame.innerHTML = `<i class="c-star tl">${STAR_SVG}</i><i class="c-star tr">${STAR_SVG}</i><i class="c-star bl">${STAR_SVG}</i><i class="c-star br">${STAR_SVG}</i>`;
 
       const faceBtn = document.createElement("button");
       faceBtn.type = "button";
@@ -1607,35 +1679,54 @@
       faceBtn.setAttribute("aria-label", `Xem quà yêu thích và hồ sơ ${nb.name}`);
       faceBtn.title = `${nb.name} · Chạm để mở Sổ tay Quà Chuẩn Gu`;
 
-      const avWrap = document.createElement("span");
-      avWrap.className = "neighbor-avatar-wrap";
-      avWrap.innerHTML = `
-        <svg class="nb-halo-svg" viewBox="0 0 84 84" aria-hidden="true">
-          <circle cx="42" cy="42" r="35" fill="none" stroke-width="1.2" stroke-dasharray="3 5" />
-          <circle cx="42" cy="7" r="2.3" class="nb-halo-star" />
-        </svg>
-      `;
-      const img = document.createElement("img");
-      img.src = nb.avatar;
-      img.alt = "";
-      img.width = 60;
-      img.height = 60;
-      img.loading = "lazy";
-      avWrap.appendChild(img);
+      const topBar = document.createElement("span");
+      topBar.className = "nb-drip-crest";
 
+      const serialEl = document.createElement("span");
+      serialEl.className = "nb-serial-tag";
+      serialEl.innerHTML = `${STAR_SVG}<span>${serialCode}</span>`;
+
+      const rightBadges = document.createElement("span");
+      rightBadges.className = "nb-head-badges";
       if (isTodayBday) {
         const bday = document.createElement("span");
         bday.className = "nb-bday-badge";
-        bday.textContent = "SN ✦";
+        bday.textContent = "SN";
         bday.title = `Hôm nay là sinh nhật ${nb.name} (${nb.birthday.label})`;
-        avWrap.appendChild(bday);
+        rightBadges.appendChild(bday);
       }
-
       const lvDot = document.createElement("span");
-      lvDot.className = "nb-lv-dot";
-      lvDot.textContent = `Lv.${st.affinity || 1}`;
-      lvDot.hidden = (st.affinity || 1) <= 1;
-      avWrap.appendChild(lvDot);
+      lvDot.className = `nb-lv-dot ${aff >= 4 ? "is-high-lv" : ""}`;
+      lvDot.innerHTML = `${STAR_SVG}<span class="nb-lv-text">Lv.${aff}</span>`;
+      rightBadges.appendChild(lvDot);
+      topBar.append(serialEl, rightBadges);
+
+      const avWrap = document.createElement("span");
+      avWrap.className = "nb-mandala-stage";
+      avWrap.innerHTML = `
+        <svg class="nb-star-crown-svg" viewBox="0 0 44 44" aria-hidden="true">
+          <path d="M22 1L27.2 16.8L43 22L27.2 27.2L22 43L16.8 27.2L1 22L16.8 16.8Z" class="nb-crown-outer" />
+          <path d="M22 8L25.2 18.8L36 22L25.2 25.2L22 36L18.8 25.2L8 22L18.8 18.8Z" class="nb-crown-inner" />
+        </svg>
+        <svg class="nb-mandala-svg" viewBox="0 0 112 112" aria-hidden="true">
+          <circle cx="56" cy="56" r="46" class="nb-mandala-plate" />
+          <circle cx="56" cy="56" r="45.5" class="nb-mandala-ring-outer" />
+          <circle cx="56" cy="56" r="42" class="nb-mandala-ring-fine" />
+          ${MANDALA_ROSETTES_SVG}
+          <circle cx="56" cy="56" r="22.5" class="nb-mandala-core" />
+        </svg>
+      `;
+
+      const chibiStage = document.createElement("span");
+      chibiStage.className = "nb-chibi-stage";
+      const img = document.createElement("img");
+      img.src = nb.avatar;
+      img.alt = "";
+      img.width = 72;
+      img.height = 72;
+      img.loading = "lazy";
+      chibiStage.appendChild(img);
+      avWrap.appendChild(chibiStage);
 
       const heart = document.createElement("span");
       heart.className = "nb-done-heart";
@@ -1643,6 +1734,9 @@
       heart.setAttribute("aria-hidden", "true");
       heart.innerHTML = `<i data-ui-icon="check" class="ico-xs"></i>`;
       avWrap.appendChild(heart);
+
+      const titleGroup = document.createElement("span");
+      titleGroup.className = "nb-herald-plaque";
 
       const nameEl = document.createElement("span");
       nameEl.className = "neighbor-name";
@@ -1655,7 +1749,32 @@
         .replace(/^Hành [Tt]inh [Cc]ủa [^·]+·\s*/u, "Tinh hệ ")
         .replace(/\s*·\s*Biển Sao$/u, "");
 
-      faceBtn.append(avWrap, nameEl, planetEl);
+      titleGroup.append(nameEl, planetEl);
+
+      const giftStrip = document.createElement("span");
+      giftStrip.className = "nb-gift-medallions";
+      if (Array.isArray(nb.gifts) && nb.gifts.length > 0) {
+        nb.gifts.slice(0, 2).forEach((g) => {
+          const slot = document.createElement("span");
+          slot.className = "nb-gift-rosette";
+          slot.title = `Quà yêu thích: ${g.name}`;
+          const gImg = document.createElement("img");
+          gImg.src = g.img;
+          gImg.alt = "";
+          gImg.width = 18;
+          gImg.height = 18;
+          gImg.loading = "lazy";
+          slot.appendChild(gImg);
+          giftStrip.appendChild(slot);
+        });
+      } else {
+        const roleTag = document.createElement("span");
+        roleTag.className = "nb-gift-role";
+        roleTag.textContent = nb.id === "nerina" ? "Độc Diễn Lv.4" : "Cư dân đảo";
+        giftStrip.appendChild(roleTag);
+      }
+
+      faceBtn.append(topBar, avWrap, titleGroup, giftStrip);
       faceBtn.addEventListener("click", () => openNeighborModal(nb.id));
 
       const stamps = document.createElement("div");
@@ -1680,8 +1799,8 @@
       giftBtn.addEventListener("click", (e) => toggleNeighborAction(nb.id, "gift", e));
 
       stamps.append(chatBtn, giftBtn);
-      tile.append(foil, shimmer, frame, faceBtn, stamps);
-      attach3DCardTilt(tile, ".neighbor-avatar-wrap img", 11);
+      tile.append(friezeL, friezeR, gothicBg, foil, shimmer, frame, faceBtn, stamps);
+      attach3DCardTilt(tile, ".nb-chibi-stage img", 11);
       grid.appendChild(tile);
     });
 

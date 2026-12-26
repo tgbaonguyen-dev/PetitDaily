@@ -1496,37 +1496,43 @@ a:focus-visible {
   gap: 16px;
 }
 
-/* ===== Shared Holographic Foil, Sweep Beam & HoYoverse Astral Filigree Frame ===== */
+/* ===== Shared Holographic Diffraction Foil, Sweep Beam & HoYoverse Astral Filigree ===== */
 .holo-foil {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  z-index: 1;
+  z-index: 3;
   opacity: 0;
   background:
-    radial-gradient(210px circle at var(--mx, 50%) var(--my, 35%), rgba(255, 255, 255, 0.55) 0%, transparent 62%),
-    linear-gradient(
+    radial-gradient(180px circle at var(--mx, 50%) var(--my, 35%), rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.14) 38%, transparent 66%),
+    repeating-linear-gradient(
       var(--foil-angle, 125deg),
-      rgba(56, 189, 248, 0.14) 0%,
-      rgba(168, 85, 247, 0.14) 28%,
-      rgba(244, 114, 182, 0.14) 54%,
-      rgba(251, 191, 36, 0.16) 78%,
-      rgba(52, 211, 153, 0.14) 100%
+      rgba(56, 189, 248, 0) 0%,
+      rgba(56, 189, 248, 0.14) 7%,
+      rgba(168, 85, 247, 0.14) 14%,
+      rgba(244, 114, 182, 0.15) 21%,
+      rgba(251, 191, 36, 0.16) 28%,
+      rgba(52, 211, 153, 0.14) 35%,
+      rgba(56, 189, 248, 0) 42%
     );
+  mix-blend-mode: soft-light;
   transition: opacity 220ms ease;
 }
 :root[data-theme="dark"] .holo-foil {
   background:
-    radial-gradient(210px circle at var(--mx, 50%) var(--my, 35%), rgba(255, 255, 255, 0.18) 0%, transparent 62%),
-    linear-gradient(
+    radial-gradient(185px circle at var(--mx, 50%) var(--my, 35%), rgba(255, 255, 255, 0.34) 0%, rgba(186, 230, 253, 0.08) 40%, transparent 68%),
+    repeating-linear-gradient(
       var(--foil-angle, 125deg),
-      rgba(56, 189, 248, 0.2) 0%,
-      rgba(168, 85, 247, 0.2) 30%,
-      rgba(244, 114, 182, 0.18) 56%,
-      rgba(251, 191, 36, 0.2) 82%,
-      rgba(52, 211, 153, 0.18) 100%
+      rgba(56, 189, 248, 0) 0%,
+      rgba(56, 189, 248, 0.22) 7%,
+      rgba(192, 132, 252, 0.22) 14%,
+      rgba(244, 114, 182, 0.2) 21%,
+      rgba(251, 191, 36, 0.22) 28%,
+      rgba(52, 211, 153, 0.2) 35%,
+      rgba(56, 189, 248, 0) 42%
     );
+  mix-blend-mode: screen;
 }
 .task-card:hover .holo-foil,
 .neighbor-card:hover .holo-foil {
@@ -1951,43 +1957,229 @@ a:focus-visible {
 .task-tool-btn.is-starred { color: var(--gold-ink); }
 .task-tool-btn.is-starred svg path { fill: currentColor; }
 
-/* ===== Stage 3: Holographic SSR Tarot / Character Collector Deck ("Hàng Xóm của bạn") ===== */
+/* ===== Stage 3: Mini Genshin Impact Drip-Marketing / Sacred Rose-Window Deck ("Hàng Xóm của bạn") ===== */
 .neighbor-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 14px;
-  perspective: 1100px;
+  gap: 16px;
+  perspective: 1150px;
 }
 
 .neighbor-card {
+  --nb-top-bg: #ffffff;
+  --nb-wash-mid: #e2effd;
+  --nb-wash-bot: #c6def9;
+  --nb-mandala-fill: rgba(147, 191, 248, 0.24);
+  --nb-mandala-ink: #5d8dd3;
+  --nb-mandala-soft: rgba(93, 141, 211, 0.24);
+  --nb-gothic-ink: rgba(255, 255, 255, 0.72);
+  --nb-frame-edge: #cfdcf0;
+  --nb-frame-lip: #b4c7e4;
+  --nb-sub-ink: #384b6a;
+
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 12px 12px;
-  border-radius: 22px 22px 14px 14px;
-  background: var(--surface-tile);
-  border: 1.5px solid var(--tile-border);
-  box-shadow: 0 12px 26px rgba(20, 35, 66, 0.07), 0 3px 0 var(--tile-lip);
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--nb-top-bg) 0%, var(--nb-top-bg) 34%, var(--nb-wash-mid) 68%, var(--nb-wash-bot) 100%);
+  border: 1.5px solid var(--nb-frame-edge);
+  box-shadow: 0 12px 26px rgba(20, 35, 66, 0.08), 0 3px 0 var(--nb-frame-lip);
   transform-style: preserve-3d;
   will-change: transform;
   overflow: hidden;
-  transition: background-color 160ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
+
+/* 6 Curated HoYoverse Elemental Ombré Washes (Light Mode) */
+.neighbor-card[data-elem="cryo"] {
+  --nb-wash-mid: #e1effd;
+  --nb-wash-bot: #c3dcf9;
+  --nb-mandala-fill: rgba(138, 185, 246, 0.24);
+  --nb-mandala-ink: #5687cf;
+  --nb-mandala-soft: rgba(86, 135, 207, 0.24);
+  --nb-frame-edge: #cadbf3;
+  --nb-frame-lip: #adc5e8;
+}
+.neighbor-card[data-elem="pyro"] {
+  --nb-wash-mid: #fde9e1;
+  --nb-wash-bot: #f8cfc0;
+  --nb-mandala-fill: rgba(244, 162, 136, 0.23);
+  --nb-mandala-ink: #c76b52;
+  --nb-mandala-soft: rgba(199, 107, 82, 0.22);
+  --nb-frame-edge: #efd3c8;
+  --nb-frame-lip: #e2b8a8;
+}
+.neighbor-card[data-elem="geo"] {
+  --nb-wash-mid: #fdf1d8;
+  --nb-wash-bot: #f6dead;
+  --nb-mandala-fill: rgba(235, 193, 108, 0.25);
+  --nb-mandala-ink: #b5872f;
+  --nb-mandala-soft: rgba(181, 135, 47, 0.24);
+  --nb-frame-edge: #ead9b9;
+  --nb-frame-lip: #dcc396;
+}
+.neighbor-card[data-elem="dendro"] {
+  --nb-wash-mid: #dff5ea;
+  --nb-wash-bot: #bfe8d3;
+  --nb-mandala-fill: rgba(114, 205, 162, 0.24);
+  --nb-mandala-ink: #3c936f;
+  --nb-mandala-soft: rgba(60, 147, 111, 0.24);
+  --nb-frame-edge: #c7e4d6;
+  --nb-frame-lip: #a8d2be;
+}
+.neighbor-card[data-elem="electro"] {
+  --nb-wash-mid: #ece6fe;
+  --nb-wash-bot: #d6cbfa;
+  --nb-mandala-fill: rgba(169, 146, 246, 0.24);
+  --nb-mandala-ink: #7960c5;
+  --nb-mandala-soft: rgba(121, 96, 197, 0.24);
+  --nb-frame-edge: #d8d0f2;
+  --nb-frame-lip: #bfb3e6;
+}
+.neighbor-card[data-elem="anemo"] {
+  --nb-wash-mid: #fce7f2;
+  --nb-wash-bot: #f4cce1;
+  --nb-mandala-fill: rgba(236, 154, 196, 0.24);
+  --nb-mandala-ink: #bc608f;
+  --nb-mandala-soft: rgba(188, 96, 143, 0.23);
+  --nb-frame-edge: #ecd0e0;
+  --nb-frame-lip: #ddb4cb;
+}
+
+/* Dark Mode Elemental Ombré Washes */
+:root[data-theme="dark"] .neighbor-card {
+  --nb-top-bg: #151f33;
+  --nb-wash-mid: #1a2d4c;
+  --nb-wash-bot: #203b63;
+  --nb-mandala-fill: rgba(96, 165, 250, 0.16);
+  --nb-mandala-ink: #8cbaf8;
+  --nb-mandala-soft: rgba(140, 186, 248, 0.24);
+  --nb-gothic-ink: rgba(186, 214, 255, 0.14);
+  --nb-frame-edge: #2c4063;
+  --nb-frame-lip: #0c1322;
+  --nb-sub-ink: #b9cbe6;
+}
+:root[data-theme="dark"] .neighbor-card[data-elem="pyro"] {
+  --nb-wash-mid: #2d202d;
+  --nb-wash-bot: #3f2835;
+  --nb-mandala-fill: rgba(248, 138, 112, 0.16);
+  --nb-mandala-ink: #f4a48e;
+  --nb-mandala-soft: rgba(244, 164, 142, 0.24);
+  --nb-frame-edge: #4e3442;
+}
+:root[data-theme="dark"] .neighbor-card[data-elem="geo"] {
+  --nb-wash-mid: #2c261f;
+  --nb-wash-bot: #3d3322;
+  --nb-mandala-fill: rgba(243, 198, 105, 0.16);
+  --nb-mandala-ink: #ebd08b;
+  --nb-mandala-soft: rgba(235, 208, 139, 0.24);
+  --nb-frame-edge: #4c402b;
+}
+:root[data-theme="dark"] .neighbor-card[data-elem="dendro"] {
+  --nb-wash-mid: #172e2d;
+  --nb-wash-bot: #1d3d38;
+  --nb-mandala-fill: rgba(82, 209, 156, 0.16);
+  --nb-mandala-ink: #82dbb7;
+  --nb-mandala-soft: rgba(130, 219, 183, 0.24);
+  --nb-frame-edge: #2a4d47;
+}
+:root[data-theme="dark"] .neighbor-card[data-elem="electro"] {
+  --nb-wash-mid: #242142;
+  --nb-wash-bot: #312b59;
+  --nb-mandala-fill: rgba(167, 139, 250, 0.17);
+  --nb-mandala-ink: #bdb0fa;
+  --nb-mandala-soft: rgba(189, 176, 250, 0.24);
+  --nb-frame-edge: #3e3769;
+}
+:root[data-theme="dark"] .neighbor-card[data-elem="anemo"] {
+  --nb-wash-mid: #2d2138;
+  --nb-wash-bot: #3e2a4a;
+  --nb-mandala-fill: rgba(240, 149, 198, 0.16);
+  --nb-mandala-ink: #eea4cc;
+  --nb-mandala-soft: rgba(238, 164, 204, 0.24);
+  --nb-frame-edge: #4d355c;
+}
+
 .neighbor-card:hover {
   border-color: #60a5fa;
-  box-shadow: 0 18px 36px rgba(59, 130, 246, 0.16), 0 4px 0 #93c5fd;
+  box-shadow: 0 18px 36px rgba(37, 99, 235, 0.16), 0 4px 0 #93c5fd;
 }
 :root[data-theme="dark"] .neighbor-card:hover {
-  border-color: #f3d4a0;
+  border-color: #ebd08b;
   box-shadow: 0 18px 38px rgba(56, 189, 248, 0.22), 0 4px 0 #2563eb;
 }
+
+/* Completed SSR Champagne-Gold Mandala & Emerald Seal */
 .neighbor-card.is-nb-complete {
-  background: var(--surface-tile-done);
-  border-color: var(--leaf);
-  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.16), 0 3px 0 var(--leaf-lip);
+  --nb-mandala-ink: #b98928;
+  --nb-mandala-fill: rgba(245, 194, 82, 0.24);
+  border-color: #10b981;
+  box-shadow: 0 12px 26px rgba(16, 185, 129, 0.15), 0 3px 0 var(--leaf-lip);
+}
+:root[data-theme="dark"] .neighbor-card.is-nb-complete {
+  --nb-mandala-ink: #f3d285;
+  --nb-mandala-fill: rgba(245, 194, 82, 0.18);
+}
+
+/* Left & Right Vertical Ornamental Frieze Borders (Genshin Drip-Card Margin Strips) */
+.nb-drip-frieze {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  z-index: 2;
+  pointer-events: none;
+  background-color: rgba(255, 255, 255, 0.56);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='14' viewBox='0 0 8 14'%3E%3Cpath d='M4 1.5L6.2 5L4 8.5L1.8 5Z' fill='none' stroke='%237c93b6' stroke-width='0.8' opacity='0.55'/%3E%3Ccircle cx='4' cy='11.8' r='0.85' fill='%237c93b6' opacity='0.5'/%3E%3C/svg%3E");
+  background-repeat: repeat-y;
+  background-position: center top;
+}
+:root[data-theme="dark"] .nb-drip-frieze {
+  background-color: rgba(12, 18, 31, 0.46);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='14' viewBox='0 0 8 14'%3E%3Cpath d='M4 1.5L6.2 5L4 8.5L1.8 5Z' fill='none' stroke='%23d8c292' stroke-width='0.8' opacity='0.42'/%3E%3Ccircle cx='4' cy='11.8' r='0.85' fill='%23d8c292' opacity='0.4'/%3E%3C/svg%3E");
+}
+.nb-drip-frieze.is-left {
+  left: 0;
+  border-right: 1px solid rgba(110, 136, 178, 0.22);
+}
+.nb-drip-frieze.is-right {
+  right: 0;
+  border-left: 1px solid rgba(110, 136, 178, 0.22);
+}
+:root[data-theme="dark"] .nb-drip-frieze.is-left,
+:root[data-theme="dark"] .nb-drip-frieze.is-right {
+  border-color: rgba(216, 194, 146, 0.18);
+}
+
+/* Inset Frame Adjusted Inside Frieze Rails */
+.astral-frame.is-drip-frame {
+  inset: 4px 8px;
+  border-radius: 10px;
+  border-color: rgba(110, 136, 178, 0.16);
+}
+:root[data-theme="dark"] .astral-frame.is-drip-frame {
+  border-color: rgba(216, 194, 146, 0.14);
+}
+
+/* Lower Gothic Cathedral Lancet-Arch Watermark */
+.nb-gothic-bg {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 0;
+  height: 56%;
+  z-index: 0;
+  pointer-events: none;
+  color: var(--nb-gothic-ink);
+}
+.nb-gothic-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .neighbor-face-btn {
@@ -2000,55 +2192,197 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  border-radius: 16px;
+  gap: 5px;
+  border-radius: 10px;
+  transform-style: preserve-3d;
 }
 
-/* Cathedral Astrolabe Dome Arch + Rotating Halo SVG */
-.neighbor-avatar-wrap {
+/* Zone 1: Top Celestial Crest Bar */
+.nb-drip-crest {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 2px 2px 0;
+}
+
+.nb-serial-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.nb-serial-tag svg {
+  color: #d4a13a;
+  flex-shrink: 0;
+}
+
+.nb-head-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nb-bday-badge {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--gold);
+  color: #1f1909;
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.nb-lv-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(37, 99, 235, 0.09);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  color: var(--primary-text);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.nb-lv-dot svg {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+}
+.nb-lv-dot.is-high-lv {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #8a5300;
+}
+:root[data-theme="dark"] .nb-lv-dot {
+  background: rgba(96, 165, 250, 0.16);
+  border-color: rgba(147, 197, 253, 0.28);
+  color: #93c5fd;
+}
+:root[data-theme="dark"] .nb-lv-dot.is-high-lv {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
+/* Zone 2: Open Sacred Rose-Window Mandala + Golden 4-Point Star Crown + 3D Pop-Out Chibi */
+.nb-mandala-stage {
   position: relative;
   width: 100%;
-  height: 86px;
-  margin-bottom: 2px;
-  border-radius: 999px 999px 16px 16px;
-  background: radial-gradient(circle at 50% 35%, #ffffff 0%, var(--nb-sky-top) 62%, var(--nb-sky-bot) 100%);
-  border: 1px solid var(--border-subtle);
+  height: 112px;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-}
-:root[data-theme="dark"] .neighbor-avatar-wrap {
-  background: radial-gradient(circle at 50% 35%, #2a3f66 0%, var(--nb-sky-top) 64%, var(--nb-sky-bot) 100%);
-}
-.neighbor-card.is-nb-complete .neighbor-avatar-wrap {
-  border-color: rgba(16, 185, 129, 0.45);
+  transform-style: preserve-3d;
 }
 
-.nb-halo-svg {
+/* Peaking Golden-Champagne 4-Point Star Halo Behind Character Head */
+.nb-star-crown-svg {
   position: absolute;
-  width: 78px;
-  height: 78px;
-  stroke: rgba(59, 130, 246, 0.34);
-  animation: orbitSpin 26s linear infinite;
+  top: 0;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  z-index: 1;
   pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(212, 163, 56, 0.26));
+  transition: transform 280ms var(--ease-out);
 }
-:root[data-theme="dark"] .nb-halo-svg {
-  stroke: rgba(243, 212, 160, 0.34);
+.neighbor-card:hover .nb-star-crown-svg {
+  transform: translateY(-2px) scale(1.07);
 }
-.nb-halo-star {
-  fill: #f59e0b;
-  stroke: none;
+.nb-crown-outer {
+  fill: #ecd7a4;
+  stroke: #c79c3b;
+  stroke-width: 1.05;
+}
+.nb-crown-inner {
+  fill: #fffaf0;
+}
+:root[data-theme="dark"] .nb-crown-outer {
+  fill: #cca654;
+  stroke: #f3d796;
+}
+:root[data-theme="dark"] .nb-crown-inner {
+  fill: #2f2514;
 }
 
-.neighbor-avatar-wrap img {
+/* Sacred Rose-Window Wheel with 8 Radial Emblem Medallions */
+.nb-mandala-svg {
+  position: absolute;
+  top: 11px;
+  width: 102px;
+  height: 102px;
+  z-index: 0;
+  pointer-events: none;
+  animation: orbitSpin 38s linear infinite;
+}
+.nb-mandala-plate {
+  fill: var(--nb-mandala-fill);
+}
+.nb-mandala-ring-outer {
+  fill: none;
+  stroke: var(--nb-mandala-ink);
+  stroke-width: 1.25;
+  opacity: 0.62;
+}
+.nb-mandala-ring-fine {
+  fill: none;
+  stroke: var(--nb-mandala-ink);
+  stroke-width: 0.75;
+  stroke-dasharray: 2.5 3.5;
+  opacity: 0.48;
+}
+.nb-rosette-disc {
+  fill: rgba(255, 255, 255, 0.72);
+  stroke: var(--nb-mandala-ink);
+  stroke-width: 0.9;
+  opacity: 0.85;
+}
+:root[data-theme="dark"] .nb-rosette-disc {
+  fill: rgba(17, 26, 44, 0.82);
+}
+.nb-rosette-star {
+  fill: var(--nb-mandala-ink);
+  opacity: 0.68;
+}
+.nb-mandala-core {
+  fill: rgba(255, 255, 255, 0.62);
+  stroke: var(--nb-mandala-soft);
+  stroke-width: 1;
+}
+:root[data-theme="dark"] .nb-mandala-core {
+  fill: rgba(15, 23, 40, 0.56);
+}
+
+/* Unclipped 3D Pop-Out Chibi Breaking Out in Front of the Mandala */
+.nb-chibi-stage {
   position: relative;
-  z-index: 1;
-  width: 60px;
-  height: 60px;
+  z-index: 2;
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateZ(20px);
+}
+.nb-chibi-stage img {
+  width: 72px;
+  height: 72px;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 5px 8px rgba(15, 23, 42, 0.16));
+  filter: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.2));
   animation: chibiFloat 3.4s ease-in-out var(--float-delay, 0s) infinite alternate;
   will-change: transform;
 }
@@ -2059,55 +2393,38 @@ a:focus-visible {
 
 .nb-done-heart {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
-  z-index: 2;
+  right: 12px;
+  bottom: 4px;
+  z-index: 3;
   width: 22px;
   height: 22px;
   border-radius: 50%;
   background: var(--leaf);
   color: #ffffff;
-  border: 2px solid var(--surface-tile);
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(11, 128, 87, 0.35);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-
-.nb-bday-badge {
-  position: absolute;
-  top: 6px;
-  left: 8px;
-  z-index: 2;
-  padding: 1px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--gold);
-  color: #1f1909;
-  font-family: var(--font-display);
-  font-size: var(--fs-xs);
-  font-weight: 600;
+:root[data-theme="dark"] .nb-done-heart {
+  border-color: #151f33;
 }
 
-.nb-lv-dot {
-  position: absolute;
-  left: 6px;
-  bottom: 6px;
-  z-index: 2;
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-tile);
-  border: 1px solid var(--border-subtle);
-  color: var(--primary-text);
-  font-family: var(--font-display);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+/* Zone 3: Heraldic Name & Home Planet */
+.nb-herald-plaque {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
 }
 
 .neighbor-name {
   font-family: var(--font-display);
-  font-size: var(--fs-base);
+  font-size: 0.9375rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.24;
   color: var(--ink-primary);
   text-align: center;
   max-width: 100%;
@@ -2121,7 +2438,8 @@ a:focus-visible {
 
 .neighbor-planet {
   font-size: var(--fs-xs);
-  color: var(--ink-muted);
+  line-height: 1.3;
+  color: var(--nb-sub-ink);
   text-align: center;
   max-width: 100%;
   overflow: hidden;
@@ -2129,6 +2447,74 @@ a:focus-visible {
   white-space: nowrap;
 }
 
+/* Zone 4: Circular Favorite-Gift Emblem Rosettes Flanked by Filigree Lines */
+.nb-gift-medallions {
+  width: 100%;
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.nb-gift-medallions::before,
+.nb-gift-medallions::after {
+  content: "";
+  flex: 1;
+  max-width: 22px;
+  height: 1px;
+  background: var(--nb-mandala-ink);
+  opacity: 0.36;
+}
+
+.nb-gift-rosette {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(110, 136, 178, 0.34);
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.07);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 180ms var(--ease-out), border-color 180ms ease;
+}
+:root[data-theme="dark"] .nb-gift-rosette {
+  background: rgba(15, 23, 39, 0.84);
+  border-color: rgba(186, 214, 255, 0.24);
+}
+.neighbor-card:hover .nb-gift-rosette {
+  border-color: var(--nb-mandala-ink);
+  transform: scale(1.06);
+}
+.nb-gift-rosette img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+}
+
+.nb-gift-role {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(110, 136, 178, 0.28);
+  color: var(--nb-sub-ink);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+:root[data-theme="dark"] .nb-gift-role {
+  background: rgba(15, 23, 39, 0.78);
+  border-color: rgba(186, 214, 255, 0.2);
+}
+
+/* Zone 5: Sleek Collector Action Dock */
 .neighbor-stamps {
   position: relative;
   z-index: 3;
@@ -2138,14 +2524,15 @@ a:focus-visible {
 }
 
 .nb-stamp-btn {
-  min-height: 32px;
-  border-radius: 10px;
-  border: 1px solid var(--tile-border);
-  box-shadow: 0 2px 0 var(--tile-lip);
-  background: var(--surface-shelf);
-  color: var(--ink-body);
+  min-height: 31px;
+  border-radius: 9px;
+  border: 1px solid rgba(110, 136, 178, 0.34);
+  box-shadow: 0 2px 0 rgba(110, 136, 178, 0.2);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink-primary);
   font-size: var(--fs-xs);
   font-weight: 600;
+  line-height: 1.2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2154,9 +2541,21 @@ a:focus-visible {
   will-change: transform;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 120ms ease;
 }
+:root[data-theme="dark"] .nb-stamp-btn {
+  background: rgba(14, 21, 35, 0.88);
+  border-color: rgba(148, 179, 226, 0.26);
+  box-shadow: 0 2px 0 rgba(7, 11, 20, 0.65);
+  color: var(--ink-body);
+}
 .nb-stamp-btn:hover {
   border-color: var(--primary);
-  color: var(--ink-primary);
+  background: #ffffff;
+  color: var(--primary-text);
+}
+:root[data-theme="dark"] .nb-stamp-btn:hover {
+  border-color: #60a5fa;
+  background: #1a2740;
+  color: #f1f5fc;
 }
 .nb-stamp-btn.is-chat[aria-pressed="true"] {
   border-color: var(--leaf-lip);
