@@ -105,13 +105,14 @@
     };
   })();
 
-  // ===== 2. Curated Ambient BGM Streamer =====
+  // ===== 2. Curated Local Ambient BGM Player (Zero External CDN Failures) =====
   const BGM = (() => {
     const TRACKS = [
-      { id: "island_breeze", name: "Gió Sớm Trên Đảo Nhỏ", mood: "Êm dịu", src: "https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3" },
-      { id: "starsea_dream", name: "Đêm Ngắm Biển Sao", mood: "Mơ màng", src: "https://cdn.pixabay.com/audio/2022/01/18/audio_d0a13f69d2.mp3" },
-      { id: "luca_sprout", name: "Mầm Cây Luca Nảy Lộc", mood: "Trong trẻo", src: "https://cdn.pixabay.com/audio/2022/10/25/audio_946b0939c8.mp3" },
-      { id: "cozy_tea", name: "Quán Trà Chiều Cuối Tuần", mood: "Ấm áp", src: "https://cdn.pixabay.com/audio/2023/05/15/audio_676c1b0f4e.mp3" },
+      { id: "island_breeze", title: "Gió Sớm Trên Đảo Nhỏ", name: "Gió Sớm Trên Đảo Nhỏ", mood: "Tươi vui", src: "audio/bgm-carefree.mp3" },
+      { id: "starsea_dream", title: "Ước Nguyện Biển Sao", name: "Ước Nguyện Biển Sao", mood: "Mơ màng", src: "audio/bgm-wish.mp3" },
+      { id: "cozy_tea", title: "Quán Trà Chiều Cuối Tuần", name: "Quán Trà Chiều Cuối Tuần", mood: "Ấm áp", src: "audio/bgm-bossa.mp3" },
+      { id: "luca_sprout", title: "Mặt Hồ Phản Chiếu Ánh Sao", name: "Mặt Hồ Phản Chiếu Ánh Sao", mood: "Êm dịu", src: "audio/bgm-reflections.mp3" },
+      { id: "winter_chime", title: "Đêm Tuyết Đầu Mùa", name: "Đêm Tuyết Đầu Mùa", mood: "Lễ hội", src: "audio/bgm-winter.mp3" },
     ];
     const volumeKey = "pp_bgm_volume";
     const trackKey = "pp_bgm_track";
@@ -240,9 +241,11 @@
     let lastFrame = 0;
     let pointerX = -999;
     let pointerY = -999;
+    let lastPointerWakeAt = performance.now();
     let lastTrailAt = 0;
     let lastTrailX = -999;
     let lastTrailY = -999;
+    const IDLE_SLEEP_MS = 4500;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const PALETTES = {
@@ -288,10 +291,12 @@
       window.addEventListener("pointermove", (e) => {
         pointerX = e.clientX;
         pointerY = e.clientY;
+        lastPointerWakeAt = performance.now();
         if (motion.matches || e.pointerType === "touch") return;
-        const now = performance.now();
+        ensureRunning();
+        const now = lastPointerWakeAt;
         const dist = Math.hypot(e.clientX - lastTrailX, e.clientY - lastTrailY);
-        if (now - lastTrailAt > 40 && dist > 26 && particles.length < 130) {
+        if (now - lastTrailAt > 48 && dist > 30 && particles.length < 96) {
           lastTrailAt = now;
           lastTrailX = e.clientX;
           lastTrailY = e.clientY;
@@ -345,7 +350,7 @@
         return;
       }
 
-      const starCount = Math.min(34, Math.max(16, Math.round((width * height) / 42000)));
+      const starCount = Math.min(20, Math.max(10, Math.round((width * height) / 72000)));
       ambientStars = Array.from({ length: starCount }, (_, i) => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -572,7 +577,8 @@
         }
       }
 
-      if (ambientStars.length || particles.length || flakes.length) {
+      const pointerActive = (time - lastPointerWakeAt) < IDLE_SLEEP_MS;
+      if (particles.length || flakes.length || (ambientStars.length && pointerActive)) {
         rafId = requestAnimationFrame(loop);
       } else {
         rafId = null;
@@ -581,6 +587,7 @@
     }
 
     function ensureRunning() {
+      lastPointerWakeAt = performance.now();
       if (!rafId && ctx && !document.hidden) rafId = requestAnimationFrame(loop);
     }
 

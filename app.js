@@ -1,7 +1,16 @@
 (() => {
-  const { ICON_LIST, TONE_LIST, renderIcon, renderControl } = window.PetitIcons;
+  const {
+    ICON_LIST,
+    TONE_LIST,
+    renderIcon,
+    renderControl,
+    isValidIconKey,
+    isCustomImageIcon,
+    getStickerSrc,
+    findStickerKeyBySrc,
+  } = window.PetitIcons;
   const { NEIGHBORS, STAGE_GROUPS, PRESET_TASKS, SERVER_REGIONS } = window.PetitCatalog;
-  const ICON_KEYS = new Set(ICON_LIST.map(({ key }) => key));
+  const ICON_KEYS = { has: (k) => isValidIconKey(k) };
   const TONE_KEYS = new Set(TONE_LIST.map(({ key }) => key));
   const PRESET_MAP = new Map(PRESET_TASKS.map((t) => [t.id, t]));
   const STAGE_MAP = new Map(STAGE_GROUPS.map((g) => [g.id, g]));
@@ -92,6 +101,11 @@
   let suppressSectionClickUntil = 0;
   let renderedFpMax = 0;
   const displayedCounters = { pct: 0, footprints: 0 };
+  const DEFAULT_HERO_TITLE = "Checklist Hằng Ngày Petit Planet";
+  let layoutEpoch = 0;
+  let stageVisibilityObserver = null;
+  window.addEventListener("scroll", () => { layoutEpoch++; }, { passive: true });
+  window.addEventListener("resize", () => { layoutEpoch++; }, { passive: true });
 
   const hasGsap = () => typeof window.gsap !== "undefined";
   const hasFlip = () => typeof window.Flip !== "undefined";
@@ -341,14 +355,24 @@
     if (!el || reducedMotion() || !hasGsap() || !finePointer()) return;
     const xTo = gsap.quickTo(el, "x", { duration: 0.28, ease: "power3.out" });
     const yTo = gsap.quickTo(el, "y", { duration: 0.28, ease: "power3.out" });
+    let cachedRect = null;
+    let rectEpoch = -1;
+    el.addEventListener("pointerenter", () => {
+      cachedRect = el.getBoundingClientRect();
+      rectEpoch = layoutEpoch;
+    });
     el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      const dx = (e.clientX - (r.left + r.width / 2)) * strength;
-      const dy = (e.clientY - (r.top + r.height / 2)) * strength;
+      if (!cachedRect || rectEpoch !== layoutEpoch) {
+        cachedRect = el.getBoundingClientRect();
+        rectEpoch = layoutEpoch;
+      }
+      const dx = (e.clientX - (cachedRect.left + cachedRect.width / 2)) * strength;
+      const dy = (e.clientY - (cachedRect.top + cachedRect.height / 2)) * strength;
       xTo(dx);
       yTo(dy);
     });
     el.addEventListener("pointerleave", () => {
+      cachedRect = null;
       gsap.to(el, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.4)", overwrite: "auto" });
     });
   }
@@ -358,10 +382,23 @@
     const rotX = gsap.quickTo(card, "rotationX", { duration: 0.36, ease: "power2.out" });
     const rotY = gsap.quickTo(card, "rotationY", { duration: 0.36, ease: "power2.out" });
     const liftY = gsap.quickTo(card, "y", { duration: 0.32, ease: "power2.out" });
+    let cachedRect = null;
+    let rectEpoch = -1;
+
+    card.addEventListener("pointerenter", () => {
+      if (document.body.classList.contains("is-dragging-card")) return;
+      cachedRect = card.getBoundingClientRect();
+      rectEpoch = layoutEpoch;
+    });
 
     card.addEventListener("pointermove", (e) => {
       if (document.body.classList.contains("is-dragging-card")) return;
-      const r = card.getBoundingClientRect();
+      if (!cachedRect || rectEpoch !== layoutEpoch || cachedRect.width <= 0) {
+        cachedRect = card.getBoundingClientRect();
+        rectEpoch = layoutEpoch;
+      }
+      const r = cachedRect;
+      if (r.width <= 0 || r.height <= 0) return;
       const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
       const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
       card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
@@ -373,6 +410,7 @@
     });
 
     card.addEventListener("pointerleave", () => {
+      cachedRect = null;
       rotX(0);
       rotY(0);
       liftY(0);
@@ -593,6 +631,7 @@
         gift: false,
         affinity: 1,
         memo: "",
+        nickname: "",
         cardTheme: "auto",
       };
     });
@@ -612,18 +651,37 @@
         gift: Boolean(entry.gift),
         affinity: Number.isFinite(aff) ? Math.min(7, Math.max(1, Math.round(aff))) : 1,
         memo: typeof entry.memo === "string" ? entry.memo.slice(0, 120) : "",
+        nickname: typeof entry.nickname === "string" ? entry.nickname.trim().slice(0, 32) : "",
         cardTheme: CARD_THEME_KEYS.has(entry.cardTheme) ? entry.cardTheme : "auto",
       };
     });
     return fresh;
   }
 
+  function getNeighborDisplayName(nb) {
+    if (!nb) return "";
+    const nick = appState?.neighbors?.[nb.id]?.nickname;
+    return nick && nick.trim() ? nick.trim() : nb.name;
+  }
+
+  function defaultStageStickerKey(stageId) {
+    const meta = STAGE_MAP.get(stageId);
+    return (meta?.img && findStickerKeyBySrc(meta.img)) || meta?.icon || "sticker:star";
+  }
+
   function createDefaultState() {
-    const settings = { reset_hour: 5, reset_minute: 0, server_region: "asia" };
+    const settings = { reset_hour: 5, reset_minute: 0, server_region: "asia", island_title: "" };
     const today = getGameDayString(new Date(), settings);
     return {
       version: 8,
-      groups: STAGE_GROUPS.map((g) => ({ id: g.id, label: g.label, icon: g.icon, custom: false })),
+      groups: STAGE_GROUPS.map((g) => ({
+        id: g.id,
+        label: g.label,
+        tag: "",
+        icon: defaultStageStickerKey(g.id),
+        edited: false,
+        custom: false,
+      })),
       updated_at: Date.now(),
       current_game_day: today,
       current_game_week: getGameWeekString(today),
@@ -668,24 +726,39 @@
           custom: true,
         }));
       groups = [
-        ...STAGE_GROUPS.map((g) => ({ id: g.id, label: g.label, icon: g.icon, custom: false })),
+        ...STAGE_GROUPS.map((g) => ({
+          id: g.id,
+          label: g.label,
+          tag: "",
+          icon: defaultStageStickerKey(g.id),
+          edited: false,
+          custom: false,
+        })),
         ...customGroups,
       ];
     } else {
       groups = rawGroups
         .filter((g) => g && validId(g.id) && typeof g.label === "string" && g.label.trim())
-        .map((g) => ({
-          id: g.id,
-          label: g.label.trim(),
-          icon: ICON_KEYS.has(g.icon) ? g.icon : (STAGE_MAP.get(g.id)?.icon || "sparkles"),
-          custom: Boolean(g.custom),
-        }));
+        .map((g) => {
+          const fallbackIcon = g.custom ? "sticker:star" : defaultStageStickerKey(g.id);
+          const edited = Boolean(g.edited);
+          return {
+            id: g.id,
+            label: g.label.trim(),
+            tag: typeof g.tag === "string" ? g.tag.trim().slice(0, 20) : "",
+            icon: edited && ICON_KEYS.has(g.icon) ? g.icon : (g.custom && ICON_KEYS.has(g.icon) ? g.icon : fallbackIcon),
+            edited,
+            custom: Boolean(g.custom),
+          };
+        });
       if (!groups.some((g) => g.id === "neighbors_stage")) {
         const nbStage = STAGE_MAP.get("neighbors_stage");
         groups.splice(Math.min(2, groups.length), 0, {
           id: nbStage.id,
           label: nbStage.label,
-          icon: nbStage.icon,
+          tag: "",
+          icon: defaultStageStickerKey("neighbors_stage"),
+          edited: false,
           custom: false,
         });
       }
@@ -708,12 +781,14 @@
       const safeGroup = groupIds.has(mappedGroup) ? mappedGroup : groups[0].id;
       if (PRESET_MAP.has(task.id)) {
         const preset = PRESET_MAP.get(task.id);
+        const iconEdited = Boolean(task.iconEdited) || (Boolean(task.edited) && Boolean(getStickerSrc(task.icon) || (ICON_KEYS.has(task.icon) && task.icon !== preset.icon)));
         existingMap.set(task.id, {
           ...task,
           title: task.edited ? task.title : preset.title,
           note: task.edited ? task.note : preset.note,
           group: isLegacyGroups && !task.edited ? preset.group : safeGroup,
           icon: ICON_KEYS.has(task.icon) ? task.icon : preset.icon,
+          iconEdited,
           tone: TONE_KEYS.has(task.tone) ? task.tone : preset.tone,
           target: task.edited ? task.target : preset.target,
           unit: task.edited ? task.unit : preset.unit,
@@ -724,7 +799,8 @@
         customTasks.push({
           ...task,
           group: safeGroup,
-          icon: ICON_KEYS.has(task.icon) ? task.icon : "bookmark",
+          icon: ICON_KEYS.has(task.icon) ? task.icon : "sticker:star",
+          iconEdited: true,
           tone: TONE_KEYS.has(task.tone) ? task.tone : "gold",
           hidden: Boolean(task.hidden),
           custom: true,
@@ -797,6 +873,7 @@
       reset_hour: Number.isFinite(Number(rawSettings.reset_hour)) ? Number(rawSettings.reset_hour) : 5,
       reset_minute: Number.isFinite(Number(rawSettings.reset_minute)) ? Number(rawSettings.reset_minute) : 0,
       server_region: validRegion,
+      island_title: typeof rawSettings.island_title === "string" ? rawSettings.island_title.trim().slice(0, 64) : "",
     };
 
     const neighbors = normalizeNeighborsState(state.neighbors);
@@ -1408,8 +1485,18 @@
     return { done, total, ratio, complete: total > 0 && done === total };
   }
 
+  function updateHeroTitleUI() {
+    const customTitle = appState?.settings?.island_title?.trim() || "";
+    const shown = customTitle || DEFAULT_HERO_TITLE;
+    const h1 = document.getElementById("hero-title-text");
+    if (h1) h1.textContent = shown;
+    const inp = document.getElementById("input-island-title");
+    if (inp && document.activeElement !== inp) inp.value = customTitle;
+  }
+
   function updateSummaryUI(animateBump = false) {
     if (!appState) return;
+    updateHeroTitleUI();
     document.getElementById("streak-text").textContent = `Chuỗi ${appState.streak_days} ngày`;
     document.getElementById("streak-pill")?.classList.toggle("is-lit", appState.streak_days > 0);
 
@@ -1525,14 +1612,44 @@
     });
   }
 
+  function getStageIconKey(group) {
+    const stageMeta = STAGE_MAP.get(group.id);
+    if (!group.edited && !group.custom && stageMeta?.img) {
+      return findStickerKeyBySrc(stageMeta.img) || group.icon || "sticker:star";
+    }
+    return ICON_KEYS.has(group.icon) ? group.icon : defaultStageStickerKey(group.id);
+  }
+
+  function renderStageVisual(group, mode = "medallion") {
+    const key = getStageIconKey(group);
+    const stickerSrc = getStickerSrc(key);
+    const stageMeta = STAGE_MAP.get(group.id);
+    const imgSrc = stickerSrc || (!group.edited && !group.custom ? stageMeta?.img : null);
+    if (imgSrc) {
+      const sz = mode === "medallion" ? 44 : (mode === "ghost" ? 26 : 22);
+      return `<img src="${imgSrc}" alt="" width="${sz}" height="${sz}" decoding="async" />`;
+    }
+    const cls = mode === "medallion" ? "ico-md" : "ico-sm";
+    return renderIcon(key, cls);
+  }
+
   function getTaskVisual(task) {
     const preset = PRESET_MAP.get(task.id);
-    const img = !task.edited && preset?.img ? preset.img : (preset?.img && !task.icon ? preset.img : null);
-    return {
-      img: task.custom ? null : (preset?.img || img),
-      icon: ICON_KEYS.has(task.icon) ? task.icon : (preset?.icon || "bookmark"),
-      tone: TONE_KEYS.has(task.tone) ? task.tone : (preset?.tone || "gold"),
-    };
+    const tone = TONE_KEYS.has(task.tone) ? task.tone : (preset?.tone || "gold");
+    const stickerSrc = getStickerSrc(task.icon);
+    if (stickerSrc) {
+      return { img: stickerSrc, icon: task.icon, pickerKey: task.icon, tone };
+    }
+    if (task.custom || task.iconEdited) {
+      const key = ICON_KEYS.has(task.icon) ? task.icon : "sticker:star";
+      return { img: getStickerSrc(key), icon: key, pickerKey: key, tone };
+    }
+    if (preset?.img) {
+      const pickerKey = findStickerKeyBySrc(preset.img) || preset.icon || "sticker:star";
+      return { img: preset.img, icon: pickerKey, pickerKey, tone };
+    }
+    const fallback = ICON_KEYS.has(task.icon) ? task.icon : (preset?.icon || "sticker:star");
+    return { img: getStickerSrc(fallback), icon: fallback, pickerKey: fallback, tone };
   }
 
   function patchCardInPlace(task, animatePop = false) {
@@ -1725,6 +1842,11 @@
       const aff = st.affinity || 1;
       lvDot.textContent = `Lv.${aff}`;
       lvWrap.classList.toggle("is-high-lv", aff >= 4);
+    }
+    const nbMeta = NEIGHBOR_MAP.get(nbId);
+    const nameEl = card.querySelector(".neighbor-name");
+    if (nbMeta && nameEl) {
+      nameEl.textContent = getNeighborDisplayName(nbMeta);
     }
 
     if (actionField && !reducedMotion()) {
@@ -2052,7 +2174,7 @@
 
       const nameEl = document.createElement("span");
       nameEl.className = "neighbor-name";
-      nameEl.textContent = nb.name;
+      nameEl.textContent = getNeighborDisplayName(nb);
 
       const planetEl = document.createElement("span");
       planetEl.className = "neighbor-planet";
@@ -2278,15 +2400,12 @@
       stageRow.dataset.group = g.id;
       stageRow.dataset.flipId = `stage-${g.id}`;
 
-      // Left Medallion & Animated Progress Trail
+      // Left Medallion & Animated Progress Trail (Click to rename/change sticker, Drag to reorder stage)
       const rail = document.createElement("div");
       rail.className = "stage-rail";
-      rail.setAttribute("aria-hidden", "true");
-      const medallionVisual = stageMeta?.img
-        ? `<img src="${stageMeta.img}" alt="" width="44" height="44" />`
-        : renderIcon(g.icon, "ico-md");
+      const medallionVisual = renderStageVisual(g, "medallion");
       rail.innerHTML = `
-        <div class="stage-medallion">
+        <div class="stage-medallion" role="button" tabindex="0" aria-label="Đổi biểu tượng hoặc kéo đổi vị trí chặng ${g.label}" title="Bấm để đổi tên & biểu tượng · Kéo để đổi thứ tự chặng">
           <svg class="stage-medallion-ring" viewBox="0 0 88 88" aria-hidden="true">
             <circle cx="44" cy="44" r="40" fill="none" stroke-width="1.3" stroke-dasharray="3 6" />
           </svg>
@@ -2295,6 +2414,12 @@
         </div>
         <div class="stage-trail"><div class="stage-trail-fill"></div></div>
       `;
+      rail.querySelector(".stage-medallion")?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openGroupModal(g.id);
+        }
+      });
 
       const section = document.createElement("section");
       section.className = `task-section ${collapsedGroups.has(g.id) ? "is-collapsed" : ""}`;
@@ -2303,19 +2428,18 @@
       const head = document.createElement("div");
       head.className = "section-header";
 
-      const mobileBadgeVisual = stageMeta?.img
-        ? `<img src="${stageMeta.img}" alt="" width="22" height="22" />`
-        : renderIcon(g.icon, "ico-sm");
+      const mobileBadgeVisual = renderStageVisual(g, "mobile");
 
       const nbChatCount = activeNbs.filter((n) => appState.neighbors[n.id]?.chat).length;
       const nbGiftCount = activeNbs.filter((n) => appState.neighbors[n.id]?.gift).length;
       const allNbsDone = activeNbs.length > 0 && activeNbs.every((n) => isNeighborDone(appState.neighbors[n.id]));
+      const stepTagText = g.tag && g.tag.trim() ? `✦ ${g.tag.trim()}` : `✦ Chặng ${String(stageIdx + 1).padStart(2, "0")}`;
 
       head.innerHTML = `
         <div class="section-heading-group">
           <span class="section-mobile-badge" aria-hidden="true">${mobileBadgeVisual}</span>
-          <span class="stage-step-tag">✦ Chặng 0${stageIdx + 1}</span>
-          <h2 class="section-title"></h2>
+          <span class="stage-step-tag" data-custom-tag="${g.tag ? "true" : "false"}"></span>
+          <h2 class="section-title" title="Bấm đúp hoặc bấm nút bút để đổi tên chặng"></h2>
           ${isNeighborsStage ? `
             <div class="nb-legend-row">
               <span class="nb-legend-item"><i data-ui-icon="chat" class="ico-xs"></i><span id="nb-chat-summary">Đã trò chuyện ${nbChatCount}/${activeNbs.length}</span></span>
@@ -2342,7 +2466,11 @@
         </div>
       `;
 
-      head.querySelector(".section-title").textContent = g.label;
+      head.querySelector(".stage-step-tag").textContent = stepTagText;
+      const secTitleEl = head.querySelector(".section-title");
+      secTitleEl.textContent = g.label;
+      secTitleEl.addEventListener("dblclick", () => openGroupModal(g.id));
+      head.querySelector(".stage-step-tag")?.addEventListener("click", () => openGroupModal(g.id));
       const toggleBtn = head.querySelector(".section-toggle");
       toggleBtn.setAttribute("aria-label", `Thu gọn hoặc mở chặng ${g.label}`);
       toggleBtn.addEventListener("click", () => {
@@ -2398,7 +2526,9 @@
         body.appendChild(list);
       }
 
-      if (g.id === "phone" && fpDrawer) {
+      const fpCardTask = appState.tasks.find((t) => t.id === "daily_footprints_card");
+      const fpHostGroup = fpCardTask && !fpCardTask.hidden ? fpCardTask.group : "phone";
+      if (g.id === fpHostGroup && fpDrawer) {
         fpDrawer.hidden = false;
         body.appendChild(fpDrawer);
       }
@@ -2418,15 +2548,36 @@
     refreshIcons(container);
     updateSummaryUI(useFlip);
     updateTimers();
+    observeStageVisibility();
 
     if (flipState) {
       Flip.from(flipState, {
         duration: 0.36,
         ease: "power2.inOut",
+        scale: false,
         stagger: 0.012,
-        onEnter: (els) => gsap.fromTo(els, { scale: 0.9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.26, ease: "back.out(1.6)" }),
+        onEnter: (els) => gsap.fromTo(els, { scale: 0.92, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.26, ease: "back.out(1.6)" }),
       });
     }
+  }
+
+  function observeStageVisibility() {
+    if (stageVisibilityObserver) {
+      stageVisibilityObserver.disconnect();
+      stageVisibilityObserver = null;
+    }
+    if (typeof IntersectionObserver === "undefined") return;
+    stageVisibilityObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          entry.target.classList.toggle("is-offscreen", !entry.isIntersecting);
+        });
+      },
+      { rootMargin: "240px 0px" }
+    );
+    document.querySelectorAll("#checklist-container .journey-stage").forEach((el) => {
+      stageVisibilityObserver.observe(el);
+    });
   }
 
   function buildTaskCardElement(task) {
@@ -2470,8 +2621,9 @@
       const im = document.createElement("img");
       im.src = visual.img;
       im.alt = "";
-      im.width = 36;
-      im.height = 36;
+      im.width = 40;
+      im.height = 40;
+      im.decoding = "async";
       artEl.appendChild(im);
     } else {
       artEl = document.createElement("span");
@@ -2486,6 +2638,11 @@
     const titleEl = document.createElement("span");
     titleEl.className = "task-title";
     titleEl.textContent = task.title;
+    titleEl.title = "Bấm đúp hoặc bấm nút bút để sửa việc";
+    titleEl.addEventListener("dblclick", (e) => {
+      e.stopPropagation();
+      openTaskModal(task.id);
+    });
     if (task.cadence === "weekly") {
       const w = document.createElement("span");
       w.className = "cadence-chip";
@@ -2705,7 +2862,7 @@
         btn.setAttribute("aria-label", `${nb.name}: ${active ? "Đang theo dõi" : "Chưa gặp trên đảo"}`);
         btn.title = active ? `Bấm để ẩn ${nb.name}` : `Bấm để hiện ${nb.name}`;
         btn.innerHTML = `<img src="${nb.avatar}" alt="" width="40" height="40" /><span></span>`;
-        btn.querySelector("span").textContent = nb.name;
+        btn.querySelector("span").textContent = getNeighborDisplayName(nb);
         btn.addEventListener("click", () => {
           appState.neighbors[nb.id].active = !appState.neighbors[nb.id].active;
           window.PetitFX?.SFX.click();
@@ -2768,7 +2925,7 @@
     const st = appState?.neighbors?.[nbId];
     if (!nb || !st) return;
 
-    document.getElementById("nb-modal-name").textContent = nb.name;
+    document.getElementById("nb-modal-name").textContent = st.nickname ? `${st.nickname} (${nb.name})` : nb.name;
     const quoteEl = document.getElementById("nb-modal-quote");
     quoteEl.textContent = nb.quote || "";
     quoteEl.hidden = !nb.quote;
@@ -2898,6 +3055,9 @@
       })
     );
 
+    const nickInput = document.getElementById("nb-modal-nickname");
+    if (nickInput && document.activeElement !== nickInput) nickInput.value = st.nickname || "";
+
     const memoInput = document.getElementById("nb-modal-memo");
     if (document.activeElement !== memoInput) memoInput.value = st.memo || "";
 
@@ -2916,21 +3076,89 @@
   }
 
   // ===== Pickers & Group / Task Editors =====
+  function setPickerTab(picker, tabKind) {
+    if (!picker) return;
+    picker.dataset.activeTab = tabKind;
+    picker.querySelectorAll("[data-picker-tab]").forEach((tabBtn) => {
+      const active = tabBtn.dataset.pickerTab === tabKind;
+      tabBtn.classList.toggle("is-active", active);
+      tabBtn.setAttribute("aria-selected", String(active));
+    });
+    picker.querySelectorAll(".icon-choice").forEach((choice) => {
+      choice.hidden = choice.dataset.iconKind && choice.dataset.iconKind !== tabKind;
+    });
+  }
+
+  function ensureCustomChoiceButton(picker, dataUrl, label = "Ảnh sticker riêng") {
+    const options = picker?.querySelector(".icon-options");
+    if (!options || !isCustomImageIcon(dataUrl)) return null;
+    const existing = [...options.querySelectorAll(".icon-choice")].find((btn) => btn.dataset.choice === dataUrl);
+    if (existing) return existing;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "icon-choice";
+    btn.dataset.choice = dataUrl;
+    btn.dataset.iconKind = "sticker";
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+    btn.innerHTML = renderIcon(dataUrl, "picker-sticker");
+    options.prepend(btn);
+    return btn;
+  }
+
   function selectPickerOption(picker, key) {
-    const option = picker.querySelector(`[data-choice="${key}"]`) || picker.querySelector("[data-choice]");
+    if (!picker) return;
+    if (isCustomImageIcon(key)) ensureCustomChoiceButton(picker, key);
+    const allChoices = [...picker.querySelectorAll("[data-choice]")];
+    const option = allChoices.find((btn) => btn.dataset.choice === key) || allChoices[0];
     if (!option) return;
+    if (option.dataset.iconKind && picker.querySelector("[data-picker-tab]")) {
+      setPickerTab(picker, option.dataset.iconKind);
+    }
     picker.dataset.selected = option.dataset.choice;
-    picker.querySelectorAll("[data-choice]").forEach((button) => {
+    allChoices.forEach((button) => {
       button.setAttribute("aria-pressed", String(button === option));
     });
     const selection = picker.querySelector("output");
-    if (selection) selection.value = option.getAttribute("aria-label");
+    if (selection) selection.value = `Đang chọn: ${option.getAttribute("aria-label")}`;
   }
 
   function bindPicker(picker) {
     picker.addEventListener("click", (e) => {
+      const tabBtn = e.target.closest("[data-picker-tab]");
+      if (tabBtn) {
+        setPickerTab(picker, tabBtn.dataset.pickerTab);
+        window.PetitFX?.SFX.click();
+        return;
+      }
+      const uploadBtn = e.target.closest(".picker-upload-btn");
+      if (uploadBtn) {
+        picker.querySelector(".picker-upload-input")?.click();
+        return;
+      }
       const option = e.target.closest("[data-choice]");
-      if (option) selectPickerOption(picker, option.dataset.choice);
+      if (option) {
+        selectPickerOption(picker, option.dataset.choice);
+        window.PetitFX?.SFX.click();
+      }
+    });
+
+    const uploadInput = picker.querySelector(".picker-upload-input");
+    uploadInput?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, 88, 0.84, true);
+        ensureCustomChoiceButton(picker, dataUrl, `Ảnh riêng (${file.name.slice(0, 20)})`);
+        setPickerTab(picker, "sticker");
+        selectPickerOption(picker, dataUrl);
+        revealPickedIcon(picker.id);
+        window.PetitFX?.SFX.check();
+        showToast("Đã tải biểu tượng riêng.");
+      } catch (_) {
+        showToast("Không đọc được ảnh biểu tượng, hãy chọn ảnh khác.");
+      }
     });
   }
 
@@ -2939,9 +3167,11 @@
     for (const id of ["task-icon-picker", "group-icon-picker"]) {
       const picker = document.getElementById(id);
       picker.append(template.content.cloneNode(true));
-      picker.querySelector(".icon-options").innerHTML = ICON_LIST.map(({ key, label }) =>
-        `<button type="button" class="icon-choice" data-choice="${key}" aria-label="${label}" title="${label}">${renderIcon(key, "picker-icon")}</button>`
-      ).join("");
+      picker.querySelector(".icon-options").innerHTML = ICON_LIST.map(({ key, label, kind }) => {
+        const cls = kind === "sticker" ? "picker-sticker" : "picker-icon";
+        return `<button type="button" class="icon-choice" data-choice="${key}" data-icon-kind="${kind || "jigg"}" aria-label="${label}" title="${label}">${renderIcon(key, cls)}</button>`;
+      }).join("");
+      setPickerTab(picker, "sticker");
       bindPicker(picker);
     }
     const tones = document.getElementById("task-tones");
@@ -2954,8 +3184,13 @@
   function revealPickedIcon(id) {
     const options = document.querySelector(`#${id} .icon-options`);
     const selected = options?.querySelector('[aria-pressed="true"]');
-    if (options && selected) {
-      options.scrollTop = selected.offsetTop - options.clientHeight / 2 + selected.offsetHeight / 2;
+    if (!options || !selected) return;
+    const top = selected.offsetTop;
+    const bottom = top + selected.offsetHeight;
+    if (bottom <= options.clientHeight - 8) {
+      options.scrollTop = 0;
+    } else {
+      options.scrollTop = Math.max(0, top - options.clientHeight / 2 + selected.offsetHeight / 2);
     }
   }
 
@@ -2975,7 +3210,7 @@
     const current = appState.groups.find((g) => g.id === selectedNewGroup) || appState.groups[0];
     if (!current) return;
     selectedNewGroup = current.id;
-    val.innerHTML = `${renderIcon(current.icon, "ico-sm")}<span></span>`;
+    val.innerHTML = `${renderStageVisual(current, "mobile")}<span></span>`;
     val.querySelector("span").textContent = current.label;
   }
 
@@ -2993,7 +3228,7 @@
         opt.setAttribute("aria-selected", String(selected));
         const main = document.createElement("span");
         main.className = "pp-select-option-main";
-        main.innerHTML = renderIcon(group.icon, "ico-sm");
+        main.innerHTML = renderStageVisual(group, "mobile");
         const label = document.createElement("span");
         label.textContent = group.label;
         main.appendChild(label);
@@ -3004,13 +3239,30 @@
     setGroupDropdownOpen(false);
   }
 
+  function updateGroupOrderButtons() {
+    const orderRow = document.getElementById("group-order-row");
+    const upBtn = document.getElementById("btn-group-move-up");
+    const downBtn = document.getElementById("btn-group-move-down");
+    if (!orderRow || !upBtn || !downBtn) return;
+    const idx = editingGroupId ? appState.groups.findIndex((g) => g.id === editingGroupId) : -1;
+    if (idx < 0 || appState.groups.length < 2) {
+      orderRow.hidden = true;
+      return;
+    }
+    orderRow.hidden = false;
+    upBtn.disabled = idx === 0;
+    downBtn.disabled = idx >= appState.groups.length - 1;
+  }
+
   function openGroupModal(id) {
     const group = appState.groups.find((item) => item.id === id);
     editingGroupId = id;
-    document.getElementById("modal-group-title").textContent = group ? "Sửa chặng" : "Thêm chặng mới";
+    document.getElementById("modal-group-title").textContent = group ? "Sửa mục lớn (chặng)" : "Thêm chặng mới";
     document.getElementById("btn-save-group").textContent = group ? "Lưu thay đổi" : "Lưu chặng";
     const input = document.getElementById("input-group-label");
+    const tagInput = document.getElementById("input-group-tag");
     input.value = group?.label ?? "";
+    if (tagInput) tagInput.value = group?.tag ?? "";
     const remove = document.getElementById("btn-delete-group");
     const message = document.getElementById("group-delete-message");
     const protectedStage = group?.id === "neighbors_stage";
@@ -3021,9 +3273,11 @@
     remove.textContent = "Xóa chặng";
     message.hidden = !(lastGroup || protectedStage);
     message.textContent = protectedStage
-      ? "Chặng Hàng Xóm là chặng cố định của đảo."
+      ? "Chặng Hàng Xóm là chặng cố định của đảo (vẫn đổi tên, biểu tượng và thứ tự tự do)."
       : (lastGroup ? "Cần giữ lại ít nhất một chặng." : "");
-    selectPickerOption(document.getElementById("group-icon-picker"), group?.icon ?? "sprout");
+    updateGroupOrderButtons();
+    const initialIcon = group ? getStageIconKey(group) : "sticker:teapot";
+    selectPickerOption(document.getElementById("group-icon-picker"), initialIcon);
     openModal("modal-group");
     input.focus();
     revealPickedIcon("group-icon-picker");
@@ -3049,24 +3303,46 @@
       if (!document.getElementById("modal-customize").hidden) closeModal("modal-customize");
       openGroupModal(null);
     });
+    document.getElementById("btn-group-move-up")?.addEventListener("click", () => {
+      if (!editingGroupId) return;
+      const idx = appState.groups.findIndex((g) => g.id === editingGroupId);
+      if (idx > 0 && moveGroup(editingGroupId, appState.groups[idx - 1].id, true)) {
+        window.PetitFX?.SFX.step(3);
+        updateGroupOrderButtons();
+        showToast("Đã đưa chặng lên trên.");
+      }
+    });
+    document.getElementById("btn-group-move-down")?.addEventListener("click", () => {
+      if (!editingGroupId) return;
+      const idx = appState.groups.findIndex((g) => g.id === editingGroupId);
+      if (idx >= 0 && idx < appState.groups.length - 1 && moveGroup(editingGroupId, appState.groups[idx + 1].id, false)) {
+        window.PetitFX?.SFX.step(3);
+        updateGroupOrderButtons();
+        showToast("Đã đưa chặng xuống dưới.");
+      }
+    });
     document.getElementById("form-group").addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("input-group-label");
+      const tagInput = document.getElementById("input-group-tag");
       const label = input.value.trim();
+      const tag = (tagInput?.value || "").trim().slice(0, 20);
       if (!label) {
         input.value = "";
         input.focus();
         return;
       }
-      const icon = document.getElementById("group-icon-picker").dataset.selected || "sprout";
+      const icon = document.getElementById("group-icon-picker").dataset.selected || "sticker:teapot";
       if (editingGroupId) {
-        appState.groups = appState.groups.map((g) => (g.id === editingGroupId ? { ...g, label, icon } : g));
+        appState.groups = appState.groups.map((g) => (g.id === editingGroupId ? { ...g, label, tag, icon, edited: true } : g));
       } else {
-        appState.groups = [...appState.groups, { id: `group_${crypto.randomUUID()}`, label, icon, custom: true }];
+        appState.groups = [...appState.groups, { id: `group_${crypto.randomUUID()}`, label, tag, icon, edited: true, custom: true }];
       }
+      window.PetitFX?.SFX.check();
       closeModal("modal-group");
       persistState();
       renderFullList(true);
+      showToast(editingGroupId ? "Đã cập nhật chặng." : "Đã thêm chặng mới.");
     });
 
     document.getElementById("btn-delete-group").addEventListener("click", (e) => {
@@ -3126,105 +3402,164 @@
     return true;
   }
 
-  function findSectionDropTarget(y, sourceSection) {
-    const sections = [...document.querySelectorAll("#checklist-container .task-section")].filter((s) => s !== sourceSection);
-    if (!sections.length) return null;
-    for (const sec of sections) {
-      const r = sec.getBoundingClientRect();
-      if (y <= r.top + r.height / 2) {
-        return { section: sec, group: sec.dataset.group, before: true };
+  function refreshStageNumbersInDOM(container) {
+    [...container.querySelectorAll(".journey-stage")].forEach((row, idx) => {
+      const gid = row.dataset.group;
+      const g = appState.groups.find((item) => item.id === gid);
+      const tagEl = row.querySelector(".stage-step-tag");
+      if (tagEl && (!g?.tag || !g.tag.trim())) {
+        tagEl.textContent = `✦ Chặng ${String(idx + 1).padStart(2, "0")}`;
       }
-    }
-    const last = sections[sections.length - 1];
-    return { section: last, group: last.dataset.group, before: false };
+    });
   }
 
   function bindSectionDragAndDrop() {
     const container = document.getElementById("checklist-container");
     let sdrag = null;
-    let shint = null;
+    let lastSwapAt = 0;
 
-    function showSectionHint(next) {
-      if (shint?.section === next?.section && shint?.before === next?.before) return;
-      shint?.section?.removeAttribute("data-section-drop");
-      shint = next;
-      if (shint) shint.section.dataset.sectionDrop = shint.before ? "before" : "after";
-    }
-
-    function clearSectionDrag() {
+    function finishSectionDrag(commitDrop = false) {
       if (!sdrag) return;
-      showSectionHint(null);
-      sdrag.section.classList.remove("is-section-dragging");
-      sdrag.ghost?.remove();
-      document.body.classList.remove("is-dragging-card");
-      const { captureEl, pointer } = sdrag;
+      const { stageRow, section, ghost, captureEl, pointer, active, moved, fromMedallion, groupId } = sdrag;
       sdrag = null;
       if (captureEl?.hasPointerCapture?.(pointer)) captureEl.releasePointerCapture(pointer);
+      document.body.classList.remove("is-dragging-card");
+
+      if (!active) {
+        stageRow.classList.remove("is-section-dragging");
+        ghost?.remove();
+        if (commitDrop && fromMedallion) openGroupModal(groupId);
+        return;
+      }
+
+      const headerEl = section.querySelector(".section-header");
+      const finalize = () => {
+        stageRow.classList.remove("is-section-dragging");
+        ghost?.remove();
+        if (commitDrop && moved) {
+          const domOrder = [...container.querySelectorAll(".journey-stage")].map((r) => r.dataset.group);
+          const posMap = new Map(domOrder.map((id, i) => [id, i]));
+          let ptr = 0;
+          const reordered = domOrder.map((id) => appState.groups.find((g) => g.id === id)).filter(Boolean);
+          appState.groups = appState.groups.map((g) => (posMap.has(g.id) ? reordered[ptr++] : g));
+          refreshStageNumbersInDOM(container);
+          persistState();
+          layoutEpoch++;
+          if (hasScrollTrigger()) ScrollTrigger.refresh();
+          headerEl?.classList.remove("is-just-dropped");
+          void headerEl?.offsetWidth;
+          headerEl?.classList.add("is-just-dropped");
+          window.PetitFX?.SFX.step(4);
+          showToast("Đã đổi thứ tự chặng.");
+        }
+      };
+
+      if (ghost && headerEl && hasGsap() && !reducedMotion()) {
+        const targetRect = headerEl.getBoundingClientRect();
+        gsap.to(ghost, {
+          x: targetRect.left,
+          y: targetRect.top,
+          scale: 0.98,
+          autoAlpha: 0,
+          duration: 0.18,
+          ease: "power2.out",
+          onComplete: finalize,
+        });
+      } else {
+        finalize();
+      }
     }
 
     container.addEventListener("pointerdown", (e) => {
       if (sdrag || !e.isPrimary || e.button !== 0) return;
       const grip = e.target.closest(".section-grip");
-      if (!grip) return;
-      const section = grip.closest(".task-section");
-      if (!section || appState.groups.length < 2) return;
+      const medallion = !grip ? e.target.closest(".stage-medallion") : null;
+      const handle = grip || medallion;
+      if (!handle) return;
+      const stageRow = handle.closest(".journey-stage");
+      const section = stageRow?.querySelector(".task-section");
+      if (!stageRow || !section) return;
       const hRect = section.querySelector(".section-header").getBoundingClientRect();
       sdrag = {
-        captureEl: grip,
+        captureEl: handle,
+        fromMedallion: Boolean(medallion),
+        stageRow,
         section,
-        groupId: section.dataset.group,
+        groupId: stageRow.dataset.group,
         pointer: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
         x: e.clientX,
         y: e.clientY,
-        offsetX: Math.min(Math.max(e.clientX - hRect.left, 36), 300),
+        offsetX: medallion ? 24 : Math.min(Math.max(e.clientX - hRect.left, 36), 300),
         offsetY: 22,
-        width: Math.min(hRect.width, 420),
+        width: Math.min(Math.max(hRect.width, 240), 420),
         ghost: null,
         active: false,
+        moved: false,
       };
-      grip.setPointerCapture(e.pointerId);
+      handle.setPointerCapture(e.pointerId);
     });
 
     container.addEventListener("pointermove", (e) => {
       if (!sdrag || sdrag.pointer !== e.pointerId) return;
       if (!sdrag.active) {
-        if (Math.hypot(e.clientX - sdrag.startX, e.clientY - sdrag.startY) < 5) return;
+        if (Math.hypot(e.clientX - sdrag.startX, e.clientY - sdrag.startY) < 6) return;
+        if (container.querySelectorAll(".journey-stage").length < 2) return;
         sdrag.active = true;
         const g = appState.groups.find((item) => item.id === sdrag.groupId);
         const ghost = document.createElement("div");
         ghost.className = "section-drag-ghost";
         ghost.style.width = `${sdrag.width}px`;
-        ghost.innerHTML = `<span class="section-ghost-title"></span><span class="section-ghost-pill">Đổi vị trí chặng</span>`;
+        ghost.innerHTML = `<span class="section-ghost-ico">${g ? renderStageVisual(g, "ghost") : ""}</span><span class="section-ghost-title"></span><span class="section-ghost-pill">Kéo đổi chặng</span>`;
         ghost.querySelector(".section-ghost-title").textContent = g?.label || "";
         document.body.appendChild(ghost);
         sdrag.ghost = ghost;
-        sdrag.section.classList.add("is-section-dragging");
+        sdrag.stageRow.classList.add("is-section-dragging");
         document.body.classList.add("is-dragging-card");
       }
       sdrag.x = e.clientX;
       sdrag.y = e.clientY;
       if (sdrag.ghost) {
-        sdrag.ghost.style.transform = `translate3d(${sdrag.x - sdrag.offsetX}px, ${sdrag.y - sdrag.offsetY}px, 0)`;
+        sdrag.ghost.style.transform = `translate3d(${sdrag.x - sdrag.offsetX}px, ${sdrag.y - sdrag.offsetY}px, 0) rotate(1deg)`;
       }
-      showSectionHint(findSectionDropTarget(sdrag.y, sdrag.section));
+
+      const now = performance.now();
+      if (now - lastSwapAt < 130) return;
+      const siblings = [...container.querySelectorAll(".journey-stage")];
+      const curIdx = siblings.indexOf(sdrag.stageRow);
+      for (let i = 0; i < siblings.length; i++) {
+        const other = siblings[i];
+        if (other === sdrag.stageRow) continue;
+        const r = other.getBoundingClientRect();
+        const triggerBand = Math.min(84, r.height * 0.42);
+        const swapUp = i < curIdx && e.clientY < r.top + triggerBand;
+        const swapDown = i > curIdx && e.clientY > r.bottom - triggerBand;
+        if (swapUp || swapDown) {
+          const flipState = hasFlip() && !reducedMotion() ? Flip.getState(".journey-stage") : null;
+          if (swapUp) container.insertBefore(sdrag.stageRow, other);
+          else container.insertBefore(sdrag.stageRow, other.nextSibling);
+          sdrag.moved = true;
+          lastSwapAt = now;
+          layoutEpoch++;
+          refreshStageNumbersInDOM(container);
+          window.PetitFX?.SFX.step(2);
+          if (flipState) {
+            Flip.from(flipState, { duration: 0.3, ease: "power2.out", scale: false, simple: true, overwrite: true });
+          }
+          break;
+        }
+      }
     });
 
     container.addEventListener("pointerup", (e) => {
       if (!sdrag || sdrag.pointer !== e.pointerId) return;
       const wasActive = sdrag.active;
-      const target = wasActive ? findSectionDropTarget(e.clientY, sdrag.section) : null;
-      const groupId = sdrag.groupId;
-      clearSectionDrag();
-      if (wasActive) suppressSectionClickUntil = Date.now() + 200;
-      if (target && moveGroup(groupId, target.group, target.before)) {
-        window.PetitFX?.SFX.step(3);
-        showToast("Đã đổi thứ tự chặng.");
-      }
+      finishSectionDrag(true);
+      if (wasActive) suppressSectionClickUntil = Date.now() + 220;
     });
 
-    container.addEventListener("pointercancel", clearSectionDrag);
+    container.addEventListener("pointercancel", () => finishSectionDrag(false));
     container.addEventListener("keydown", (e) => {
       const grip = e.target.closest(".section-grip");
       if (!grip || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
@@ -3234,6 +3569,7 @@
       const idx = appState.groups.findIndex((g) => g.id === id);
       const neighbor = appState.groups[e.key === "ArrowUp" ? idx - 1 : idx + 1];
       if (neighbor && moveGroup(id, neighbor.id, e.key === "ArrowUp")) {
+        window.PetitFX?.SFX.step(3);
         container.querySelector(`.task-section[data-group="${id}"] .section-grip`)?.focus();
       }
     });
@@ -3258,42 +3594,103 @@
     return true;
   }
 
-  function findDropTarget(x, y, source) {
-    const element = document.elementFromPoint(x, y);
-    const section = element?.closest(".task-section");
-    if (!section) return null;
-    const card = element.closest(".task-card");
-    if (card === source) return null;
-    if (!card) return { section, card: null, group: section.dataset.group, anchor: null, before: false };
-    const rect = card.getBoundingClientRect();
-    const before = x < rect.left + rect.width / 2;
-    return { section, card, group: section.dataset.group, anchor: card.dataset.id, before };
+  function syncTasksFromLiveDOM(container, movedId, targetGroupId) {
+    const movedTask = appState.tasks.find((t) => t.id === movedId);
+    if (!movedTask) return false;
+    movedTask.group = targetGroupId;
+    movedTask.edited = true;
+
+    const visibleIdsInDom = [...container.querySelectorAll(".task-card")].map((el) => el.dataset.id);
+    const visibleSet = new Set(visibleIdsInDom);
+    const byId = new Map(appState.tasks.map((t) => [t.id, t]));
+    let ptr = 0;
+    appState.tasks = appState.tasks.map((t) => (visibleSet.has(t.id) ? byId.get(visibleIdsInDom[ptr++]) : t));
+    persistState();
+    updateSummaryUI(true);
+    return true;
+  }
+
+  function ensureSectionTaskList(section) {
+    let list = section.querySelector(".task-list");
+    if (!list) {
+      const body = section.querySelector(".stage-body");
+      if (!body) return null;
+      list = document.createElement("div");
+      list.className = "task-list";
+      list.id = `tasks-${section.dataset.group}`;
+      body.appendChild(list);
+    }
+    list.querySelector(".section-drop-zone")?.remove();
+    return list;
   }
 
   function bindDragAndDrop() {
     const container = document.getElementById("checklist-container");
     let drag = null;
-    let hint = null;
+    let lastSwapAt = 0;
 
-    function showTarget(next) {
-      if (hint?.card === next?.card && hint?.section === next?.section && hint?.before === next?.before) return;
-      hint?.card?.removeAttribute("data-drop-edge");
-      hint?.section.classList.remove("is-drop-target");
-      hint = next;
-      if (!hint) return;
-      hint.section.classList.toggle("is-drop-target", hint.section !== drag.card.closest(".task-section"));
-      if (hint.card) hint.card.dataset.dropEdge = hint.before ? "before" : "after";
+    function clearDropSectionHighlights() {
+      container.querySelectorAll(".task-section.is-drop-target").forEach((s) => s.classList.remove("is-drop-target"));
     }
 
-    function clearDrag() {
+    function finishTaskDrag(commitDrop = false) {
       if (!drag) return;
-      showTarget(null);
-      drag.card.classList.remove("is-dragging");
-      drag.ghost?.remove();
-      document.body.classList.remove("is-dragging-card");
-      const { captureEl, pointer } = drag;
+      const { card, ghost, captureEl, pointer, active, moved, originSection } = drag;
       drag = null;
+      clearDropSectionHighlights();
       if (captureEl?.hasPointerCapture?.(pointer)) captureEl.releasePointerCapture(pointer);
+      document.body.classList.remove("is-dragging-card");
+
+      if (!active) {
+        card.classList.remove("is-dragging");
+        ghost?.remove();
+        return;
+      }
+
+      const finalize = () => {
+        card.classList.remove("is-dragging");
+        ghost?.remove();
+        if (commitDrop && moved) {
+          const landedSection = card.closest(".task-section");
+          const targetGroup = landedSection?.dataset.group || originSection?.dataset.group || appState.groups[0].id;
+          if (originSection && originSection !== landedSection) {
+            const oldList = originSection.querySelector(".task-list");
+            if (oldList && !oldList.querySelector(".task-card")) {
+              if (originSection.dataset.group === "neighbors_stage") {
+                oldList.remove();
+              } else {
+                const drop = document.createElement("p");
+                drop.className = "section-drop-zone";
+                drop.textContent = "Chưa có việc nào hiển thị trong chặng này. Bấm Sửa danh sách hoặc kéo việc vào đây.";
+                oldList.appendChild(drop);
+              }
+            }
+          }
+          syncTasksFromLiveDOM(container, card.dataset.id, targetGroup);
+          layoutEpoch++;
+          card.classList.remove("is-just-dropped");
+          void card.offsetWidth;
+          card.classList.add("is-just-dropped");
+          animeStageShockwave(card);
+          window.PetitFX?.SFX.step(3);
+        }
+      };
+
+      if (ghost && hasGsap() && !reducedMotion()) {
+        const r = card.getBoundingClientRect();
+        gsap.to(ghost, {
+          x: r.left,
+          y: r.top,
+          rotation: 0,
+          scale: 1,
+          autoAlpha: 0,
+          duration: 0.17,
+          ease: "power3.out",
+          onComplete: finalize,
+        });
+      } else {
+        finalize();
+      }
     }
 
     container.addEventListener("pointerdown", (e) => {
@@ -3306,6 +3703,7 @@
       drag = {
         captureEl: grip,
         card,
+        originSection: card.closest(".task-section"),
         pointer: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
@@ -3317,6 +3715,7 @@
         height: rect.height,
         ghost: null,
         active: false,
+        moved: false,
       };
       grip.setPointerCapture(e.pointerId);
     });
@@ -3338,28 +3737,80 @@
       drag.x = e.clientX;
       drag.y = e.clientY;
       if (drag.ghost) {
-        drag.ghost.style.transform = `translate3d(${drag.x - drag.offsetX}px, ${drag.y - drag.offsetY}px, 0) rotate(1.5deg)`;
+        drag.ghost.style.transform = `translate3d(${drag.x - drag.offsetX}px, ${drag.y - drag.offsetY}px, 0) rotate(1.5deg) scale(1.02)`;
       }
-      showTarget(findDropTarget(drag.x, drag.y, drag.card));
+
+      const now = performance.now();
+      if (now - lastSwapAt < 95) return;
+      const hit = document.elementFromPoint(drag.x, drag.y);
+      const section = hit?.closest(".task-section");
+      if (!section || section.classList.contains("is-collapsed")) return;
+
+      clearDropSectionHighlights();
+      if (section !== drag.card.closest(".task-section")) {
+        section.classList.add("is-drop-target");
+      }
+
+      const overCard = hit?.closest(".task-card");
+      if (overCard && overCard !== drag.card) {
+        const rect = overCard.getBoundingClientRect();
+        const before = drag.x < rect.left + rect.width * 0.5 && drag.y < rect.bottom - 6;
+        const targetSibling = before ? overCard : overCard.nextSibling;
+        if (targetSibling !== drag.card && overCard.parentElement) {
+          const flipState = hasFlip() && !reducedMotion() ? Flip.getState(".task-card") : null;
+          overCard.parentElement.insertBefore(drag.card, targetSibling);
+          drag.moved = true;
+          lastSwapAt = now;
+          layoutEpoch++;
+          window.PetitFX?.SFX.click();
+          if (flipState) {
+            Flip.from(flipState, { duration: 0.24, ease: "power2.out", scale: false, simple: true, overwrite: true });
+          }
+        }
+      } else if (!overCard && section !== drag.card.closest(".task-section")) {
+        const list = ensureSectionTaskList(section);
+        if (list && !list.contains(drag.card)) {
+          const flipState = hasFlip() && !reducedMotion() ? Flip.getState(".task-card") : null;
+          list.appendChild(drag.card);
+          drag.moved = true;
+          lastSwapAt = now;
+          layoutEpoch++;
+          window.PetitFX?.SFX.click();
+          if (flipState) {
+            Flip.from(flipState, { duration: 0.24, ease: "power2.out", scale: false, simple: true, overwrite: true });
+          }
+        }
+      }
     });
 
     container.addEventListener("pointerup", (e) => {
       if (!drag || drag.pointer !== e.pointerId) return;
       const wasActive = drag.active;
-      const target = wasActive ? findDropTarget(e.clientX, e.clientY, drag.card) : null;
-      const id = drag.card.dataset.id;
-      clearDrag();
-      if (wasActive) suppressCardClickUntil = Date.now() + 180;
-      if (target && moveTask(id, target)) {
-        window.PetitFX?.SFX.click();
-      }
+      finishTaskDrag(true);
+      if (wasActive) suppressCardClickUntil = Date.now() + 200;
     });
 
-    container.addEventListener("pointercancel", clearDrag);
+    container.addEventListener("pointercancel", () => finishTaskDrag(false));
+    container.addEventListener("keydown", (e) => {
+      const grip = e.target.closest(".task-grip");
+      if (!grip || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      e.preventDefault();
+      const card = grip.closest(".task-card");
+      const id = card?.dataset.id;
+      if (!id) return;
+      const visibleTasks = [...container.querySelectorAll(".task-card")];
+      const idx = visibleTasks.indexOf(card);
+      const step = e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 1;
+      const targetCard = visibleTasks[idx + step];
+      if (targetCard && moveTask(id, { group: targetCard.closest(".task-section").dataset.group, anchor: targetCard.dataset.id, before: step < 0 })) {
+        window.PetitFX?.SFX.click();
+        container.querySelector(`.task-card[data-id="${id}"] .task-grip`)?.focus();
+      }
+    });
   }
 
   // ===== Custom Backgrounds & Ambience =====
-  function compressImageFile(file, maxWidth, quality = 0.9) {
+  function compressImageFile(file, maxWidth, quality = 0.82, forceReencode = true) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error("read failed"));
@@ -3368,11 +3819,11 @@
         const img = new Image();
         img.onerror = () => reject(new Error("decode failed"));
         img.onload = () => {
-          if (img.naturalWidth <= maxWidth && file.size <= 550 * 1024) {
+          if (!forceReencode && img.naturalWidth <= maxWidth && file.size <= 240 * 1024) {
             resolve(rawUrl);
             return;
           }
-          const scale = img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
+          const scale = Math.min(1, maxWidth / Math.max(img.naturalWidth, img.naturalHeight, 1));
           const w = Math.max(1, Math.round(img.naturalWidth * scale));
           const h = Math.max(1, Math.round(img.naturalHeight * scale));
           const canvas = document.createElement("canvas");
@@ -3383,7 +3834,7 @@
           ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, 0, 0, w, h);
           const webp = canvas.toDataURL("image/webp", quality);
-          resolve(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality));
+          resolve(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/png"));
         };
         img.src = rawUrl;
       };
@@ -3414,6 +3865,7 @@
 
     applyBgLayer("page-bg-layer", "page-bg-img", pageBg);
     applyBgLayer("hero-bg-layer", "hero-bg-img", heroBg);
+    document.getElementById("hero-banner")?.classList.toggle("has-hero-bg", Boolean(heroBg));
 
     const pThumb = document.getElementById("preview-page-bg");
     const pStatus = document.getElementById("status-page-bg");
@@ -3439,13 +3891,19 @@
         e.target.value = "";
         if (!file) return;
         try {
-          const dataUrl = await compressImageFile(file, maxW, 0.9);
-          localStorage.setItem(storageKey, dataUrl);
+          let dataUrl = await compressImageFile(file, maxW, 0.82, true);
+          try {
+            localStorage.setItem(storageKey, dataUrl);
+          } catch (quotaErr) {
+            dataUrl = await compressImageFile(file, Math.min(1080, maxW), 0.66, true);
+            localStorage.setItem(storageKey, dataUrl);
+          }
           applyCustomBackgrounds();
           window.PetitFX?.SFX.check();
           showToast(`Đã cập nhật ${label}.`);
-        } catch (_) {
-          showToast("Không đọc được tệp ảnh này, hãy chọn ảnh khác.");
+        } catch (err) {
+          const isQuota = err && (err.name === "QuotaExceededError" || String(err).includes("Quota"));
+          showToast(isQuota ? "Bộ nhớ trình duyệt đã đầy, hãy gỡ bớt một ảnh nền cũ." : "Không đọc được tệp ảnh này, hãy chọn ảnh khác.");
         }
       });
       document.getElementById(clearId)?.addEventListener("click", () => {
@@ -3455,8 +3913,8 @@
         showToast(`Đã gỡ ${label}.`);
       });
     };
-    wire("btn-pick-page-bg", "input-page-bg", "btn-clear-page-bg", PAGE_BG_KEY, 1920, "ảnh nền trang");
-    wire("btn-pick-hero-bg", "input-hero-bg", "btn-clear-hero-bg", HERO_BG_KEY, 1600, "ảnh đài quan sát");
+    wire("btn-pick-page-bg", "input-page-bg", "btn-clear-page-bg", PAGE_BG_KEY, 1600, "ảnh nền trang");
+    wire("btn-pick-hero-bg", "input-hero-bg", "btn-clear-hero-bg", HERO_BG_KEY, 1400, "ảnh đài quan sát");
   }
 
   function updateThemeUI() {
@@ -3665,6 +4123,23 @@
     });
   }
 
+  function updateTaskOrderButtons() {
+    const orderRow = document.getElementById("task-order-row");
+    const upBtn = document.getElementById("btn-task-move-up");
+    const downBtn = document.getElementById("btn-task-move-down");
+    if (!orderRow || !upBtn || !downBtn) return;
+    const task = editingTaskId ? appState?.tasks.find((x) => x.id === editingTaskId) : null;
+    if (!task) {
+      orderRow.hidden = true;
+      return;
+    }
+    const peers = appState.tasks.filter((t) => !t.hidden && t.group === task.group);
+    const idx = peers.findIndex((t) => t.id === task.id);
+    orderRow.hidden = peers.length < 2 || idx < 0;
+    upBtn.disabled = idx <= 0;
+    downBtn.disabled = idx >= peers.length - 1;
+  }
+
   function openTaskModal(taskId) {
     const form = document.getElementById("form-add-task");
     const modalTitle = document.getElementById("modal-add-title");
@@ -3695,9 +4170,10 @@
       setCadenceUI(activeFilter === "weekly" ? "weekly" : "daily");
     }
 
+    updateTaskOrderButtons();
     renderGroupPills();
-    const visual = task ? getTaskVisual(task) : { icon: "bookmark", tone: "gold" };
-    selectPickerOption(document.getElementById("task-icon-picker"), visual.icon);
+    const visual = task ? getTaskVisual(task) : { pickerKey: "sticker:star", tone: "gold" };
+    selectPickerOption(document.getElementById("task-icon-picker"), visual.pickerKey || visual.icon);
     selectPickerOption(document.getElementById("task-tones"), visual.tone);
     openModal("modal-add");
     document.getElementById("input-title").focus();
@@ -3884,7 +4360,8 @@
         title,
         note: "",
         group,
-        icon: "bookmark",
+        icon: "sticker:star",
+        iconEdited: true,
         tone: "gold",
         priority: false,
         cadence: "daily",
@@ -3942,12 +4419,59 @@
       renderFullList(false);
       showToast(st.active ? `Đã hiện ${nb.name} trên đảo.` : `Đã tạm ẩn ${nb.name} khỏi danh sách hằng ngày.`);
     });
+    document.getElementById("nb-modal-nickname")?.addEventListener("input", (e) => {
+      if (!inspectingNeighborId) return;
+      const st = appState.neighbors[inspectingNeighborId];
+      const nb = NEIGHBOR_MAP.get(inspectingNeighborId);
+      if (!st || !nb) return;
+      st.nickname = e.currentTarget.value.trim().slice(0, 32);
+      document.getElementById("nb-modal-name").textContent = st.nickname ? `${st.nickname} (${nb.name})` : nb.name;
+      patchNeighborCard(inspectingNeighborId);
+      persistState();
+    });
     document.getElementById("nb-modal-memo").addEventListener("input", (e) => {
       if (!inspectingNeighborId) return;
       const st = appState.neighbors[inspectingNeighborId];
       if (!st) return;
       st.memo = e.currentTarget.value.slice(0, 120);
       persistState();
+    });
+
+    document.getElementById("btn-task-move-up")?.addEventListener("click", () => {
+      const task = editingTaskId ? appState?.tasks.find((x) => x.id === editingTaskId) : null;
+      if (!task) return;
+      const peers = appState.tasks.filter((t) => !t.hidden && t.group === task.group);
+      const idx = peers.findIndex((t) => t.id === task.id);
+      if (idx > 0 && moveTask(task.id, { group: task.group, anchor: peers[idx - 1].id, before: true })) {
+        window.PetitFX?.SFX.click();
+        updateTaskOrderButtons();
+        showToast("Đã đưa việc lên trước.");
+      }
+    });
+    document.getElementById("btn-task-move-down")?.addEventListener("click", () => {
+      const task = editingTaskId ? appState?.tasks.find((x) => x.id === editingTaskId) : null;
+      if (!task) return;
+      const peers = appState.tasks.filter((t) => !t.hidden && t.group === task.group);
+      const idx = peers.findIndex((t) => t.id === task.id);
+      if (idx >= 0 && idx < peers.length - 1 && moveTask(task.id, { group: task.group, anchor: peers[idx + 1].id, before: false })) {
+        window.PetitFX?.SFX.click();
+        updateTaskOrderButtons();
+        showToast("Đã đưa việc ra sau.");
+      }
+    });
+
+    document.getElementById("btn-edit-hero-title")?.addEventListener("click", () => {
+      if (!appState) return;
+      const rh = appState.settings.reset_hour ?? 5;
+      const rm = appState.settings.reset_minute ?? 0;
+      renderResetDial(rh * 60 + rm);
+      updateHeroTitleUI();
+      openModal("modal-settings");
+      setTimeout(() => {
+        const inp = document.getElementById("input-island-title");
+        inp?.focus();
+        inp?.select();
+      }, 40);
     });
 
     bindGroupEditor();
@@ -4215,6 +4739,7 @@
           task.note = note;
           task.group = group;
           task.icon = icon;
+          task.iconEdited = true;
           task.tone = tone;
           task.priority = priority;
           task.cadence = selectedCadence;
@@ -4246,6 +4771,7 @@
         note,
         group,
         icon,
+        iconEdited: true,
         tone,
         priority,
         cadence: selectedCadence,
@@ -4266,17 +4792,22 @@
 
     document.getElementById("form-settings").addEventListener("submit", (e) => {
       e.preventDefault();
-      appState.settings.reset_hour = Math.floor(pendingResetMinutes / 60);
-      appState.settings.reset_minute = pendingResetMinutes % 60;
-      appState.settings.server_region = "custom";
+      const prevMins = (appState.settings.reset_hour ?? 5) * 60 + (appState.settings.reset_minute ?? 0);
+      const nextTitle = (document.getElementById("input-island-title")?.value || "").trim().slice(0, 64);
+      appState.settings.island_title = nextTitle;
+      if (pendingResetMinutes !== prevMins || appState.settings.server_region === "custom") {
+        appState.settings.reset_hour = Math.floor(pendingResetMinutes / 60);
+        appState.settings.reset_minute = pendingResetMinutes % 60;
+        appState.settings.server_region = "custom";
+      }
       ensureDailyReset(appState);
       persistState();
+      updateHeroTitleUI();
       updateServerRegionUI(true);
       updateTimers();
       closeModal("modal-settings");
-      const hh = String(appState.settings.reset_hour).padStart(2, "0");
-      const mm = String(appState.settings.reset_minute).padStart(2, "0");
-      showToast(`Đã đặt giờ sang ngày mới tự chỉnh: ${hh}:${mm}.`);
+      window.PetitFX?.SFX.check();
+      showToast("Đã lưu cài đặt sổ tay.");
     });
 
     document.querySelectorAll("[data-close]").forEach((btn) =>

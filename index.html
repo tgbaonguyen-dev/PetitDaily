@@ -17,7 +17,7 @@
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Be+Vietnam+Pro:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
   <script>try{if(localStorage.getItem("pp_theme")==="dark")document.documentElement.dataset.theme="dark";}catch(_){}</script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/Flip.min.js" defer></script>
@@ -139,14 +139,14 @@
   <div id="app" class="app-shell">
     <!-- Signature Hero: Living Starsea Observatory Diorama + Perforated Passport Ticket -->
     <section id="hero-banner" class="observatory-passport sky-day">
-      <div id="hero-bg-layer" class="hero-bg-layer" aria-hidden="true" hidden>
-        <img id="hero-bg-img" class="hero-bg-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" />
-        <div class="hero-bg-scrim"></div>
-      </div>
       <div id="winter-lights" class="winter-lights" aria-hidden="true" hidden></div>
 
       <!-- Left: Celestial Diorama Window -->
       <div class="diorama-pane">
+        <div id="hero-bg-layer" class="hero-bg-layer" aria-hidden="true" hidden>
+          <img id="hero-bg-img" class="hero-bg-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" />
+          <div class="hero-bg-scrim"></div>
+        </div>
         <div class="diorama-sky-fx" aria-hidden="true">
           <span class="sky-star s-1"></span>
           <span class="sky-star s-2"></span>
@@ -192,8 +192,13 @@
           </div>
 
           <div class="diorama-copy">
-            <h1>Checklist Hằng Ngày Petit Planet</h1>
-            <p class="diorama-sub">
+            <div class="diorama-heading-row">
+              <h1 id="hero-title-text">Checklist Hằng Ngày Petit Planet</h1>
+              <button id="btn-edit-hero-title" type="button" class="hero-rename-btn" aria-label="Đổi tên tiêu đề đài quan sát" title="Đổi tên tiêu đề sổ tay">
+                <i data-ui-icon="pencil" class="ico-xs"></i>
+              </button>
+            </div>
+            <p class="diorama-sub" id="hero-subtitle-text">
               Bốn chặng nối liền giúp bạn đi một vòng quanh đảo không sót việc. Đóng dấu xong tự làm mới khi sang ngày.
             </p>
             <div class="diorama-progress-pills">
@@ -443,10 +448,16 @@
         <div id="nb-affinity-track" class="nb-affinity-track" role="radiogroup" aria-label="Chọn cấp Độ Thân Thiết từ 1 đến 7"></div>
       </div>
 
-      <label class="field" for="nb-modal-memo">
-        <span class="field-label">Ghi chú quà tặng <span class="field-opt">(tùy chọn)</span></span>
-        <input id="nb-modal-memo" type="text" maxlength="120" autocomplete="off" placeholder="Ví dụ: Đang nấu Cơm Chiên Rau Củ để mai tặng" />
-      </label>
+      <div class="field-row">
+        <label class="field" for="nb-modal-nickname">
+          <span class="field-label">Tên gọi riêng <span class="field-opt">(tùy chọn)</span></span>
+          <input id="nb-modal-nickname" type="text" maxlength="32" autocomplete="off" placeholder="Để trống dùng tên gốc" />
+        </label>
+        <label class="field" for="nb-modal-memo">
+          <span class="field-label">Ghi chú quà tặng <span class="field-opt">(tùy chọn)</span></span>
+          <input id="nb-modal-memo" type="text" maxlength="120" autocomplete="off" placeholder="Ví dụ: Mai tặng Cơm Chiên" />
+        </label>
+      </div>
 
       <div class="modal-footer">
         <button id="btn-nb-toggle-active" type="button" class="gameta-btn gameta-btn-soft">Tạm ẩn khỏi đảo</button>
@@ -518,6 +529,13 @@
           </span>
           <span>Đánh dấu việc ưu tiên giữ chuỗi</span>
         </label>
+        <div id="task-order-row" class="order-step-bar" hidden>
+          <span class="field-label">Vị trí trong chặng</span>
+          <div class="order-step-btns">
+            <button id="btn-task-move-up" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Đưa lên trước</button>
+            <button id="btn-task-move-down" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Đưa ra sau</button>
+          </div>
+        </div>
         <div class="modal-footer">
           <button id="btn-delete-task" type="button" class="gameta-btn gameta-btn-danger-soft" hidden>
             <i data-ui-icon="trash-2" class="ico-xs"></i>
@@ -533,7 +551,15 @@
   </div>
 
   <template id="icon-picker-template">
-    <span class="field-label">Biểu tượng</span>
+    <div class="picker-head-row">
+      <span class="field-label">Biểu tượng</span>
+      <div class="picker-tabs" role="tablist" aria-label="Nhóm biểu tượng">
+        <button type="button" class="picker-tab is-active" data-picker-tab="sticker" role="tab" aria-selected="true">Nhãn dán Petit</button>
+        <button type="button" class="picker-tab" data-picker-tab="jigg" role="tab" aria-selected="false">Icon động</button>
+        <button type="button" class="picker-upload-btn" title="Tải ảnh sticker riêng từ máy">+ Tải ảnh</button>
+        <input type="file" class="picker-upload-input" accept="image/*" hidden />
+      </div>
+    </div>
     <div class="icon-options" role="group" aria-label="Chọn biểu tượng"></div>
     <output class="picker-selection" aria-live="polite"></output>
   </template>
@@ -548,11 +574,24 @@
         </button>
       </div>
       <form id="form-group" class="modal-form">
-        <label class="field" for="input-group-label">
-          <span class="field-label">Tên chặng</span>
-          <input id="input-group-label" type="text" maxlength="60" autocomplete="off" placeholder="Ví dụ: Ghé đảo bạn bè" required />
-        </label>
+        <div class="field-row">
+          <label class="field" for="input-group-label">
+            <span class="field-label">Tên mục lớn (chặng)</span>
+            <input id="input-group-label" type="text" maxlength="60" autocomplete="off" placeholder="Ví dụ: Ghé đảo bạn bè" required />
+          </label>
+          <label class="field" for="input-group-tag">
+            <span class="field-label">Nhãn chặng <span class="field-opt">(tùy chọn)</span></span>
+            <input id="input-group-tag" type="text" maxlength="20" autocomplete="off" placeholder="Mặc định: Chặng 01…" />
+          </label>
+        </div>
         <div id="group-icon-picker" class="field"></div>
+        <div id="group-order-row" class="order-step-bar" hidden>
+          <span class="field-label">Thứ tự chặng</span>
+          <div class="order-step-btns">
+            <button id="btn-group-move-up" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Đưa lên trên</button>
+            <button id="btn-group-move-down" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Đưa xuống dưới</button>
+          </div>
+        </div>
         <p id="group-delete-message" class="settings-hint" role="status" hidden></p>
         <div class="modal-footer">
           <button id="btn-delete-group" class="gameta-btn gameta-btn-danger-soft" type="button" hidden>Xóa chặng</button>
@@ -661,7 +700,11 @@
         </div>
 
         <div class="field custom-bg-box">
-          <span class="field-label">Ảnh nền tùy chỉnh</span>
+          <span class="field-label">Tên sổ tay &amp; Ảnh nền tùy chỉnh</span>
+          <label class="field" for="input-island-title">
+            <span class="field-opt">Tiêu đề đài quan sát (để trống dùng mặc định)</span>
+            <input id="input-island-title" type="text" maxlength="64" autocomplete="off" placeholder="Checklist Hằng Ngày Petit Planet" />
+          </label>
           <div class="custom-bg-row">
             <div class="custom-bg-info">
               <span id="preview-page-bg" class="custom-bg-thumb" aria-hidden="true"></span>
@@ -777,10 +820,10 @@
     </div>
   </div>
 
-  <script src="icons.js?v=10" defer></script>
-  <script src="card-presets.js?v=10" defer></script>
-  <script src="neighbors.js?v=10" defer></script>
-  <script src="fx.js?v=10" defer></script>
-  <script src="app.js?v=10" defer></script>
+  <script src="icons.js?v=11" defer></script>
+  <script src="card-presets.js?v=11" defer></script>
+  <script src="neighbors.js?v=11" defer></script>
+  <script src="fx.js?v=11" defer></script>
+  <script src="app.js?v=11" defer></script>
 </body>
 </html>

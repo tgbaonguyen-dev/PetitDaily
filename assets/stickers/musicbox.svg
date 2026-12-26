@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="mbBase" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e9d5ff"/><stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="mbDome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#93c5fd"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#fff8eb" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M15 36c0-13 7-23 17-23s17 10 17 23z" fill="#fff8eb"/>
+    <rect x="12" y="36" width="40" height="16" rx="5" fill="#fff8eb"/>
+    <path d="M52 44h5v-6" fill="none"/>
+  </g>
+  <path d="M52 44h5.5v-6.5" fill="none" stroke="#b45309" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="57.5" cy="36.5" r="2.4" fill="#fde047" stroke="#78350f" stroke-width="1.8"/>
+  <path d="M15 37c0-13 7-23 17-23s17 10 17 23z" fill="url(#mbDome)" stroke="#312e81" stroke-width="2.6"/>
+  <path d="M35 20c-5 1-8 6-6 11 2 4 7 6 11 4-5 1-8-3-8-7 0-4 1-6 3-8z" fill="#fef08a" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="24" cy="24" r="1.8" fill="#ffffff"/>
+  <rect x="12" y="36" width="40" height="16" rx="5" fill="url(#mbBase)" stroke="#3b0764" stroke-width="2.7"/>
+  <rect x="17" y="41" width="30" height="6" rx="3" fill="#fef3c7" stroke="#581c87" stroke-width="1.8"/>
+</svg>
