@@ -1,11 +1,14 @@
-const CACHE_NAME = "petit-planet-daily-v1";
+const CACHE_NAME = "petit-planet-daily-v12";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
-  "/styles.css",
-  "/icons.js",
-  "/fx.js",
-  "/app.js",
+  "/styles.css?v=12",
+  "/icons.js?v=12",
+  "/card-presets.js?v=12",
+  "/neighbors.js?v=12",
+  "/fx.js?v=12",
+  "/app.js?v=12",
+  "/assets/tasks/planet_build.webp",
   "/site.webmanifest",
   "/favicon.svg",
   "/favicon.ico",
@@ -39,7 +42,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
-  // Network-first for HTML/CSS/JS so updates appear immediately; cache fallback offline
   if (/\.(html|css|js|webmanifest)$/.test(url.pathname) || url.pathname === "/") {
     event.respondWith(
       fetch(req)
@@ -55,7 +57,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for icons and audio
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

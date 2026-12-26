@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="wmTower" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/><stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#fff8eb" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="22,55 26,25 38,25 42,55" fill="#fff8eb"/>
+    <polygon points="24,25 32,15 40,25" fill="#fff8eb"/>
+    <path d="M12 12l40 28M52 12L12 40" fill="none"/>
+  </g>
+  <polygon points="22,55 26,25 38,25 42,55" fill="url(#wmTower)" stroke="#5b3728" stroke-width="2.7" stroke-linejoin="round"/>
+  <rect x="29" y="43" width="6" height="12" rx="3" fill="#b45309" stroke="#5b3728" stroke-width="2.2"/>
+  <polygon points="23,25 32,14 41,25" fill="#fb7185" stroke="#5b3728" stroke-width="2.6" stroke-linejoin="round"/>
+  <g stroke="#5b3728" stroke-width="2.3" stroke-linejoin="round">
+    <polygon points="32,26 14,11 19,7 34,23" fill="#7dd3fc"/>
+    <polygon points="32,26 50,41 45,45 30,29" fill="#7dd3fc"/>
+    <polygon points="32,26 47,9 51,14 35,28" fill="#fef08a"/>
+    <polygon points="32,26 17,43 13,38 29,24" fill="#fef08a"/>
+  </g>
+  <circle cx="32" cy="26" r="4" fill="#f59e0b" stroke="#5b3728" stroke-width="2.3"/>
+</svg>

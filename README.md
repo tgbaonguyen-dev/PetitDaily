@@ -1,6 +1,6 @@
 # Petit Planet Daily Checklist
 
-Checklist nhiệm vụ hằng ngày cho **Petit Planet** (theo phong cách `gameta.gg`), tự reset theo giờ tùy chỉnh (mặc định `05:00`) và hỗ trợ đồng bộ đa thiết bị bằng **Mã đồng bộ** qua Upstash Redis trên Vercel. Không cần tạo tài khoản hay cấu hình OAuth.
+Checklist nhiệm vụ hằng ngày cho **Petit Planet** theo lộ trình **4 chặng chuẩn `gameta.gg`** (`Trên điện thoại` · `Trên hành tinh của bạn` · `Hàng Xóm của bạn` · `Nếu còn thời gian`), tích hợp **mặt 11 Hàng Xóm + 5 cư dân đảo**, **Sổ tay Quà Chuẩn Gu & Độ Thân Thiết (Lv. 1–7)**, chọn máy chủ (`Châu Á`, `Châu Âu`, `Châu Mỹ`, `TW, HK, MO`, `Tự chỉnh`) và đồng bộ đa thiết bị bằng **Mã đồng bộ** qua Upstash Redis trên Vercel. Không cần tạo tài khoản hay cấu hình OAuth.
 
 ## Deploy lên Vercel (2 bước)
 

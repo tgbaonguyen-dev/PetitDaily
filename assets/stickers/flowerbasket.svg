@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="fbWicker" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fcd34d"/><stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#fff8eb" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M18 32c0-13 6-20 14-20s14 7 14 20" fill="none"/>
+    <polygon points="12,33 52,33 46,53 18,53" fill="#fff8eb"/>
+    <circle cx="22" cy="28" r="7" fill="#fff8eb"/>
+    <circle cx="32" cy="25" r="8" fill="#fff8eb"/>
+    <circle cx="42" cy="28" r="7" fill="#fff8eb"/>
+  </g>
+  <path d="M18 32c0-13 6-20 14-20s14 7 14 20" fill="none" stroke="#92400e" stroke-width="3.8" stroke-linecap="round"/>
+  <circle cx="15" cy="30" r="5" fill="#86efac" stroke="#14532d" stroke-width="2"/>
+  <circle cx="49" cy="30" r="5" fill="#86efac" stroke="#14532d" stroke-width="2"/>
+  <circle cx="22" cy="28" r="6.8" fill="#fda4af" stroke="#881337" stroke-width="2.2"/>
+  <circle cx="22" cy="28" r="2.3" fill="#fef08a"/>
+  <circle cx="42" cy="28" r="6.8" fill="#c4b5fd" stroke="#4c1d95" stroke-width="2.2"/>
+  <circle cx="42" cy="28" r="2.3" fill="#fef08a"/>
+  <circle cx="32" cy="25" r="7.6" fill="#fef08a" stroke="#92400e" stroke-width="2.3"/>
+  <circle cx="32" cy="25" r="2.8" fill="#fb7185"/>
+  <polygon points="12,34 52,34 46,53 18,53" fill="url(#fbWicker)" stroke="#5b3728" stroke-width="2.7" stroke-linejoin="round"/>
+  <path d="M15 41h34M17 47h30M25 34l2 19M32 34v19M39 34l-2 19" stroke="#78350f" stroke-width="1.8" opacity="0.7"/>
+</svg>

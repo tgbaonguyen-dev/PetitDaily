@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="asBalloon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/><stop offset="50%" stop-color="#fda4af"/><stop offset="100%" stop-color="#93c5fd"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#fff8eb" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 8c-12 0-20 8-20 19 0 9 7 15 12 20h16c5-5 12-11 12-20 0-11-8-19-20-19z" fill="#fff8eb"/>
+    <rect x="25" y="49" width="14" height="9" rx="3" fill="#fff8eb"/>
+  </g>
+  <line x1="26" y1="45" x2="27" y2="50" stroke="#5b3728" stroke-width="2.2"/>
+  <line x1="38" y1="45" x2="37" y2="50" stroke="#5b3728" stroke-width="2.2"/>
+  <path d="M32 8c-12 0-20 8-20 19 0 9 7 15 12 20h16c5-5 12-11 12-20 0-11-8-19-20-19z" fill="url(#asBalloon)" stroke="#4c1d95" stroke-width="2.7" stroke-linejoin="round"/>
+  <path d="M32 8c-6 0-10 8-10 19 0 8 3 15 6 20h8c3-5 6-12 6-20 0-11-4-19-10-19z" fill="#fffbeb" opacity="0.55"/>
+  <path d="M13.5 25h37" stroke="#4c1d95" stroke-width="2" stroke-dasharray="3 3" opacity="0.55"/>
+  <rect x="25" y="49" width="14" height="9" rx="2.8" fill="#d97706" stroke="#451a03" stroke-width="2.5"/>
+</svg>

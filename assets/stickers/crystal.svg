@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="crMain" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a5f3fc"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="crSide" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbcfe8"/><stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#fff8eb" stroke-width="7" stroke-linejoin="round">
+    <polygon points="32,8 43,20 39,50 25,50 21,20" fill="#fff8eb"/>
+    <polygon points="15,24 24,29 24,50 13,46 10,33" fill="#fff8eb"/>
+    <polygon points="49,23 54,33 50,47 40,50 40,29" fill="#fff8eb"/>
+    <ellipse cx="32" cy="51" rx="21" ry="5" fill="#fff8eb"/>
+  </g>
+  <polygon points="15,24 24,29 24,50 13,46 10,33" fill="url(#crSide)" stroke="#1e1b4b" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="49,23 54,33 50,47 40,50 40,29" fill="url(#crSide)" stroke="#1e1b4b" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="32,8 43,20 39,50 25,50 21,20" fill="url(#crMain)" stroke="#1e1b4b" stroke-width="2.7" stroke-linejoin="round"/>
+  <polyline points="32,8 32,50" stroke="#e0f2fe" stroke-width="2" opacity="0.8"/>
+  <polyline points="21,20 32,26 43,20" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.8"/>
+  <ellipse cx="32" cy="51" rx="21" ry="4.8" fill="#fde68a" stroke="#1e1b4b" stroke-width="2.5"/>
+</svg>
