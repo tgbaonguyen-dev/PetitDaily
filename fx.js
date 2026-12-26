@@ -42,6 +42,7 @@
       setEnabled(val) {
         enabled = Boolean(val);
         localStorage.setItem("pp_sound_enabled", String(enabled));
+        window.PetitJigg?.setVolume(enabled ? 0.7 : 0);
         if (enabled) this.click();
       },
       toggle() {
@@ -233,10 +234,18 @@
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const PALETTES = {
-      stamp: ["#38bdf8", "#6366f1", "#10b981", "#fbbf24", "#c084fc", "#ffffff"],
-      heart: ["#f43f5e", "#fb7185", "#fda4af", "#fbbf24", "#e879f9", "#ffffff"],
-      chat:  ["#10b981", "#34d399", "#38bdf8", "#818cf8", "#fde68a", "#ffffff"],
-      winter: ["#ffffff", "#bae6fd", "#7dd3fc", "#fde68a", "#fda4af"],
+      stamp:    ["#38bdf8", "#6366f1", "#10b981", "#fbbf24", "#c084fc", "#ffffff"],
+      heart:    ["#f43f5e", "#fb7185", "#fda4af", "#fbbf24", "#e879f9", "#ffffff"],
+      chat:     ["#10b981", "#34d399", "#38bdf8", "#818cf8", "#fde68a", "#ffffff"],
+      winter:   ["#ffffff", "#bae6fd", "#7dd3fc", "#fde68a", "#fda4af"],
+      cryo:     ["#7dd3fc", "#38bdf8", "#bae6fd", "#93c5fd", "#ffffff"],
+      pyro:     ["#fb7185", "#f97316", "#fdba74", "#fda4af", "#fde68a"],
+      geo:      ["#fbbf24", "#f59e0b", "#fde68a", "#eab308", "#fffbeb"],
+      dendro:   ["#34d399", "#10b981", "#6ee7b7", "#a7f3d0", "#fde68a"],
+      electro:  ["#a78bfa", "#8b5cf6", "#c4b5fd", "#e879f9", "#f5d0fe"],
+      anemo:    ["#f472b6", "#ec4899", "#fbcfe8", "#67e8f9", "#ffffff"],
+      abyss:    ["#818cf8", "#6366f1", "#fbbf24", "#38bdf8", "#e0e7ff"],
+      celestia: ["#fde68a", "#f472b6", "#38bdf8", "#c084fc", "#ffffff"],
     };
 
     function isDarkTheme() {
@@ -564,7 +573,19 @@
       const count = typeof opts === "number" ? opts : (opts?.count ?? 20);
       const theme = typeof opts === "object" && opts?.theme ? opts.theme : (winter ? "winter" : "stamp");
       const palette = PALETTES[theme] || PALETTES.stamp;
-      const ringColor = theme === "heart" ? "#fb7185" : theme === "chat" ? "#34d399" : "#38bdf8";
+      const RING_COLORS = {
+        heart: "#fb7185",
+        chat: "#34d399",
+        cryo: "#38bdf8",
+        pyro: "#fb7185",
+        geo: "#f59e0b",
+        dendro: "#10b981",
+        electro: "#a78bfa",
+        anemo: "#f472b6",
+        abyss: "#818cf8",
+        celestia: "#fbbf24",
+      };
+      const ringColor = RING_COLORS[theme] || "#38bdf8";
 
       // Expanding circle + rotating astral diamond shockwave
       particles.push({

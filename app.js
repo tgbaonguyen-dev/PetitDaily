@@ -319,11 +319,16 @@
         { xPercent: 240, opacity: 0, duration: 0.68, ease: "power2.out", overwrite: true }
       );
     }
-    const svgPath = buttonEl.querySelector("svg path");
-    if (svgPath) {
-      gsap.fromTo(svgPath, { scale: 0.4, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.28, ease: "back.out(2.2)" });
+    const jiggBtn = buttonEl.querySelector("jigg-icon");
+    if (jiggBtn?.play) jiggBtn.play();
+    else {
+      const svgPath = buttonEl.querySelector("svg path");
+      if (svgPath) {
+        gsap.fromTo(svgPath, { scale: 0.4, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.28, ease: "back.out(2.2)" });
+      }
     }
     if (artEl) {
+      artEl.querySelector?.("jigg-icon")?.play?.();
       gsap.fromTo(
         artEl,
         { y: -7, scale: 1.16, rotation: -7 },
@@ -555,6 +560,19 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
+  const CARD_THEMES = Object.freeze([
+    { key: "auto",     label: "Mặc định",   fill: "" },
+    { key: "cryo",     label: "Băng Tuyết", fill: "linear-gradient(135deg, #bae6fd, #3b82f6)" },
+    { key: "pyro",     label: "Hỏa Đào",    fill: "linear-gradient(135deg, #fecdd3, #f97316)" },
+    { key: "geo",      label: "Hoàng Kim",  fill: "linear-gradient(135deg, #fef08a, #d97706)" },
+    { key: "dendro",   label: "Ngọc Lục",   fill: "linear-gradient(135deg, #a7f3d0, #059669)" },
+    { key: "electro",  label: "Tử Lôi",     fill: "linear-gradient(135deg, #ddd6fe, #7c3aed)" },
+    { key: "anemo",    label: "Anh Đào",    fill: "linear-gradient(135deg, #fbcfe8, #db2777)" },
+    { key: "abyss",    label: "Ngân Hà",    fill: "linear-gradient(135deg, #312e81, #fbbf24)" },
+    { key: "celestia", label: "Thiên Lý",   fill: "linear-gradient(135deg, #e0f2fe, #f472b6, #fde68a)" },
+  ]);
+  const CARD_THEME_KEYS = new Set(CARD_THEMES.map((t) => t.key));
+
   function createDefaultNeighborsState() {
     const map = {};
     NEIGHBORS.forEach((n) => {
@@ -564,6 +582,7 @@
         gift: false,
         affinity: 1,
         memo: "",
+        cardTheme: "auto",
       };
     });
     return map;
@@ -582,6 +601,7 @@
         gift: Boolean(entry.gift),
         affinity: Number.isFinite(aff) ? Math.min(7, Math.max(1, Math.round(aff))) : 1,
         memo: typeof entry.memo === "string" ? entry.memo.slice(0, 120) : "",
+        cardTheme: CARD_THEME_KEYS.has(entry.cardTheme) ? entry.cardTheme : "auto",
       };
     });
     return fresh;
@@ -1502,8 +1522,84 @@
       starBtn.classList.toggle("is-starred", Boolean(task.priority));
       starBtn.title = task.priority ? "Bỏ ưu tiên" : "Đánh dấu ưu tiên";
       starBtn.setAttribute("aria-label", starBtn.title);
+      const starJigg = starBtn.querySelector("jigg-icon");
+      if (starJigg) starJigg.setAttribute("variant", task.priority ? "solid" : "duotone");
     }
     return true;
+  }
+
+  function resolveNeighborCardElem(nbId, st) {
+    const custom = st?.cardTheme;
+    if (custom && custom !== "auto" && CARD_THEME_KEYS.has(custom)) return custom;
+    return NEIGHBOR_ELEM_MAP[nbId] || "cryo";
+  }
+
+  function closeAllCardThemePopovers(exceptCard = null) {
+    document.querySelectorAll(".neighbor-card.is-picking-theme").forEach((card) => {
+      if (card === exceptCard) return;
+      card.classList.remove("is-picking-theme");
+      const pop = card.querySelector(".nb-theme-popover");
+      const btn = card.querySelector(".nb-theme-trigger");
+      if (pop) pop.hidden = true;
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function setNeighborCardTheme(nbId, themeKey, evt = null) {
+    const st = appState?.neighbors?.[nbId];
+    const nb = NEIGHBOR_MAP.get(nbId);
+    if (!st || !nb || !CARD_THEME_KEYS.has(themeKey)) return;
+    st.cardTheme = themeKey;
+    persistState();
+    patchNeighborCard(nbId);
+    if (inspectingNeighborId === nbId && !document.getElementById("modal-neighbor")?.hidden) {
+      renderNeighborModalContent(nbId);
+    }
+
+    const card = document.querySelector(`.neighbor-card[data-neighbor="${nbId}"]`);
+    const resolvedElem = resolveNeighborCardElem(nbId, st);
+    const themeMeta = CARD_THEMES.find((t) => t.key === themeKey) || CARD_THEMES[0];
+    window.PetitFX?.SFX.step(5);
+
+    if (card && !reducedMotion()) {
+      const r = evt?.currentTarget?.getBoundingClientRect?.() || card.getBoundingClientRect();
+      window.PetitFX?.CanvasFX.burst(r.left + r.width / 2, r.top + r.height / 2, {
+        count: 20,
+        theme: resolvedElem,
+      });
+      if (hasGsap()) {
+        const shimmer = card.querySelector(".ticket-shimmer");
+        const avatarImg = card.querySelector(".nb-chibi-stage img");
+        if (shimmer) {
+          gsap.fromTo(
+            shimmer,
+            { xPercent: -140, opacity: 0.95 },
+            { xPercent: 240, opacity: 0, duration: 0.65, ease: "power2.out", overwrite: true }
+          );
+        }
+        if (avatarImg) {
+          gsap.fromTo(
+            avatarImg,
+            { y: -8, scale: 1.14 },
+            { y: 0, scale: 1, duration: 0.42, ease: "back.out(2.2)", overwrite: "auto" }
+          );
+        }
+      }
+      if (hasAnime()) {
+        const crown = card.querySelector(".nb-star-crown-svg");
+        if (crown) {
+          window.anime.animate(crown, {
+            rotate: "+=180deg",
+            scale: [1, 1.3, 1],
+            duration: 580,
+            ease: window.anime.createSpring ? window.anime.createSpring({ stiffness: 280, damping: 14 }) : "outBack",
+          });
+        }
+        animeStageShockwave(card);
+      }
+    }
+    if (card) closeAllCardThemePopovers();
+    showToast(`${nb.name} · Giao diện thẻ: ${themeMeta.label}`);
   }
 
   function patchNeighborCard(nbId, actionField = null) {
@@ -1514,11 +1610,25 @@
     const wasComplete = card.classList.contains("is-nb-complete");
     card.classList.toggle("is-nb-complete", bothDone);
 
+    const elem = resolveNeighborCardElem(nbId, st);
+    const chosenKey = st.cardTheme || "auto";
+    card.dataset.elem = elem;
+    card.dataset.customTheme = String(chosenKey !== "auto");
+    card.querySelectorAll(".nb-theme-gem").forEach((gem) => {
+      gem.setAttribute("aria-checked", String(gem.dataset.themeChoice === chosenKey));
+    });
+
     const chatBtn = card.querySelector(".nb-stamp-btn.is-chat");
     const giftBtn = card.querySelector(".nb-stamp-btn.is-gift");
     const avatarImg = card.querySelector(".nb-chibi-stage img");
-    if (chatBtn) chatBtn.setAttribute("aria-pressed", String(Boolean(st.chat)));
-    if (giftBtn) giftBtn.setAttribute("aria-pressed", String(Boolean(st.gift)));
+    if (chatBtn) {
+      chatBtn.setAttribute("aria-pressed", String(Boolean(st.chat)));
+      chatBtn.querySelector("jigg-icon")?.setAttribute("variant", st.chat ? "solid" : "duotone");
+    }
+    if (giftBtn) {
+      giftBtn.setAttribute("aria-pressed", String(Boolean(st.gift)));
+      giftBtn.querySelector("jigg-icon")?.setAttribute("variant", st.gift ? "solid" : "duotone");
+    }
 
     const heartBadge = card.querySelector(".nb-done-heart");
     if (heartBadge) heartBadge.hidden = !bothDone;
@@ -1632,19 +1742,21 @@
     grid.className = "neighbor-grid";
 
     visibleNbs.forEach((nb, idx) => {
-      const st = appState.neighbors[nb.id] || { active: true, chat: false, gift: false, affinity: 1 };
+      const st = appState.neighbors[nb.id] || { active: true, chat: false, gift: false, affinity: 1, cardTheme: "auto" };
       const bothDone = isNeighborDone(st);
       const bdayStatus = getBirthdayStatus(nb.birthday);
       const isTodayBday = bdayStatus === "Sinh nhật hôm nay";
       const catalogIdx = Math.max(0, NEIGHBORS.findIndex((x) => x.id === nb.id)) + 1;
       const serialCode = `#${String(catalogIdx).padStart(2, "0")}`;
       const aff = st.affinity || 1;
-      const elem = NEIGHBOR_ELEM_MAP[nb.id] || "cryo";
+      const chosenTheme = st.cardTheme || "auto";
+      const elem = resolveNeighborCardElem(nb.id, st);
 
       const tile = document.createElement("article");
       tile.className = `neighbor-card ${bothDone ? "is-nb-complete" : ""}`;
       tile.dataset.neighbor = nb.id;
       tile.dataset.elem = elem;
+      tile.dataset.customTheme = String(chosenTheme !== "auto");
       tile.dataset.flipId = `nb-${nb.id}`;
       tile.style.setProperty("--float-delay", `${-(idx * 0.37).toFixed(2)}s`);
 
@@ -1661,6 +1773,19 @@
       gothicBg.setAttribute("aria-hidden", "true");
       gothicBg.innerHTML = GOTHIC_ARCHES_SVG;
 
+      // Live Rising Elemental Stardust Motes
+      const sparks = document.createElement("span");
+      sparks.className = "nb-elem-sparks";
+      sparks.setAttribute("aria-hidden", "true");
+      sparks.innerHTML = [
+        { x: "18%", dx: "7px", delay: "-0.3s" },
+        { x: "42%", dx: "-6px", delay: "-1.6s" },
+        { x: "66%", dx: "8px", delay: "-2.5s" },
+        { x: "82%", dx: "-5px", delay: "-1.0s" },
+      ]
+        .map((s) => `<i class="nb-spark" style="--sp-x:${s.x};--sp-dx:${s.dx};--sp-delay:${s.delay}">${STAR_SVG}</i>`)
+        .join("");
+
       const foil = document.createElement("span");
       foil.className = "holo-foil";
       foil.setAttribute("aria-hidden", "true");
@@ -1673,13 +1798,8 @@
       frame.className = "astral-frame is-drip-frame";
       frame.setAttribute("aria-hidden", "true");
 
-      const faceBtn = document.createElement("button");
-      faceBtn.type = "button";
-      faceBtn.className = "neighbor-face-btn";
-      faceBtn.setAttribute("aria-label", `Xem quà yêu thích và hồ sơ ${nb.name}`);
-      faceBtn.title = `${nb.name} · Chạm để mở Sổ tay Quà Chuẩn Gu`;
-
-      const topBar = document.createElement("span");
+      // Zone 1: Top Celestial Crest Bar (Sibling above faceBtn so Palette Button is valid non-nested HTML)
+      const topBar = document.createElement("div");
       topBar.className = "nb-drip-crest";
 
       const serialEl = document.createElement("span");
@@ -1688,6 +1808,15 @@
 
       const rightBadges = document.createElement("span");
       rightBadges.className = "nb-head-badges";
+
+      const themeBtn = document.createElement("button");
+      themeBtn.type = "button";
+      themeBtn.className = "nb-theme-trigger";
+      themeBtn.setAttribute("aria-label", `Đổi giao diện màu thẻ ${nb.name}`);
+      themeBtn.setAttribute("aria-expanded", "false");
+      themeBtn.title = `Đổi giao diện thẻ ${nb.name}`;
+      themeBtn.innerHTML = `<i data-ui-icon="palette" class="ico-xs"></i>`;
+
       if (isTodayBday) {
         const bday = document.createElement("span");
         bday.className = "nb-bday-badge";
@@ -1698,12 +1827,59 @@
       const lvDot = document.createElement("span");
       lvDot.className = `nb-lv-dot ${aff >= 4 ? "is-high-lv" : ""}`;
       lvDot.innerHTML = `${STAR_SVG}<span class="nb-lv-text">Lv.${aff}</span>`;
-      rightBadges.appendChild(lvDot);
+      rightBadges.append(themeBtn, lvDot);
       topBar.append(serialEl, rightBadges);
+
+      // Floating Per-Card Elemental Jewel Tray
+      const themePop = document.createElement("div");
+      themePop.className = "nb-theme-popover";
+      themePop.setAttribute("role", "radiogroup");
+      themePop.setAttribute("aria-label", `Chọn giao diện thẻ ${nb.name}`);
+      themePop.hidden = true;
+      CARD_THEMES.forEach((th) => {
+        const gem = document.createElement("button");
+        gem.type = "button";
+        gem.role = "radio";
+        gem.dataset.themeChoice = th.key;
+        gem.className = `nb-theme-gem ${th.key === "auto" ? "is-auto-gem" : ""}`;
+        if (th.fill) gem.style.setProperty("--gem-fill", th.fill);
+        gem.setAttribute("aria-label", `${nb.name}: ${th.label}`);
+        gem.setAttribute("aria-checked", String(chosenTheme === th.key));
+        gem.title = `Theme: ${th.label}`;
+        gem.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setNeighborCardTheme(nb.id, th.key, e);
+        });
+        themePop.appendChild(gem);
+      });
+
+      themeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = themePop.hidden;
+        closeAllCardThemePopovers(tile);
+        tile.classList.toggle("is-picking-theme", willOpen);
+        themePop.hidden = !willOpen;
+        themeBtn.setAttribute("aria-expanded", String(willOpen));
+        themeBtn.querySelector("jigg-icon")?.play?.();
+        if (willOpen && hasGsap() && !reducedMotion()) {
+          gsap.fromTo(
+            themePop,
+            { y: -6, scale: 0.92, autoAlpha: 0 },
+            { y: 0, scale: 1, autoAlpha: 1, duration: 0.22, ease: "back.out(1.9)" }
+          );
+        }
+      });
+
+      const faceBtn = document.createElement("button");
+      faceBtn.type = "button";
+      faceBtn.className = "neighbor-face-btn";
+      faceBtn.setAttribute("aria-label", `Xem quà yêu thích và hồ sơ ${nb.name}`);
+      faceBtn.title = `${nb.name} · Chạm để mở Sổ tay Quà Chuẩn Gu`;
 
       const avWrap = document.createElement("span");
       avWrap.className = "nb-mandala-stage";
       avWrap.innerHTML = `
+        <span class="nb-aura-glow" aria-hidden="true"></span>
         <svg class="nb-star-crown-svg" viewBox="0 0 44 44" aria-hidden="true">
           <path d="M22 1L27.2 16.8L43 22L27.2 27.2L22 43L16.8 27.2L1 22L16.8 16.8Z" class="nb-crown-outer" />
           <path d="M22 8L25.2 18.8L36 22L25.2 25.2L22 36L18.8 25.2L8 22L18.8 18.8Z" class="nb-crown-inner" />
@@ -1714,6 +1890,10 @@
           <circle cx="56" cy="56" r="42" class="nb-mandala-ring-fine" />
           ${MANDALA_ROSETTES_SVG}
           <circle cx="56" cy="56" r="22.5" class="nb-mandala-core" />
+        </svg>
+        <svg class="nb-mandala-inner-svg" viewBox="0 0 72 72" aria-hidden="true">
+          <circle cx="36" cy="36" r="28" fill="none" stroke-width="0.9" stroke-dasharray="4 3" />
+          <path d="M36 5L39 33L67 36L39 39L36 67L33 39L5 36L33 33Z" fill="none" stroke-width="0.7" />
         </svg>
       `;
 
@@ -1774,8 +1954,11 @@
         giftStrip.appendChild(roleTag);
       }
 
-      faceBtn.append(topBar, avWrap, titleGroup, giftStrip);
-      faceBtn.addEventListener("click", () => openNeighborModal(nb.id));
+      faceBtn.append(avWrap, titleGroup, giftStrip);
+      faceBtn.addEventListener("click", () => {
+        closeAllCardThemePopovers();
+        openNeighborModal(nb.id);
+      });
 
       const stamps = document.createElement("div");
       stamps.className = "neighbor-stamps";
@@ -1786,7 +1969,7 @@
       chatBtn.setAttribute("aria-label", `${nb.name}: Đã trò chuyện`);
       chatBtn.setAttribute("aria-pressed", String(Boolean(st.chat)));
       chatBtn.title = `${nb.name}: Đã trò chuyện`;
-      chatBtn.innerHTML = `<i data-ui-icon="chat" class="ico-xs"></i><span>Chat</span>`;
+      chatBtn.innerHTML = `<jigg-icon class="ico-xs" name="message" variant="${st.chat ? "solid" : "duotone"}" size="15" animate="hover" sound></jigg-icon><span>Chat</span>`;
       chatBtn.addEventListener("click", (e) => toggleNeighborAction(nb.id, "chat", e));
 
       const giftBtn = document.createElement("button");
@@ -1795,11 +1978,11 @@
       giftBtn.setAttribute("aria-label", `${nb.name}: Đã tặng quà`);
       giftBtn.setAttribute("aria-pressed", String(Boolean(st.gift)));
       giftBtn.title = `${nb.name}: Đã tặng quà`;
-      giftBtn.innerHTML = `<i data-ui-icon="gift_box" class="ico-xs"></i><span>Quà</span>`;
+      giftBtn.innerHTML = `<jigg-icon class="ico-xs" name="gift" variant="${st.gift ? "solid" : "duotone"}" size="15" animate="hover" sound></jigg-icon><span>Quà</span>`;
       giftBtn.addEventListener("click", (e) => toggleNeighborAction(nb.id, "gift", e));
 
       stamps.append(chatBtn, giftBtn);
-      tile.append(friezeL, friezeR, gothicBg, foil, shimmer, frame, faceBtn, stamps);
+      tile.append(friezeL, friezeR, gothicBg, sparks, foil, shimmer, frame, topBar, themePop, faceBtn, stamps);
       attach3DCardTilt(tile, ".nb-chibi-stage img", 11);
       grid.appendChild(tile);
     });
@@ -2256,7 +2439,7 @@
     starBtn.className = `task-tool-btn star-btn ${task.priority ? "is-starred" : ""}`;
     starBtn.title = task.priority ? "Bỏ ưu tiên" : "Đánh dấu ưu tiên";
     starBtn.setAttribute("aria-label", starBtn.title);
-    starBtn.innerHTML = `<i data-ui-icon="star" class="ico-xs"></i>`;
+    starBtn.innerHTML = `<jigg-icon class="ico-xs" name="star" variant="${task.priority ? "solid" : "duotone"}" size="15" animate="hover" sound></jigg-icon>`;
     starBtn.addEventListener("click", () => handlePriority(task.id));
 
     const editBtn = document.createElement("button");
@@ -2494,6 +2677,32 @@
         ? "Cư dân đặc biệt trên đảo · Ghé trò chuyện và sử dụng dịch vụ hằng ngày."
         : "Tặng món ăn, hoa trái hoặc nội thất hợp chủ đề bờ biển để tăng nhanh Độ Thân Thiết.";
       giftsWrap.replaceChildren(empty);
+    }
+
+    const chosenTheme = st.cardTheme || "auto";
+    const themeMeta = CARD_THEMES.find((t) => t.key === chosenTheme) || CARD_THEMES[0];
+    const themeLabelEl = document.getElementById("nb-card-theme-label");
+    const themeTrackEl = document.getElementById("nb-card-theme-track");
+    if (themeLabelEl) themeLabelEl.textContent = themeMeta.label;
+    if (themeTrackEl) {
+      themeTrackEl.replaceChildren(
+        ...CARD_THEMES.map((th) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.role = "radio";
+          chip.className = "nb-theme-chip";
+          chip.setAttribute("aria-checked", String(th.key === chosenTheme));
+          chip.setAttribute("aria-label", `Giao diện thẻ: ${th.label}`);
+          const dot = document.createElement("span");
+          dot.className = `nb-theme-dot ${th.key === "auto" ? "is-auto-gem" : ""}`;
+          if (th.fill) dot.style.setProperty("--gem-fill", th.fill);
+          const lbl = document.createElement("span");
+          lbl.textContent = th.label;
+          chip.append(dot, lbl);
+          chip.addEventListener("click", (e) => setNeighborCardTheme(nbId, th.key, e));
+          return chip;
+        })
+      );
     }
 
     const curLv = st.affinity || 1;
@@ -3880,7 +4089,16 @@
       })
     );
 
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".nb-theme-popover, .nb-theme-trigger")) {
+        closeAllCardThemePopovers();
+      }
+    });
+
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.querySelector(".neighbor-card.is-picking-theme")) {
+        closeAllCardThemePopovers();
+      }
       const modal = document.querySelector(".modal-backdrop:not([hidden])");
       if (modal) {
         if (e.key === "Escape") closeModal(modal.id);

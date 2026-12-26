@@ -243,7 +243,20 @@ a:focus-visible {
 .ico-xs { width: 14px; height: 14px; stroke-width: 2.1; flex-shrink: 0; }
 .ico-sm { width: 16px; height: 16px; stroke-width: 2; flex-shrink: 0; }
 .ico-md { width: 18px; height: 18px; stroke-width: 1.9; flex-shrink: 0; }
-.petit-icon { display: block; }
+.petit-icon { display: inline-flex; }
+
+jigg-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+jigg-icon > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
 
 /* ===== Ambient Starsea Aurora Mesh & Top Scroll Shooting-Star Laser ===== */
 .aurora-backdrop {
@@ -1955,7 +1968,6 @@ a:focus-visible {
   color: var(--nav-toggle-on-ink);
 }
 .task-tool-btn.is-starred { color: var(--gold-ink); }
-.task-tool-btn.is-starred svg path { fill: currentColor; }
 
 /* ===== Stage 3: Mini Genshin Impact Drip-Marketing / Sacred Rose-Window Deck ("Hàng Xóm của bạn") ===== */
 .neighbor-grid {
@@ -1972,9 +1984,11 @@ a:focus-visible {
   --nb-mandala-fill: rgba(147, 191, 248, 0.24);
   --nb-mandala-ink: #5d8dd3;
   --nb-mandala-soft: rgba(93, 141, 211, 0.24);
+  --nb-aura-color: rgba(96, 165, 250, 0.26);
   --nb-gothic-ink: rgba(255, 255, 255, 0.72);
   --nb-frame-edge: #cfdcf0;
   --nb-frame-lip: #b4c7e4;
+  --nb-title-ink: var(--ink-primary);
   --nb-sub-ink: #384b6a;
 
   position: relative;
@@ -1985,7 +1999,8 @@ a:focus-visible {
   gap: 8px;
   padding: 10px 14px 12px;
   border-radius: 14px;
-  background: linear-gradient(180deg, var(--nb-top-bg) 0%, var(--nb-top-bg) 34%, var(--nb-wash-mid) 68%, var(--nb-wash-bot) 100%);
+  background-color: var(--nb-top-bg);
+  background-image: linear-gradient(180deg, var(--nb-top-bg) 0%, var(--nb-top-bg) 34%, var(--nb-wash-mid) 68%, var(--nb-wash-bot) 100%);
   border: 1.5px solid var(--nb-frame-edge);
   box-shadow: 0 12px 26px rgba(20, 35, 66, 0.08), 0 3px 0 var(--nb-frame-lip);
   transform-style: preserve-3d;
@@ -1993,14 +2008,18 @@ a:focus-visible {
   overflow: hidden;
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
+.neighbor-card.is-picking-theme {
+  z-index: 12;
+}
 
-/* 6 Curated HoYoverse Elemental Ombré Washes (Light Mode) */
+/* 8 Curated HoYoverse Elemental & Mythic Foil Washes (Light Mode) */
 .neighbor-card[data-elem="cryo"] {
   --nb-wash-mid: #e1effd;
   --nb-wash-bot: #c3dcf9;
   --nb-mandala-fill: rgba(138, 185, 246, 0.24);
   --nb-mandala-ink: #5687cf;
   --nb-mandala-soft: rgba(86, 135, 207, 0.24);
+  --nb-aura-color: rgba(56, 189, 248, 0.28);
   --nb-frame-edge: #cadbf3;
   --nb-frame-lip: #adc5e8;
 }
@@ -2010,6 +2029,7 @@ a:focus-visible {
   --nb-mandala-fill: rgba(244, 162, 136, 0.23);
   --nb-mandala-ink: #c76b52;
   --nb-mandala-soft: rgba(199, 107, 82, 0.22);
+  --nb-aura-color: rgba(251, 113, 133, 0.28);
   --nb-frame-edge: #efd3c8;
   --nb-frame-lip: #e2b8a8;
 }
@@ -2019,6 +2039,7 @@ a:focus-visible {
   --nb-mandala-fill: rgba(235, 193, 108, 0.25);
   --nb-mandala-ink: #b5872f;
   --nb-mandala-soft: rgba(181, 135, 47, 0.24);
+  --nb-aura-color: rgba(251, 191, 36, 0.3);
   --nb-frame-edge: #ead9b9;
   --nb-frame-lip: #dcc396;
 }
@@ -2028,6 +2049,7 @@ a:focus-visible {
   --nb-mandala-fill: rgba(114, 205, 162, 0.24);
   --nb-mandala-ink: #3c936f;
   --nb-mandala-soft: rgba(60, 147, 111, 0.24);
+  --nb-aura-color: rgba(52, 211, 153, 0.28);
   --nb-frame-edge: #c7e4d6;
   --nb-frame-lip: #a8d2be;
 }
@@ -2037,6 +2059,7 @@ a:focus-visible {
   --nb-mandala-fill: rgba(169, 146, 246, 0.24);
   --nb-mandala-ink: #7960c5;
   --nb-mandala-soft: rgba(121, 96, 197, 0.24);
+  --nb-aura-color: rgba(167, 139, 250, 0.3);
   --nb-frame-edge: #d8d0f2;
   --nb-frame-lip: #bfb3e6;
 }
@@ -2046,11 +2069,79 @@ a:focus-visible {
   --nb-mandala-fill: rgba(236, 154, 196, 0.24);
   --nb-mandala-ink: #bc608f;
   --nb-mandala-soft: rgba(188, 96, 143, 0.23);
+  --nb-aura-color: rgba(244, 114, 182, 0.28);
   --nb-frame-edge: #ecd0e0;
   --nb-frame-lip: #ddb4cb;
 }
+/* Mythic Dark-Foil Theme: Ngân Hà (Abyssal Starsea — Dark Obsidian even in Light Mode) */
+.neighbor-card[data-elem="abyss"] {
+  --nb-top-bg: #131c34;
+  --nb-wash-mid: #1c2951;
+  --nb-wash-bot: #27376e;
+  --nb-mandala-fill: rgba(129, 140, 248, 0.2);
+  --nb-mandala-ink: #ebd08b;
+  --nb-mandala-soft: rgba(235, 208, 139, 0.28);
+  --nb-aura-color: rgba(129, 140, 248, 0.38);
+  --nb-gothic-ink: rgba(199, 210, 254, 0.16);
+  --nb-frame-edge: #465793;
+  --nb-frame-lip: #1d2850;
+  --nb-title-ink: #f4f7ff;
+  --nb-sub-ink: #c2d3f2;
+}
+/* Iridescent Opal SSR Theme: Thiên Lý (Celestia Prismatic) */
+.neighbor-card[data-elem="celestia"] {
+  --nb-top-bg: #ffffff;
+  --nb-wash-mid: #edf3ff;
+  --nb-wash-bot: #f9e4f3;
+  --nb-mandala-fill: rgba(245, 198, 105, 0.24);
+  --nb-mandala-ink: #b9872d;
+  --nb-mandala-soft: rgba(185, 135, 45, 0.26);
+  --nb-aura-color: rgba(244, 114, 182, 0.28);
+  --nb-frame-edge: #e2d5f3;
+  --nb-frame-lip: #cbbbe6;
+}
+.neighbor-card[data-elem="abyss"] .holo-foil,
+.neighbor-card[data-elem="celestia"] .holo-foil {
+  opacity: 0.38;
+}
+.neighbor-card[data-elem="abyss"]:hover .holo-foil,
+.neighbor-card[data-elem="celestia"]:hover .holo-foil {
+  opacity: 1;
+}
+.neighbor-card[data-elem="abyss"] .nb-serial-tag {
+  color: #b8cae8;
+}
+.neighbor-card[data-elem="abyss"] .nb-lv-dot:not(.is-high-lv) {
+  background: rgba(96, 165, 250, 0.18);
+  border-color: rgba(147, 197, 253, 0.3);
+  color: #93c5fd;
+}
+.neighbor-card[data-elem="abyss"] .nb-drip-frieze {
+  background-color: rgba(10, 15, 28, 0.5);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='14' viewBox='0 0 8 14'%3E%3Cpath d='M4 1.5L6.2 5L4 8.5L1.8 5Z' fill='none' stroke='%23ebd08b' stroke-width='0.8' opacity='0.48'/%3E%3Ccircle cx='4' cy='11.8' r='0.85' fill='%23ebd08b' opacity='0.44'/%3E%3C/svg%3E");
+  border-color: rgba(235, 208, 139, 0.2);
+}
+.neighbor-card[data-elem="abyss"] .nb-rosette-disc,
+.neighbor-card[data-elem="abyss"] .nb-mandala-core,
+.neighbor-card[data-elem="abyss"] .nb-gift-rosette,
+.neighbor-card[data-elem="abyss"] .nb-gift-role {
+  background: rgba(15, 23, 42, 0.84);
+  fill: rgba(15, 23, 42, 0.8);
+  border-color: rgba(235, 208, 139, 0.28);
+}
+.neighbor-card[data-elem="abyss"] .nb-stamp-btn:not([aria-pressed="true"]) {
+  background: rgba(14, 21, 38, 0.9);
+  border-color: rgba(165, 180, 252, 0.28);
+  box-shadow: 0 2px 0 rgba(8, 12, 24, 0.7);
+  color: #e2ebfb;
+}
+.neighbor-card[data-elem="abyss"] .nb-stamp-btn:not([aria-pressed="true"]):hover {
+  background: #1f2d52;
+  border-color: #ebd08b;
+  color: #ffffff;
+}
 
-/* Dark Mode Elemental Ombré Washes */
+/* Dark Mode Elemental & Mythic Ombré Washes */
 :root[data-theme="dark"] .neighbor-card {
   --nb-top-bg: #151f33;
   --nb-wash-mid: #1a2d4c;
@@ -2058,9 +2149,11 @@ a:focus-visible {
   --nb-mandala-fill: rgba(96, 165, 250, 0.16);
   --nb-mandala-ink: #8cbaf8;
   --nb-mandala-soft: rgba(140, 186, 248, 0.24);
+  --nb-aura-color: rgba(56, 189, 248, 0.28);
   --nb-gothic-ink: rgba(186, 214, 255, 0.14);
   --nb-frame-edge: #2c4063;
   --nb-frame-lip: #0c1322;
+  --nb-title-ink: var(--ink-primary);
   --nb-sub-ink: #b9cbe6;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="pyro"] {
@@ -2069,6 +2162,7 @@ a:focus-visible {
   --nb-mandala-fill: rgba(248, 138, 112, 0.16);
   --nb-mandala-ink: #f4a48e;
   --nb-mandala-soft: rgba(244, 164, 142, 0.24);
+  --nb-aura-color: rgba(251, 113, 133, 0.28);
   --nb-frame-edge: #4e3442;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="geo"] {
@@ -2077,6 +2171,7 @@ a:focus-visible {
   --nb-mandala-fill: rgba(243, 198, 105, 0.16);
   --nb-mandala-ink: #ebd08b;
   --nb-mandala-soft: rgba(235, 208, 139, 0.24);
+  --nb-aura-color: rgba(251, 191, 36, 0.28);
   --nb-frame-edge: #4c402b;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="dendro"] {
@@ -2085,6 +2180,7 @@ a:focus-visible {
   --nb-mandala-fill: rgba(82, 209, 156, 0.16);
   --nb-mandala-ink: #82dbb7;
   --nb-mandala-soft: rgba(130, 219, 183, 0.24);
+  --nb-aura-color: rgba(52, 211, 153, 0.28);
   --nb-frame-edge: #2a4d47;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="electro"] {
@@ -2093,6 +2189,7 @@ a:focus-visible {
   --nb-mandala-fill: rgba(167, 139, 250, 0.17);
   --nb-mandala-ink: #bdb0fa;
   --nb-mandala-soft: rgba(189, 176, 250, 0.24);
+  --nb-aura-color: rgba(167, 139, 250, 0.3);
   --nb-frame-edge: #3e3769;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="anemo"] {
@@ -2101,7 +2198,26 @@ a:focus-visible {
   --nb-mandala-fill: rgba(240, 149, 198, 0.16);
   --nb-mandala-ink: #eea4cc;
   --nb-mandala-soft: rgba(238, 164, 204, 0.24);
+  --nb-aura-color: rgba(244, 114, 182, 0.28);
   --nb-frame-edge: #4d355c;
+}
+:root[data-theme="dark"] .neighbor-card[data-elem="abyss"] {
+  --nb-top-bg: #0c1224;
+  --nb-wash-mid: #162146;
+  --nb-wash-bot: #232f66;
+  --nb-mandala-fill: rgba(129, 140, 248, 0.22);
+  --nb-mandala-ink: #f3d68f;
+  --nb-frame-edge: #4b5ba0;
+}
+:root[data-theme="dark"] .neighbor-card[data-elem="celestia"] {
+  --nb-top-bg: #181f36;
+  --nb-wash-mid: #262547;
+  --nb-wash-bot: #3a2a54;
+  --nb-mandala-fill: rgba(245, 198, 105, 0.19);
+  --nb-mandala-ink: #f5d896;
+  --nb-mandala-soft: rgba(245, 216, 150, 0.28);
+  --nb-aura-color: rgba(244, 114, 182, 0.3);
+  --nb-frame-edge: #53416e;
 }
 
 .neighbor-card:hover {
@@ -2197,14 +2313,134 @@ a:focus-visible {
   transform-style: preserve-3d;
 }
 
-/* Zone 1: Top Celestial Crest Bar */
+/* Zone 1: Top Celestial Crest Bar & Per-Card Theme Palette Trigger */
 .nb-drip-crest {
+  position: relative;
+  z-index: 5;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
   padding: 2px 2px 0;
+}
+
+.nb-theme-trigger {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(110, 136, 178, 0.24);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  opacity: 0.72;
+  transition: opacity 160ms ease, transform 180ms var(--ease-out), border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+:root[data-theme="dark"] .nb-theme-trigger,
+.neighbor-card[data-elem="abyss"] .nb-theme-trigger {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(186, 214, 255, 0.22);
+  color: #b8cae8;
+}
+.neighbor-card:hover .nb-theme-trigger,
+.nb-theme-trigger:focus-visible,
+.neighbor-card[data-custom-theme="true"] .nb-theme-trigger,
+.neighbor-card.is-picking-theme .nb-theme-trigger {
+  opacity: 1;
+}
+.nb-theme-trigger:hover,
+.neighbor-card.is-picking-theme .nb-theme-trigger {
+  border-color: var(--nb-mandala-ink);
+  color: var(--nb-mandala-ink);
+  transform: scale(1.08);
+}
+
+/* Floating Elemental Jewel Tray Popover Inside Card */
+.nb-theme-popover {
+  position: absolute;
+  top: 34px;
+  left: 10px;
+  right: 10px;
+  z-index: 8;
+  padding: 7px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  justify-items: center;
+}
+:root[data-theme="dark"] .nb-theme-popover,
+.neighbor-card[data-elem="abyss"] .nb-theme-popover {
+  background: rgba(16, 23, 39, 0.96);
+  border-color: #334669;
+  box-shadow: 0 14px 30px rgba(4, 8, 18, 0.55);
+}
+
+.nb-theme-gem {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.18);
+  background: var(--gem-fill, #7dd3fc);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #142036;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  transition: transform 160ms var(--ease-out), box-shadow 160ms ease;
+}
+:root[data-theme="dark"] .nb-theme-gem,
+.neighbor-card[data-elem="abyss"] .nb-theme-gem {
+  border-color: rgba(30, 41, 59, 0.9);
+}
+.nb-theme-gem:hover {
+  transform: scale(1.16);
+}
+.nb-theme-gem[aria-checked="true"] {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  transform: scale(1.12);
+}
+.nb-theme-gem.is-auto-gem {
+  background: conic-gradient(from 45deg, #7dd3fc, #fda4af, #fde68a, #6ee7b7, #c4b5fd, #fbcfe8, #7dd3fc);
+}
+
+/* Rising Elemental Stardust Sparks Inside Drip Cards */
+.nb-elem-sparks {
+  position: absolute;
+  inset: 28% 10px 42px;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.nb-spark {
+  position: absolute;
+  bottom: 4px;
+  left: var(--sp-x, 20%);
+  color: var(--nb-mandala-ink);
+  opacity: 0;
+  display: inline-flex;
+  animation: nbSparkDrift 3.6s ease-in-out var(--sp-delay, 0s) infinite;
+}
+.neighbor-card:hover .nb-spark,
+.neighbor-card.is-nb-complete .nb-spark,
+.neighbor-card[data-elem="abyss"] .nb-spark,
+.neighbor-card[data-elem="celestia"] .nb-spark {
+  animation-play-state: running;
+}
+@keyframes nbSparkDrift {
+  0%   { transform: translate3d(0, 8px, 0) scale(0.45) rotate(0deg); opacity: 0; }
+  35%  { opacity: 0.72; }
+  100% { transform: translate3d(var(--sp-dx, 6px), -54px, 0) scale(0.95) rotate(90deg); opacity: 0; }
 }
 
 .nb-serial-tag {
@@ -2285,6 +2521,42 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   transform-style: preserve-3d;
+}
+
+/* Radial Elemental Halo Bloom Behind Rose-Window */
+.nb-aura-glow {
+  position: absolute;
+  top: 16px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--nb-aura-color) 0%, transparent 72%);
+  opacity: 0.55;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease, transform 280ms var(--ease-out);
+}
+.neighbor-card:hover .nb-aura-glow,
+.neighbor-card.is-nb-complete .nb-aura-glow {
+  opacity: 1;
+  transform: scale(1.16);
+}
+
+/* Counter-Rotating Inner Astrolabe Star Ring */
+.nb-mandala-inner-svg {
+  position: absolute;
+  top: 26px;
+  width: 72px;
+  height: 72px;
+  z-index: 1;
+  pointer-events: none;
+  stroke: var(--nb-mandala-ink);
+  opacity: 0.42;
+  animation: orbitSpinReverse 26s linear infinite;
+}
+@keyframes orbitSpinReverse {
+  from { transform: rotate(360deg); }
+  to   { transform: rotate(0deg); }
 }
 
 /* Peaking Golden-Champagne 4-Point Star Halo Behind Character Head */
@@ -2425,15 +2697,18 @@ a:focus-visible {
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.24;
-  color: var(--ink-primary);
+  color: var(--nb-title-ink);
   text-align: center;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.neighbor-card.is-nb-complete .neighbor-name {
+.neighbor-card.is-nb-complete:not([data-elem="abyss"]) .neighbor-name {
   color: var(--leaf-ink);
+}
+.neighbor-card.is-nb-complete[data-elem="abyss"] .neighbor-name {
+  color: #6ee7b7;
 }
 
 .neighbor-planet {
@@ -2568,6 +2843,52 @@ a:focus-visible {
   background: var(--gift-amber);
   box-shadow: 0 0 12px rgba(244, 63, 94, 0.35), 0 2px 0 var(--gift-lip);
   color: #ffffff;
+}
+
+/* Modal Per-Card Theme Chip Grid */
+.nb-card-theme-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nb-theme-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nb-theme-chip {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--tile-border);
+  background: var(--surface-tile);
+  color: var(--ink-body);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.nb-theme-chip:hover {
+  border-color: var(--primary);
+  color: var(--ink-primary);
+}
+.nb-theme-chip[aria-checked="true"] {
+  background: var(--nav-toggle-on-bg);
+  border-color: var(--primary);
+  color: var(--nav-toggle-on-ink);
+}
+.nb-theme-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gem-fill, #7dd3fc);
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  flex-shrink: 0;
+}
+.nb-theme-dot.is-auto-gem {
+  background: conic-gradient(from 45deg, #7dd3fc, #fda4af, #fde68a, #6ee7b7, #c4b5fd, #fbcfe8, #7dd3fc);
 }
 
 /* ===== Integrated Daily Footprints Constellation Star-Path ===== */
