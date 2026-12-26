@@ -222,10 +222,10 @@
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const PALETTES = {
-      stamp: ["#efc55a", "#ffe38e", "#469650", "#76d983", "#5bb8e8", "#fffdf5"],
-      heart: ["#e85d75", "#ff8fa3", "#efc55a", "#ffe08c", "#f4976c", "#fffdf5"],
-      chat:  ["#52b788", "#80ed99", "#64b5f6", "#efc55a", "#fffdf5"],
-      winter: ["#fffdf5", "#efc55a", "#e56b81", "#cbe8fa", "#ffe19a"],
+      stamp: ["#38bdf8", "#2563eb", "#10b981", "#6ee7b7", "#fbbf24", "#ffffff"],
+      heart: ["#f43f5e", "#fb7185", "#fda4af", "#fbbf24", "#38bdf8", "#ffffff"],
+      chat:  ["#10b981", "#34d399", "#38bdf8", "#60a5fa", "#ffffff"],
+      winter: ["#ffffff", "#bae6fd", "#7dd3fc", "#fde68a", "#fda4af"],
     };
 
     function init() {
