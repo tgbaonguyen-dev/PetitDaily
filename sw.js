@@ -1,12 +1,13 @@
-const CACHE_NAME = "petit-planet-daily-v8";
+const CACHE_NAME = "petit-planet-daily-v9";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
-  "/styles.css?v=8",
-  "/icons.js?v=8",
-  "/neighbors.js?v=8",
-  "/fx.js?v=8",
-  "/app.js?v=8",
+  "/styles.css?v=9",
+  "/icons.js?v=9",
+  "/card-presets.js?v=9",
+  "/neighbors.js?v=9",
+  "/fx.js?v=9",
+  "/app.js?v=9",
   "/assets/tasks/planet_build.webp",
   "/site.webmanifest",
   "/favicon.svg",

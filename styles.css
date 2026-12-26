@@ -560,6 +560,18 @@ jigg-icon > svg {
   color: var(--nav-toggle-on-ink);
   border-color: var(--nav-toggle-on-border);
 }
+.is-icon-sfx-btn {
+  position: relative;
+}
+.nav-mute-slash {
+  position: absolute;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--berry);
+  transform: rotate(-42deg);
+  pointer-events: none;
+}
 
 .nav-sync-btn {
   display: inline-flex;
@@ -2064,6 +2076,26 @@ jigg-icon > svg {
   --nb-frame-lip: #bfb3e6;
 }
 .neighbor-card[data-elem="anemo"] {
+  --nb-wash-mid: #dff7f4;
+  --nb-wash-bot: #bdebe4;
+  --nb-mandala-fill: rgba(45, 212, 191, 0.22);
+  --nb-mandala-ink: #258780;
+  --nb-mandala-soft: rgba(37, 135, 128, 0.24);
+  --nb-aura-color: rgba(45, 212, 191, 0.28);
+  --nb-frame-edge: #bfe6e0;
+  --nb-frame-lip: #9dd4cc;
+}
+.neighbor-card[data-elem="hydro"] {
+  --nb-wash-mid: #e3ecff;
+  --nb-wash-bot: #c5d6fd;
+  --nb-mandala-fill: rgba(96, 145, 248, 0.23);
+  --nb-mandala-ink: #3c67c4;
+  --nb-mandala-soft: rgba(60, 103, 196, 0.24);
+  --nb-aura-color: rgba(96, 165, 250, 0.28);
+  --nb-frame-edge: #cad7f5;
+  --nb-frame-lip: #aebfe9;
+}
+.neighbor-card[data-elem="sakura"] {
   --nb-wash-mid: #fce7f2;
   --nb-wash-bot: #f4cce1;
   --nb-mandala-fill: rgba(236, 154, 196, 0.24);
@@ -2072,6 +2104,26 @@ jigg-icon > svg {
   --nb-aura-color: rgba(244, 114, 182, 0.28);
   --nb-frame-edge: #ecd0e0;
   --nb-frame-lip: #ddb4cb;
+}
+.neighbor-card[data-elem="solaris"] {
+  --nb-wash-mid: #fff2de;
+  --nb-wash-bot: #fbd8ab;
+  --nb-mandala-fill: rgba(249, 155, 69, 0.24);
+  --nb-mandala-ink: #c26a27;
+  --nb-mandala-soft: rgba(194, 106, 39, 0.24);
+  --nb-aura-color: rgba(251, 146, 60, 0.28);
+  --nb-frame-edge: #efd4b3;
+  --nb-frame-lip: #e0ba8e;
+}
+.neighbor-card[data-elem="lunar"] {
+  --nb-wash-mid: #e9effe;
+  --nb-wash-bot: #cddafd;
+  --nb-mandala-fill: rgba(145, 164, 244, 0.24);
+  --nb-mandala-ink: #586fb5;
+  --nb-mandala-soft: rgba(88, 111, 181, 0.24);
+  --nb-aura-color: rgba(165, 180, 252, 0.3);
+  --nb-frame-edge: #ced8f3;
+  --nb-frame-lip: #b3c1e8;
 }
 /* Mythic Dark-Foil Theme: Ngân Hà (Abyssal Starsea — Dark Obsidian even in Light Mode) */
 .neighbor-card[data-elem="abyss"] {
@@ -2108,8 +2160,11 @@ jigg-icon > svg {
 .neighbor-card[data-elem="celestia"]:hover .holo-foil {
   opacity: 1;
 }
-.neighbor-card[data-elem="abyss"] .nb-serial-tag {
-  color: #b8cae8;
+.neighbor-card[data-elem="abyss"] .nb-serial-tag,
+.neighbor-card[data-elem="abyss"] .nb-serial-btn {
+  color: #d6e4fb;
+  border-color: rgba(235, 208, 139, 0.26);
+  background: rgba(15, 23, 42, 0.65);
 }
 .neighbor-card[data-elem="abyss"] .nb-lv-dot:not(.is-high-lv) {
   background: rgba(96, 165, 250, 0.18);
@@ -2118,7 +2173,7 @@ jigg-icon > svg {
 }
 .neighbor-card[data-elem="abyss"] .nb-drip-frieze {
   background-color: rgba(10, 15, 28, 0.5);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='14' viewBox='0 0 8 14'%3E%3Cpath d='M4 1.5L6.2 5L4 8.5L1.8 5Z' fill='none' stroke='%23ebd08b' stroke-width='0.8' opacity='0.48'/%3E%3Ccircle cx='4' cy='11.8' r='0.85' fill='%23ebd08b' opacity='0.44'/%3E%3C/svg%3E");
+  background-image: var(--nb-frieze-dark, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='14' viewBox='0 0 8 14'%3E%3Cpath d='M4 1.5L6.2 5L4 8.5L1.8 5Z' fill='none' stroke='%23ebd08b' stroke-width='0.8' opacity='0.48'/%3E%3Ccircle cx='4' cy='11.8' r='0.85' fill='%23ebd08b' opacity='0.44'/%3E%3C/svg%3E"));
   border-color: rgba(235, 208, 139, 0.2);
 }
 .neighbor-card[data-elem="abyss"] .nb-rosette-disc,
@@ -2193,6 +2248,24 @@ jigg-icon > svg {
   --nb-frame-edge: #3e3769;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="anemo"] {
+  --nb-wash-mid: #152d32;
+  --nb-wash-bot: #1b3d42;
+  --nb-mandala-fill: rgba(45, 212, 191, 0.16);
+  --nb-mandala-ink: #7ee5dc;
+  --nb-mandala-soft: rgba(126, 229, 220, 0.24);
+  --nb-aura-color: rgba(45, 212, 191, 0.26);
+  --nb-frame-edge: #285056;
+}
+:root[data-theme="dark"] .neighbor-card[data-elem="hydro"] {
+  --nb-wash-mid: #172342;
+  --nb-wash-bot: #20325e;
+  --nb-mandala-fill: rgba(96, 165, 250, 0.17);
+  --nb-mandala-ink: #93b8ff;
+  --nb-mandala-soft: rgba(147, 184, 255, 0.24);
+  --nb-aura-color: rgba(96, 165, 250, 0.28);
+  --nb-frame-edge: #2e4578;
+}
+:root[data-theme="dark"] .neighbor-card[data-elem="sakura"] {
   --nb-wash-mid: #2d2138;
   --nb-wash-bot: #3e2a4a;
   --nb-mandala-fill: rgba(240, 149, 198, 0.16);
@@ -2200,6 +2273,24 @@ jigg-icon > svg {
   --nb-mandala-soft: rgba(238, 164, 204, 0.24);
   --nb-aura-color: rgba(244, 114, 182, 0.28);
   --nb-frame-edge: #4d355c;
+}
+:root[data-theme="dark"] .neighbor-card[data-elem="solaris"] {
+  --nb-wash-mid: #2e221b;
+  --nb-wash-bot: #422e1f;
+  --nb-mandala-fill: rgba(251, 155, 70, 0.17);
+  --nb-mandala-ink: #f7bc7e;
+  --nb-mandala-soft: rgba(247, 188, 126, 0.24);
+  --nb-aura-color: rgba(251, 146, 60, 0.28);
+  --nb-frame-edge: #543b28;
+}
+:root[data-theme="dark"] .neighbor-card[data-elem="lunar"] {
+  --nb-wash-mid: #1a213c;
+  --nb-wash-bot: #243057;
+  --nb-mandala-fill: rgba(165, 180, 252, 0.17);
+  --nb-mandala-ink: #bcc9fd;
+  --nb-mandala-soft: rgba(188, 201, 253, 0.24);
+  --nb-aura-color: rgba(165, 180, 252, 0.28);
+  --nb-frame-edge: #364575;
 }
 :root[data-theme="dark"] .neighbor-card[data-elem="abyss"] {
   --nb-top-bg: #0c1224;
@@ -2221,12 +2312,12 @@ jigg-icon > svg {
 }
 
 .neighbor-card:hover {
-  border-color: #60a5fa;
-  box-shadow: 0 18px 36px rgba(37, 99, 235, 0.16), 0 4px 0 #93c5fd;
+  border-color: #7ab3fa;
+  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.12), 0 3px 0 #93c5fd;
 }
 :root[data-theme="dark"] .neighbor-card:hover {
-  border-color: #ebd08b;
-  box-shadow: 0 18px 38px rgba(56, 189, 248, 0.22), 0 4px 0 #2563eb;
+  border-color: #e6cb86;
+  box-shadow: 0 14px 30px rgba(56, 189, 248, 0.16), 0 3px 0 #2563eb;
 }
 
 /* Completed SSR Champagne-Gold Mandala & Emerald Seal */
@@ -2241,22 +2332,23 @@ jigg-icon > svg {
   --nb-mandala-fill: rgba(245, 194, 82, 0.18);
 }
 
-/* Left & Right Vertical Ornamental Frieze Borders (Genshin Drip-Card Margin Strips) */
+/* Left & Right Vertical Ornamental Frieze Borders (Dynamic Preset Margin Strips) */
 .nb-drip-frieze {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 8px;
+  width: 9px;
   z-index: 2;
   pointer-events: none;
   background-color: rgba(255, 255, 255, 0.56);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='14' viewBox='0 0 8 14'%3E%3Cpath d='M4 1.5L6.2 5L4 8.5L1.8 5Z' fill='none' stroke='%237c93b6' stroke-width='0.8' opacity='0.55'/%3E%3Ccircle cx='4' cy='11.8' r='0.85' fill='%237c93b6' opacity='0.5'/%3E%3C/svg%3E");
+  background-image: var(--nb-frieze-light, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='14' viewBox='0 0 8 14'%3E%3Cpath d='M4 1.5L6.2 5L4 8.5L1.8 5Z' fill='none' stroke='%237c93b6' stroke-width='0.8' opacity='0.55'/%3E%3Ccircle cx='4' cy='11.8' r='0.85' fill='%237c93b6' opacity='0.5'/%3E%3C/svg%3E"));
   background-repeat: repeat-y;
   background-position: center top;
+  background-size: 9px auto;
 }
 :root[data-theme="dark"] .nb-drip-frieze {
   background-color: rgba(12, 18, 31, 0.46);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='14' viewBox='0 0 8 14'%3E%3Cpath d='M4 1.5L6.2 5L4 8.5L1.8 5Z' fill='none' stroke='%23d8c292' stroke-width='0.8' opacity='0.42'/%3E%3Ccircle cx='4' cy='11.8' r='0.85' fill='%23d8c292' opacity='0.4'/%3E%3C/svg%3E");
+  background-image: var(--nb-frieze-dark, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='14' viewBox='0 0 8 14'%3E%3Cpath d='M4 1.5L6.2 5L4 8.5L1.8 5Z' fill='none' stroke='%23d8c292' stroke-width='0.8' opacity='0.42'/%3E%3Ccircle cx='4' cy='11.8' r='0.85' fill='%23d8c292' opacity='0.4'/%3E%3C/svg%3E"));
 }
 .nb-drip-frieze.is-left {
   left: 0;
@@ -2358,16 +2450,17 @@ jigg-icon > svg {
   transform: scale(1.08);
 }
 
-/* Floating Elemental Jewel Tray Popover Inside Card */
-.nb-theme-popover {
+/* Floating Elemental Jewel Tray & Slot Order Popover Inside Card */
+.nb-theme-popover,
+.nb-order-popover {
   position: absolute;
   top: 34px;
   left: 10px;
   right: 10px;
-  z-index: 8;
+  z-index: 9;
   padding: 7px 6px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.97);
   border: 1.5px solid var(--border-subtle);
   box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
   display: grid;
@@ -2375,11 +2468,48 @@ jigg-icon > svg {
   gap: 5px;
   justify-items: center;
 }
+.nb-order-popover {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 :root[data-theme="dark"] .nb-theme-popover,
-.neighbor-card[data-elem="abyss"] .nb-theme-popover {
-  background: rgba(16, 23, 39, 0.96);
+:root[data-theme="dark"] .nb-order-popover,
+.neighbor-card[data-elem="abyss"] .nb-theme-popover,
+.neighbor-card[data-elem="abyss"] .nb-order-popover {
+  background: rgba(16, 23, 39, 0.97);
   border-color: #334669;
   box-shadow: 0 14px 30px rgba(4, 8, 18, 0.55);
+}
+
+.nb-order-slot-btn {
+  width: 100%;
+  min-height: 24px;
+  padding: 2px 3px;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-shelf);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.neighbor-card[data-elem="abyss"] .nb-order-slot-btn {
+  background: rgba(22, 33, 62, 0.9);
+  border-color: rgba(165, 180, 252, 0.25);
+  color: #e2ebfb;
+}
+.nb-order-slot-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
+.nb-order-slot-btn[aria-checked="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
 }
 
 .nb-theme-gem {
@@ -2443,9 +2573,16 @@ jigg-icon > svg {
   100% { transform: translate3d(var(--sp-dx, 6px), -54px, 0) scale(0.95) rotate(90deg); opacity: 0; }
 }
 
-.nb-serial-tag {
+.nb-serial-btn {
+  min-height: 24px;
+  min-width: 40px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(110, 136, 178, 0.22);
+  background: rgba(255, 255, 255, 0.7);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 3px;
   font-family: var(--font-display);
   font-size: var(--fs-xs);
@@ -2453,8 +2590,24 @@ jigg-icon > svg {
   line-height: 1.2;
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
 }
-.nb-serial-tag svg {
+:root[data-theme="dark"] .nb-serial-btn {
+  background: rgba(15, 23, 42, 0.68);
+  border-color: rgba(186, 214, 255, 0.2);
+  color: #b8cae8;
+}
+.nb-serial-btn:hover,
+.neighbor-card.is-picking-order .nb-serial-btn {
+  border-color: var(--nb-mandala-ink);
+  color: var(--ink-primary);
+}
+.neighbor-card[data-elem="abyss"] .nb-serial-btn:hover,
+.neighbor-card[data-elem="abyss"].is-picking-order .nb-serial-btn {
+  color: #ffffff;
+  border-color: #ebd08b;
+}
+.nb-serial-btn svg {
   color: #d4a13a;
   flex-shrink: 0;
 }
@@ -2523,12 +2676,20 @@ jigg-icon > svg {
   transform-style: preserve-3d;
 }
 
+.nb-preset-mandala-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
 /* Radial Elemental Halo Bloom Behind Rose-Window */
 .nb-aura-glow {
   position: absolute;
-  top: 16px;
-  width: 92px;
-  height: 92px;
+  top: 14px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   background: radial-gradient(circle, var(--nb-aura-color) 0%, transparent 72%);
   opacity: 0.55;
@@ -2539,104 +2700,137 @@ jigg-icon > svg {
 .neighbor-card:hover .nb-aura-glow,
 .neighbor-card.is-nb-complete .nb-aura-glow {
   opacity: 1;
-  transform: scale(1.16);
+  transform: scale(1.1);
 }
 
 /* Counter-Rotating Inner Astrolabe Star Ring */
 .nb-mandala-inner-svg {
   position: absolute;
-  top: 26px;
-  width: 72px;
-  height: 72px;
+  top: 21px;
+  width: 82px;
+  height: 82px;
   z-index: 1;
   pointer-events: none;
-  stroke: var(--nb-mandala-ink);
-  opacity: 0.42;
-  animation: orbitSpinReverse 26s linear infinite;
+  color: var(--nb-mandala-ink);
+  opacity: 0.52;
+  animation: orbitSpinReverse 32s linear infinite;
 }
 @keyframes orbitSpinReverse {
   from { transform: rotate(360deg); }
   to   { transform: rotate(0deg); }
 }
 
-/* Peaking Golden-Champagne 4-Point Star Halo Behind Character Head */
+/* Peaking Preset Crown / Halo Crest Behind Character Head */
 .nb-star-crown-svg {
   position: absolute;
-  top: 0;
+  top: -2px;
   left: 50%;
-  width: 46px;
-  height: 46px;
-  margin-left: -23px;
+  width: 50px;
+  height: 50px;
+  margin-left: -25px;
   z-index: 1;
   pointer-events: none;
+  color: #c79c3b;
   filter: drop-shadow(0 2px 6px rgba(212, 163, 56, 0.26));
   transition: transform 280ms var(--ease-out);
 }
 .neighbor-card:hover .nb-star-crown-svg {
-  transform: translateY(-2px) scale(1.07);
+  transform: translateY(-1px) scale(1.03);
 }
 .nb-crown-outer {
   fill: #ecd7a4;
   stroke: #c79c3b;
   stroke-width: 1.05;
 }
+.cp-gold-fill:not(.nb-crown-outer) {
+  fill: #c79c3b;
+}
 .nb-crown-inner {
   fill: #fffaf0;
 }
-:root[data-theme="dark"] .nb-crown-outer {
+.nb-crown-detail,
+.cp-gold-stroke:not(.nb-crown-outer) {
+  fill: none;
+  stroke: #b98928;
+  stroke-width: 0.9;
+}
+:root[data-theme="dark"] .nb-crown-outer,
+.neighbor-card[data-elem="abyss"] .nb-crown-outer {
   fill: #cca654;
   stroke: #f3d796;
 }
-:root[data-theme="dark"] .nb-crown-inner {
+:root[data-theme="dark"] .cp-gold-fill:not(.nb-crown-outer),
+.neighbor-card[data-elem="abyss"] .cp-gold-fill:not(.nb-crown-outer) {
+  fill: #f3d796;
+}
+:root[data-theme="dark"] .nb-crown-inner,
+.neighbor-card[data-elem="abyss"] .nb-crown-inner {
   fill: #2f2514;
 }
+:root[data-theme="dark"] .nb-crown-detail,
+:root[data-theme="dark"] .cp-gold-stroke:not(.nb-crown-outer),
+.neighbor-card[data-elem="abyss"] .nb-crown-detail,
+.neighbor-card[data-elem="abyss"] .cp-gold-stroke:not(.nb-crown-outer) {
+  stroke: #f3d796;
+}
 
-/* Sacred Rose-Window Wheel with 8 Radial Emblem Medallions */
+/* Sacred Rose-Window Wheel with Bespoke Preset Medallions */
 .nb-mandala-svg {
   position: absolute;
-  top: 11px;
-  width: 102px;
-  height: 102px;
+  top: 9px;
+  width: 106px;
+  height: 106px;
   z-index: 0;
+  color: var(--nb-mandala-ink);
   pointer-events: none;
-  animation: orbitSpin 38s linear infinite;
+  animation: orbitSpin 44s linear infinite;
 }
-.nb-mandala-plate {
+.nb-mandala-plate,
+.cp-plate {
   fill: var(--nb-mandala-fill);
+  fill-opacity: 1;
 }
-.nb-mandala-ring-outer {
+.nb-mandala-ring-outer,
+.cp-stroke {
   fill: none;
   stroke: var(--nb-mandala-ink);
-  stroke-width: 1.25;
-  opacity: 0.62;
+  stroke-width: 1.05;
+  opacity: 0.68;
 }
 .nb-mandala-ring-fine {
   fill: none;
   stroke: var(--nb-mandala-ink);
   stroke-width: 0.75;
   stroke-dasharray: 2.5 3.5;
-  opacity: 0.48;
+  opacity: 0.5;
 }
-.nb-rosette-disc {
-  fill: rgba(255, 255, 255, 0.72);
+.nb-rosette-disc,
+.cp-disc {
+  fill: rgba(255, 255, 255, 0.82);
+  fill-opacity: 1;
   stroke: var(--nb-mandala-ink);
-  stroke-width: 0.9;
-  opacity: 0.85;
+  stroke-width: 0.85;
+  opacity: 0.9;
 }
-:root[data-theme="dark"] .nb-rosette-disc {
-  fill: rgba(17, 26, 44, 0.82);
+:root[data-theme="dark"] .nb-rosette-disc,
+:root[data-theme="dark"] .cp-disc {
+  fill: rgba(17, 26, 44, 0.86);
 }
-.nb-rosette-star {
+.nb-rosette-star,
+.cp-fill:not(.nb-crown-inner) {
   fill: var(--nb-mandala-ink);
-  opacity: 0.68;
+  opacity: 0.78;
 }
-.nb-mandala-core {
-  fill: rgba(255, 255, 255, 0.62);
+.nb-mandala-core,
+.cp-core {
+  fill: rgba(255, 255, 255, 0.66);
+  fill-opacity: 1;
   stroke: var(--nb-mandala-soft);
   stroke-width: 1;
 }
-:root[data-theme="dark"] .nb-mandala-core {
-  fill: rgba(15, 23, 40, 0.56);
+:root[data-theme="dark"] .nb-mandala-core,
+:root[data-theme="dark"] .cp-core {
+  fill: rgba(15, 23, 40, 0.62);
 }
 
 /* Unclipped 3D Pop-Out Chibi Breaking Out in Front of the Mandala */
@@ -2647,7 +2841,7 @@ jigg-icon > svg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transform: translateZ(20px);
+  transform: translateZ(16px);
 }
 .nb-chibi-stage img {
   width: 72px;
@@ -2655,12 +2849,12 @@ jigg-icon > svg {
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.2));
-  animation: chibiFloat 3.4s ease-in-out var(--float-delay, 0s) infinite alternate;
+  animation: chibiFloat 4.8s ease-in-out var(--float-delay, 0s) infinite alternate;
   will-change: transform;
 }
 @keyframes chibiFloat {
-  0%   { transform: translateY(1.5px); }
-  100% { transform: translateY(-3.5px); }
+  0%   { transform: translateY(0.8px); }
+  100% { transform: translateY(-1.6px); }
 }
 
 .nb-done-heart {
@@ -2722,7 +2916,24 @@ jigg-icon > svg {
   white-space: nowrap;
 }
 
-/* Zone 4: Circular Favorite-Gift Emblem Rosettes Flanked by Filigree Lines */
+/* Zone 4: Circular Favorite-Gift Emblem Rosettes + Preset Filigree Divider */
+.nb-divider-wrap {
+  width: 100%;
+  height: 10px;
+  color: var(--nb-mandala-ink);
+  opacity: 0.58;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.nb-divider-svg {
+  width: 100%;
+  max-width: 118px;
+  height: 10px;
+  display: block;
+}
+
 .nb-gift-medallions {
   width: 100%;
   min-height: 26px;
@@ -2730,16 +2941,6 @@ jigg-icon > svg {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  margin-top: 2px;
-}
-.nb-gift-medallions::before,
-.nb-gift-medallions::after {
-  content: "";
-  flex: 1;
-  max-width: 22px;
-  height: 1px;
-  background: var(--nb-mandala-ink);
-  opacity: 0.36;
 }
 
 .nb-gift-rosette {
@@ -2845,16 +3046,47 @@ jigg-icon > svg {
   color: #ffffff;
 }
 
-/* Modal Per-Card Theme Chip Grid */
-.nb-card-theme-section {
+/* Modal Per-Card Theme & Slot Order Chip Grids */
+.nb-card-theme-section,
+.nb-card-order-section {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.nb-theme-chip-grid {
+.nb-theme-chip-grid,
+.nb-order-chip-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+.nb-order-chip {
+  min-width: 42px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--tile-border);
+  background: var(--surface-tile);
+  color: var(--ink-body);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.nb-order-chip:hover {
+  border-color: var(--primary);
+  color: var(--ink-primary);
+}
+.nb-order-chip[aria-checked="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.neighbor-card.is-picking-order {
+  z-index: 12;
 }
 .nb-theme-chip {
   min-height: 30px;

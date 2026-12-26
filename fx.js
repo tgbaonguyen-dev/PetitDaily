@@ -4,6 +4,7 @@
   const SFX = (() => {
     let ctx = null;
     let enabled = localStorage.getItem("pp_sound_enabled") !== "false";
+    let hoverIconSound = localStorage.getItem("pp_icon_hover_sound") !== "false";
     let combo = 0;
     let lastStampAt = 0;
 
@@ -39,11 +40,22 @@
 
     return {
       isEnabled: () => enabled,
+      isIconHoverEnabled: () => hoverIconSound,
       setEnabled(val) {
         enabled = Boolean(val);
         localStorage.setItem("pp_sound_enabled", String(enabled));
-        window.PetitJigg?.setVolume(enabled ? 0.7 : 0);
+        window.PetitJigg?.syncVolume?.();
         if (enabled) this.click();
+      },
+      setIconHoverEnabled(val) {
+        hoverIconSound = Boolean(val);
+        localStorage.setItem("pp_icon_hover_sound", String(hoverIconSound));
+        window.PetitJigg?.syncVolume?.();
+        if (hoverIconSound && enabled) this.click();
+      },
+      toggleIconHover() {
+        this.setIconHoverEnabled(!hoverIconSound);
+        return hoverIconSound;
       },
       toggle() {
         this.setEnabled(!enabled);
@@ -243,9 +255,13 @@
       geo:      ["#fbbf24", "#f59e0b", "#fde68a", "#eab308", "#fffbeb"],
       dendro:   ["#34d399", "#10b981", "#6ee7b7", "#a7f3d0", "#fde68a"],
       electro:  ["#a78bfa", "#8b5cf6", "#c4b5fd", "#e879f9", "#f5d0fe"],
-      anemo:    ["#f472b6", "#ec4899", "#fbcfe8", "#67e8f9", "#ffffff"],
+      anemo:    ["#5eead4", "#2dd4bf", "#99f6e4", "#a7f3d0", "#ffffff"],
+      hydro:    ["#60a5fa", "#3b82f6", "#93c5fd", "#bae6fd", "#ffffff"],
+      sakura:   ["#f472b6", "#ec4899", "#fbcfe8", "#fda4af", "#ffffff"],
       abyss:    ["#818cf8", "#6366f1", "#fbbf24", "#38bdf8", "#e0e7ff"],
       celestia: ["#fde68a", "#f472b6", "#38bdf8", "#c084fc", "#ffffff"],
+      solaris:  ["#fb923c", "#f59e0b", "#fde68a", "#fdba74", "#fffbeb"],
+      lunar:    ["#a5b4fc", "#818cf8", "#c7d2fe", "#fde68a", "#ffffff"],
     };
 
     function isDarkTheme() {
@@ -581,9 +597,13 @@
         geo: "#f59e0b",
         dendro: "#10b981",
         electro: "#a78bfa",
-        anemo: "#f472b6",
+        anemo: "#2dd4bf",
+        hydro: "#3b82f6",
+        sakura: "#f472b6",
         abyss: "#818cf8",
         celestia: "#fbbf24",
+        solaris: "#f97316",
+        lunar: "#818cf8",
       };
       const ringColor = RING_COLORS[theme] || "#38bdf8";
 

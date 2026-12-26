@@ -109,6 +109,7 @@
     link:         { name: "magnet",       variant: "duotone", sound: true },
     "volume-2":   { name: "megaphone",    variant: "duotone", sound: false },
     "volume-x":   { name: "bell",         variant: "outline", sound: false },
+    bell_hover:   { name: "bell",         variant: "duotone", sound: false },
     "skip-forward": { name: "headphones", variant: "duotone", sound: true },
     heart_line:   { name: "heart",        variant: "duotone", sound: true },
     info:         { name: "lightbulb",    variant: "duotone", sound: false },

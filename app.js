@@ -353,11 +353,11 @@
     });
   }
 
-  function attach3DCardTilt(card, avatarSelector = null, maxDeg = 8.5) {
+  function attach3DCardTilt(card, avatarSelector = null, maxDeg = 2.4) {
     if (reducedMotion() || !hasGsap() || !finePointer()) return;
-    const rotX = gsap.quickTo(card, "rotationX", { duration: 0.24, ease: "power2.out" });
-    const rotY = gsap.quickTo(card, "rotationY", { duration: 0.24, ease: "power2.out" });
-    const liftY = gsap.quickTo(card, "y", { duration: 0.2, ease: "power2.out" });
+    const rotX = gsap.quickTo(card, "rotationX", { duration: 0.36, ease: "power2.out" });
+    const rotY = gsap.quickTo(card, "rotationY", { duration: 0.36, ease: "power2.out" });
+    const liftY = gsap.quickTo(card, "y", { duration: 0.32, ease: "power2.out" });
 
     card.addEventListener("pointermove", (e) => {
       if (document.body.classList.contains("is-dragging-card")) return;
@@ -366,10 +366,10 @@
       const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
       card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
       card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-      card.style.setProperty("--foil-angle", `${Math.round(115 + (px - 0.5) * 70)}deg`);
+      card.style.setProperty("--foil-angle", `${Math.round(118 + (px - 0.5) * 44)}deg`);
       rotX((0.5 - py) * maxDeg * 2);
       rotY((px - 0.5) * maxDeg * 2);
-      liftY(-3.5);
+      liftY(-1.8);
     });
 
     card.addEventListener("pointerleave", () => {
@@ -383,13 +383,10 @@
       if (avatar) {
         card.addEventListener("pointerenter", () => {
           if (reducedMotion()) return;
-          gsap.timeline({ overwrite: "auto" })
-            .to(avatar, { y: -6, scale: 1.12, rotation: -6, duration: 0.16, ease: "power2.out" })
-            .to(avatar, { rotation: 5, duration: 0.14, ease: "sine.inOut" })
-            .to(avatar, { y: -3, scale: 1.07, rotation: 0, duration: 0.18, ease: "power2.out" });
+          gsap.to(avatar, { y: -2.2, scale: 1.035, rotation: 0, duration: 0.3, ease: "power2.out", overwrite: "auto" });
         });
         card.addEventListener("pointerleave", () => {
-          gsap.to(avatar, { y: 0, scale: 1, rotation: 0, duration: 0.24, ease: "power2.out", overwrite: "auto" });
+          gsap.to(avatar, { y: 0, scale: 1, rotation: 0, duration: 0.32, ease: "power2.out", overwrite: "auto" });
         });
       }
     }
@@ -560,18 +557,32 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
+  const PRESET_LIST = window.PetitCardPresets?.PRESETS || [];
   const CARD_THEMES = Object.freeze([
-    { key: "auto",     label: "Mặc định",   fill: "" },
-    { key: "cryo",     label: "Băng Tuyết", fill: "linear-gradient(135deg, #bae6fd, #3b82f6)" },
-    { key: "pyro",     label: "Hỏa Đào",    fill: "linear-gradient(135deg, #fecdd3, #f97316)" },
-    { key: "geo",      label: "Hoàng Kim",  fill: "linear-gradient(135deg, #fef08a, #d97706)" },
-    { key: "dendro",   label: "Ngọc Lục",   fill: "linear-gradient(135deg, #a7f3d0, #059669)" },
-    { key: "electro",  label: "Tử Lôi",     fill: "linear-gradient(135deg, #ddd6fe, #7c3aed)" },
-    { key: "anemo",    label: "Anh Đào",    fill: "linear-gradient(135deg, #fbcfe8, #db2777)" },
-    { key: "abyss",    label: "Ngân Hà",    fill: "linear-gradient(135deg, #312e81, #fbbf24)" },
-    { key: "celestia", label: "Thiên Lý",   fill: "linear-gradient(135deg, #e0f2fe, #f472b6, #fde68a)" },
+    { key: "auto", label: "Mặc định", fill: "" },
+    ...PRESET_LIST.map((p) => Object.freeze({ key: p.key, label: p.label, fill: p.swatch })),
   ]);
   const CARD_THEME_KEYS = new Set(CARD_THEMES.map((t) => t.key));
+
+  function normalizeNeighborOrder(rawOrder) {
+    const seen = new Set();
+    const out = [];
+    if (Array.isArray(rawOrder)) {
+      rawOrder.forEach((id) => {
+        if (NEIGHBOR_MAP.has(id) && !seen.has(id)) {
+          seen.add(id);
+          out.push(id);
+        }
+      });
+    }
+    NEIGHBORS.forEach((n) => {
+      if (!seen.has(n.id)) {
+        seen.add(n.id);
+        out.push(n.id);
+      }
+    });
+    return out;
+  }
 
   function createDefaultNeighborsState() {
     const map = {};
@@ -621,6 +632,7 @@
       settings,
       footprints: { laps: 0, max_laps: 9 },
       neighbors: createDefaultNeighborsState(),
+      neighbor_order: NEIGHBORS.map((n) => n.id),
       tasks: PRESET_TASKS.map((p) => ({
         id: p.id,
         title: p.title,
@@ -804,6 +816,7 @@
       settings,
       footprints: { laps, max_laps },
       neighbors,
+      neighbor_order: normalizeNeighborOrder(state.neighbor_order),
       groups,
       tasks: mergedTasks,
     };
@@ -1324,9 +1337,43 @@
   }
 
   // ===== Neighbor Helpers =====
+  function getOrderedNeighbors() {
+    const order = normalizeNeighborOrder(appState?.neighbor_order);
+    return order.map((id) => NEIGHBOR_MAP.get(id)).filter(Boolean);
+  }
+
   function getActiveNeighbors() {
     if (!appState?.neighbors) return [];
-    return NEIGHBORS.filter((n) => appState.neighbors[n.id]?.active);
+    return getOrderedNeighbors().filter((n) => appState.neighbors[n.id]?.active);
+  }
+
+  function moveNeighborToActiveSlot(nbId, targetSlotOneBased) {
+    if (!appState) return;
+    const activeIds = getActiveNeighbors().map((n) => n.id);
+    const curIdx = activeIds.indexOf(nbId);
+    if (curIdx < 0) return;
+    const targetIdx = Math.max(0, Math.min(activeIds.length - 1, targetSlotOneBased - 1));
+    if (curIdx === targetIdx) {
+      closeAllCardPopovers();
+      return;
+    }
+    const reorderedActive = activeIds.slice();
+    const [moved] = reorderedActive.splice(curIdx, 1);
+    reorderedActive.splice(targetIdx, 0, moved);
+
+    const activeSet = new Set(activeIds);
+    const fullOrder = normalizeNeighborOrder(appState.neighbor_order);
+    let ptr = 0;
+    appState.neighbor_order = fullOrder.map((id) => (activeSet.has(id) ? reorderedActive[ptr++] : id));
+    persistState();
+    window.PetitFX?.SFX.step(3);
+    closeAllCardPopovers();
+    renderFullList(true);
+    if (inspectingNeighborId === nbId && !document.getElementById("modal-neighbor")?.hidden) {
+      renderNeighborModalContent(nbId);
+    }
+    const nb = NEIGHBOR_MAP.get(nbId);
+    if (nb) showToast(`Đã chuyển thẻ ${nb.name} sang vị trí #${String(targetIdx + 1).padStart(2, "0")}.`);
   }
 
   function isNeighborDone(nbState) {
@@ -1534,15 +1581,49 @@
     return NEIGHBOR_ELEM_MAP[nbId] || "cryo";
   }
 
-  function closeAllCardThemePopovers(exceptCard = null) {
-    document.querySelectorAll(".neighbor-card.is-picking-theme").forEach((card) => {
-      if (card === exceptCard) return;
-      card.classList.remove("is-picking-theme");
-      const pop = card.querySelector(".nb-theme-popover");
-      const btn = card.querySelector(".nb-theme-trigger");
-      if (pop) pop.hidden = true;
-      if (btn) btn.setAttribute("aria-expanded", "false");
+  function closeAllCardPopovers(exceptCard = null, keepKind = null) {
+    document.querySelectorAll(".neighbor-card.is-picking-theme, .neighbor-card.is-picking-order").forEach((card) => {
+      if (card === exceptCard && keepKind === "theme") {
+        card.classList.remove("is-picking-order");
+        const op = card.querySelector(".nb-order-popover");
+        const ob = card.querySelector(".nb-serial-btn");
+        if (op) op.hidden = true;
+        if (ob) ob.setAttribute("aria-expanded", "false");
+        return;
+      }
+      if (card === exceptCard && keepKind === "order") {
+        card.classList.remove("is-picking-theme");
+        const tp = card.querySelector(".nb-theme-popover");
+        const tb = card.querySelector(".nb-theme-trigger");
+        if (tp) tp.hidden = true;
+        if (tb) tb.setAttribute("aria-expanded", "false");
+        return;
+      }
+      card.classList.remove("is-picking-theme", "is-picking-order");
+      const tp = card.querySelector(".nb-theme-popover");
+      const tb = card.querySelector(".nb-theme-trigger");
+      const op = card.querySelector(".nb-order-popover");
+      const ob = card.querySelector(".nb-serial-btn");
+      if (tp) tp.hidden = true;
+      if (tb) tb.setAttribute("aria-expanded", "false");
+      if (op) op.hidden = true;
+      if (ob) ob.setAttribute("aria-expanded", "false");
     });
+  }
+
+  function applyNeighborPresetArtwork(card, elemKey) {
+    const preset = window.PetitCardPresets?.getPreset?.(elemKey);
+    if (!card || !preset) return;
+    card.style.setProperty("--nb-frieze-light", preset.friezeUri);
+    card.style.setProperty("--nb-frieze-dark", preset.friezeUriDark);
+    const gothicBg = card.querySelector(".nb-gothic-bg");
+    if (gothicBg) gothicBg.innerHTML = preset.backdropSvg;
+    const artSlot = card.querySelector(".nb-preset-mandala-wrap");
+    if (artSlot) {
+      artSlot.innerHTML = `${preset.crownSvg}${preset.mandalaOuterSvg}${preset.mandalaInnerSvg}`;
+    }
+    const divWrap = card.querySelector(".nb-divider-wrap");
+    if (divWrap) divWrap.innerHTML = preset.dividerSvg;
   }
 
   function setNeighborCardTheme(nbId, themeKey, evt = null) {
@@ -1558,6 +1639,7 @@
 
     const card = document.querySelector(`.neighbor-card[data-neighbor="${nbId}"]`);
     const resolvedElem = resolveNeighborCardElem(nbId, st);
+    const preset = window.PetitCardPresets?.getPreset?.(resolvedElem);
     const themeMeta = CARD_THEMES.find((t) => t.key === themeKey) || CARD_THEMES[0];
     window.PetitFX?.SFX.step(5);
 
@@ -1565,7 +1647,7 @@
       const r = evt?.currentTarget?.getBoundingClientRect?.() || card.getBoundingClientRect();
       window.PetitFX?.CanvasFX.burst(r.left + r.width / 2, r.top + r.height / 2, {
         count: 20,
-        theme: resolvedElem,
+        theme: preset?.burstTheme || resolvedElem,
       });
       if (hasGsap()) {
         const shimmer = card.querySelector(".ticket-shimmer");
@@ -1580,8 +1662,8 @@
         if (avatarImg) {
           gsap.fromTo(
             avatarImg,
-            { y: -8, scale: 1.14 },
-            { y: 0, scale: 1, duration: 0.42, ease: "back.out(2.2)", overwrite: "auto" }
+            { y: -5, scale: 1.08 },
+            { y: 0, scale: 1, duration: 0.4, ease: "back.out(2)", overwrite: "auto" }
           );
         }
       }
@@ -1590,7 +1672,7 @@
         if (crown) {
           window.anime.animate(crown, {
             rotate: "+=180deg",
-            scale: [1, 1.3, 1],
+            scale: [1, 1.22, 1],
             duration: 580,
             ease: window.anime.createSpring ? window.anime.createSpring({ stiffness: 280, damping: 14 }) : "outBack",
           });
@@ -1598,7 +1680,7 @@
         animeStageShockwave(card);
       }
     }
-    if (card) closeAllCardThemePopovers();
+    if (card) closeAllCardPopovers();
     showToast(`${nb.name} · Giao diện thẻ: ${themeMeta.label}`);
   }
 
@@ -1611,9 +1693,13 @@
     card.classList.toggle("is-nb-complete", bothDone);
 
     const elem = resolveNeighborCardElem(nbId, st);
+    const prevElem = card.dataset.elem;
     const chosenKey = st.cardTheme || "auto";
     card.dataset.elem = elem;
     card.dataset.customTheme = String(chosenKey !== "auto");
+    if (prevElem !== elem) {
+      applyNeighborPresetArtwork(card, elem);
+    }
     card.querySelectorAll(".nb-theme-gem").forEach((gem) => {
       gem.setAttribute("aria-checked", String(gem.dataset.themeChoice === chosenKey));
     });
@@ -1679,21 +1765,21 @@
 
   const NEIGHBOR_ELEM_MAP = {
     yunguo: "pyro",
-    manna: "pyro",
     isaki: "geo",
-    msafiri: "geo",
-    glenn: "geo",
-    heyu: "dendro",
-    tika: "dendro",
-    mobai: "dendro",
+    manna: "solaris",
     dorjelang: "electro",
-    harpeno: "electro",
-    trixie: "electro",
-    medowlyn: "anemo",
-    mors: "anemo",
+    heyu: "dendro",
+    tika: "anemo",
+    msafiri: "geo",
+    harpeno: "lunar",
+    medowlyn: "sakura",
     rebella: "cryo",
-    nerina: "cryo",
-    elsasani: "cryo",
+    nerina: "hydro",
+    glenn: "solaris",
+    mors: "celestia",
+    mobai: "dendro",
+    elsasani: "abyss",
+    trixie: "electro",
   };
 
   const MANDALA_ROSETTES_SVG = Array.from({ length: 8 }, (_, i) => {
@@ -1741,16 +1827,19 @@
     const grid = document.createElement("div");
     grid.className = "neighbor-grid";
 
+    const activeSlotMap = new Map(activeNbs.map((n, i) => [n.id, i + 1]));
+
     visibleNbs.forEach((nb, idx) => {
       const st = appState.neighbors[nb.id] || { active: true, chat: false, gift: false, affinity: 1, cardTheme: "auto" };
       const bothDone = isNeighborDone(st);
       const bdayStatus = getBirthdayStatus(nb.birthday);
       const isTodayBday = bdayStatus === "Sinh nhật hôm nay";
-      const catalogIdx = Math.max(0, NEIGHBORS.findIndex((x) => x.id === nb.id)) + 1;
-      const serialCode = `#${String(catalogIdx).padStart(2, "0")}`;
+      const slotNum = activeSlotMap.get(nb.id) || (idx + 1);
+      const serialCode = `#${String(slotNum).padStart(2, "0")}`;
       const aff = st.affinity || 1;
       const chosenTheme = st.cardTheme || "auto";
       const elem = resolveNeighborCardElem(nb.id, st);
+      const preset = window.PetitCardPresets?.getPreset?.(elem);
 
       const tile = document.createElement("article");
       tile.className = `neighbor-card ${bothDone ? "is-nb-complete" : ""}`;
@@ -1759,6 +1848,10 @@
       tile.dataset.customTheme = String(chosenTheme !== "auto");
       tile.dataset.flipId = `nb-${nb.id}`;
       tile.style.setProperty("--float-delay", `${-(idx * 0.37).toFixed(2)}s`);
+      if (preset) {
+        tile.style.setProperty("--nb-frieze-light", preset.friezeUri);
+        tile.style.setProperty("--nb-frieze-dark", preset.friezeUriDark);
+      }
 
       const friezeL = document.createElement("span");
       friezeL.className = "nb-drip-frieze is-left";
@@ -1771,7 +1864,7 @@
       const gothicBg = document.createElement("span");
       gothicBg.className = "nb-gothic-bg";
       gothicBg.setAttribute("aria-hidden", "true");
-      gothicBg.innerHTML = GOTHIC_ARCHES_SVG;
+      gothicBg.innerHTML = preset ? preset.backdropSvg : GOTHIC_ARCHES_SVG;
 
       // Live Rising Elemental Stardust Motes
       const sparks = document.createElement("span");
@@ -1798,13 +1891,17 @@
       frame.className = "astral-frame is-drip-frame";
       frame.setAttribute("aria-hidden", "true");
 
-      // Zone 1: Top Celestial Crest Bar (Sibling above faceBtn so Palette Button is valid non-nested HTML)
+      // Zone 1: Top Celestial Crest Bar (Interactive Slot Number Button + Palette Button + Affinity Gem)
       const topBar = document.createElement("div");
       topBar.className = "nb-drip-crest";
 
-      const serialEl = document.createElement("span");
-      serialEl.className = "nb-serial-tag";
-      serialEl.innerHTML = `${STAR_SVG}<span>${serialCode}</span>`;
+      const serialBtn = document.createElement("button");
+      serialBtn.type = "button";
+      serialBtn.className = "nb-serial-btn";
+      serialBtn.setAttribute("aria-label", `Đổi số thứ tự thẻ ${nb.name} (hiện tại ${serialCode})`);
+      serialBtn.setAttribute("aria-expanded", "false");
+      serialBtn.title = `Bấm để đổi số thứ tự vị trí thẻ ${nb.name}`;
+      serialBtn.innerHTML = `${STAR_SVG}<span>${serialCode}</span>`;
 
       const rightBadges = document.createElement("span");
       rightBadges.className = "nb-head-badges";
@@ -1814,7 +1911,7 @@
       themeBtn.className = "nb-theme-trigger";
       themeBtn.setAttribute("aria-label", `Đổi giao diện màu thẻ ${nb.name}`);
       themeBtn.setAttribute("aria-expanded", "false");
-      themeBtn.title = `Đổi giao diện thẻ ${nb.name}`;
+      themeBtn.title = `Đổi giao diện và hoa văn thẻ ${nb.name}`;
       themeBtn.innerHTML = `<i data-ui-icon="palette" class="ico-xs"></i>`;
 
       if (isTodayBday) {
@@ -1828,9 +1925,49 @@
       lvDot.className = `nb-lv-dot ${aff >= 4 ? "is-high-lv" : ""}`;
       lvDot.innerHTML = `${STAR_SVG}<span class="nb-lv-text">Lv.${aff}</span>`;
       rightBadges.append(themeBtn, lvDot);
-      topBar.append(serialEl, rightBadges);
+      topBar.append(serialBtn, rightBadges);
 
-      // Floating Per-Card Elemental Jewel Tray
+      // Floating Per-Card Slot Number Picker Popover
+      const orderPop = document.createElement("div");
+      orderPop.className = "nb-order-popover";
+      orderPop.setAttribute("role", "radiogroup");
+      orderPop.setAttribute("aria-label", `Chọn số thứ tự mới cho thẻ ${nb.name}`);
+      orderPop.hidden = true;
+      activeNbs.forEach((_, sIdx) => {
+        const num = sIdx + 1;
+        const code = `#${String(num).padStart(2, "0")}`;
+        const slotBtn = document.createElement("button");
+        slotBtn.type = "button";
+        slotBtn.role = "radio";
+        slotBtn.className = "nb-order-slot-btn";
+        slotBtn.textContent = code;
+        slotBtn.setAttribute("aria-label", `Chuyển ${nb.name} tới vị trí ${code}`);
+        slotBtn.setAttribute("aria-checked", String(num === slotNum));
+        slotBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          moveNeighborToActiveSlot(nb.id, num);
+        });
+        orderPop.appendChild(slotBtn);
+      });
+
+      serialBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = orderPop.hidden;
+        closeAllCardPopovers(tile, "order");
+        tile.classList.toggle("is-picking-order", willOpen);
+        orderPop.hidden = !willOpen;
+        serialBtn.setAttribute("aria-expanded", String(willOpen));
+        window.PetitFX?.SFX.click();
+        if (willOpen && hasGsap() && !reducedMotion()) {
+          gsap.fromTo(
+            orderPop,
+            { y: -6, scale: 0.94, autoAlpha: 0 },
+            { y: 0, scale: 1, autoAlpha: 1, duration: 0.2, ease: "power2.out" }
+          );
+        }
+      });
+
+      // Floating Per-Card Elemental Jewel Tray (13 Presets: Auto + 12 Codex Ornate Themes)
       const themePop = document.createElement("div");
       themePop.className = "nb-theme-popover";
       themePop.setAttribute("role", "radiogroup");
@@ -1856,7 +1993,7 @@
       themeBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         const willOpen = themePop.hidden;
-        closeAllCardThemePopovers(tile);
+        closeAllCardPopovers(tile, "theme");
         tile.classList.toggle("is-picking-theme", willOpen);
         themePop.hidden = !willOpen;
         themeBtn.setAttribute("aria-expanded", String(willOpen));
@@ -1864,8 +2001,8 @@
         if (willOpen && hasGsap() && !reducedMotion()) {
           gsap.fromTo(
             themePop,
-            { y: -6, scale: 0.92, autoAlpha: 0 },
-            { y: 0, scale: 1, autoAlpha: 1, duration: 0.22, ease: "back.out(1.9)" }
+            { y: -6, scale: 0.94, autoAlpha: 0 },
+            { y: 0, scale: 1, autoAlpha: 1, duration: 0.2, ease: "power2.out" }
           );
         }
       });
@@ -1878,24 +2015,19 @@
 
       const avWrap = document.createElement("span");
       avWrap.className = "nb-mandala-stage";
-      avWrap.innerHTML = `
-        <span class="nb-aura-glow" aria-hidden="true"></span>
-        <svg class="nb-star-crown-svg" viewBox="0 0 44 44" aria-hidden="true">
-          <path d="M22 1L27.2 16.8L43 22L27.2 27.2L22 43L16.8 27.2L1 22L16.8 16.8Z" class="nb-crown-outer" />
-          <path d="M22 8L25.2 18.8L36 22L25.2 25.2L22 36L18.8 25.2L8 22L18.8 18.8Z" class="nb-crown-inner" />
-        </svg>
-        <svg class="nb-mandala-svg" viewBox="0 0 112 112" aria-hidden="true">
-          <circle cx="56" cy="56" r="46" class="nb-mandala-plate" />
-          <circle cx="56" cy="56" r="45.5" class="nb-mandala-ring-outer" />
-          <circle cx="56" cy="56" r="42" class="nb-mandala-ring-fine" />
-          ${MANDALA_ROSETTES_SVG}
-          <circle cx="56" cy="56" r="22.5" class="nb-mandala-core" />
-        </svg>
-        <svg class="nb-mandala-inner-svg" viewBox="0 0 72 72" aria-hidden="true">
-          <circle cx="36" cy="36" r="28" fill="none" stroke-width="0.9" stroke-dasharray="4 3" />
-          <path d="M36 5L39 33L67 36L39 39L36 67L33 39L5 36L33 33Z" fill="none" stroke-width="0.7" />
-        </svg>
-      `;
+      const auraGlow = document.createElement("span");
+      auraGlow.className = "nb-aura-glow";
+      auraGlow.setAttribute("aria-hidden", "true");
+
+      const presetArtWrap = document.createElement("span");
+      presetArtWrap.className = "nb-preset-mandala-wrap";
+      presetArtWrap.setAttribute("aria-hidden", "true");
+      if (preset) {
+        presetArtWrap.innerHTML = `${preset.crownSvg}${preset.mandalaOuterSvg}${preset.mandalaInnerSvg}`;
+      } else {
+        presetArtWrap.innerHTML = `<svg class="nb-mandala-svg" viewBox="0 0 112 112" aria-hidden="true">${MANDALA_ROSETTES_SVG}</svg>`;
+      }
+      avWrap.append(auraGlow, presetArtWrap);
 
       const chibiStage = document.createElement("span");
       chibiStage.className = "nb-chibi-stage";
@@ -1931,6 +2063,11 @@
 
       titleGroup.append(nameEl, planetEl);
 
+      const dividerWrap = document.createElement("span");
+      dividerWrap.className = "nb-divider-wrap";
+      dividerWrap.setAttribute("aria-hidden", "true");
+      if (preset) dividerWrap.innerHTML = preset.dividerSvg;
+
       const giftStrip = document.createElement("span");
       giftStrip.className = "nb-gift-medallions";
       if (Array.isArray(nb.gifts) && nb.gifts.length > 0) {
@@ -1954,9 +2091,9 @@
         giftStrip.appendChild(roleTag);
       }
 
-      faceBtn.append(avWrap, titleGroup, giftStrip);
+      faceBtn.append(avWrap, titleGroup, dividerWrap, giftStrip);
       faceBtn.addEventListener("click", () => {
-        closeAllCardThemePopovers();
+        closeAllCardPopovers();
         openNeighborModal(nb.id);
       });
 
@@ -1982,8 +2119,8 @@
       giftBtn.addEventListener("click", (e) => toggleNeighborAction(nb.id, "gift", e));
 
       stamps.append(chatBtn, giftBtn);
-      tile.append(friezeL, friezeR, gothicBg, sparks, foil, shimmer, frame, topBar, themePop, faceBtn, stamps);
-      attach3DCardTilt(tile, ".nb-chibi-stage img", 11);
+      tile.append(friezeL, friezeR, gothicBg, sparks, foil, shimmer, frame, topBar, orderPop, themePop, faceBtn, stamps);
+      attach3DCardTilt(tile, ".nb-chibi-stage img", 2.8);
       grid.appendChild(tile);
     });
 
@@ -2460,7 +2597,7 @@
 
     tools.append(starBtn, editBtn, grip);
     card.append(holo, shimmer, astralFrame, artEl, content, stampZone, tools);
-    attach3DCardTilt(card, null, 7.5);
+    attach3DCardTilt(card, null, 2.0);
     return card;
   }
 
@@ -2703,6 +2840,36 @@
           return chip;
         })
       );
+    }
+
+    const orderSectionEl = document.getElementById("nb-card-order-section");
+    const orderLabelEl = document.getElementById("nb-card-order-label");
+    const orderTrackEl = document.getElementById("nb-card-order-track");
+    const activeNbs = getActiveNeighbors();
+    const activeIdx = activeNbs.findIndex((n) => n.id === nbId);
+    if (orderSectionEl && orderLabelEl && orderTrackEl) {
+      if (activeIdx < 0) {
+        orderSectionEl.hidden = true;
+      } else {
+        orderSectionEl.hidden = false;
+        const curSlot = activeIdx + 1;
+        orderLabelEl.textContent = `#${String(curSlot).padStart(2, "0")} / ${activeNbs.length}`;
+        orderTrackEl.replaceChildren(
+          ...activeNbs.map((_, idx) => {
+            const slotNum = idx + 1;
+            const code = `#${String(slotNum).padStart(2, "0")}`;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.role = "radio";
+            btn.className = "nb-order-chip";
+            btn.textContent = code;
+            btn.setAttribute("aria-checked", String(slotNum === curSlot));
+            btn.setAttribute("aria-label", `Đặt vị trí thẻ ${code}`);
+            btn.addEventListener("click", () => moveNeighborToActiveSlot(nbId, slotNum));
+            return btn;
+          })
+        );
+      }
     }
 
     const curLv = st.affinity || 1;
@@ -3633,9 +3800,33 @@
 
   function updateSoundButton() {
     const on = window.PetitFX ? window.PetitFX.SFX.isEnabled() : true;
+    const hoverOn = window.PetitFX ? window.PetitFX.SFX.isIconHoverEnabled() : true;
+    const effectiveHover = on && hoverOn;
     document.getElementById("btn-sound").setAttribute("aria-pressed", String(on));
     document.getElementById("icon-sound-on").toggleAttribute("hidden", !on);
     document.getElementById("icon-sound-off").toggleAttribute("hidden", on);
+
+    const iconSfxBtn = document.getElementById("btn-icon-sfx");
+    const iconSlash = document.getElementById("icon-sfx-slash");
+    if (iconSfxBtn) {
+      iconSfxBtn.setAttribute("aria-pressed", String(effectiveHover));
+      iconSfxBtn.title = hoverOn
+        ? "Âm thanh khi rê chuột qua icon: Đang bật (bấm để tắt)"
+        : "Âm thanh khi rê chuột qua icon: Đang tắt (bấm để bật)";
+    }
+    if (iconSlash) iconSlash.toggleAttribute("hidden", effectiveHover);
+
+    const settingsIconBtn = document.getElementById("btn-settings-icon-sfx");
+    const statusIconSfx = document.getElementById("status-icon-sfx");
+    if (settingsIconBtn) {
+      settingsIconBtn.setAttribute("aria-pressed", String(hoverOn));
+      settingsIconBtn.textContent = hoverOn ? "Đang bật" : "Đang tắt";
+    }
+    if (statusIconSfx) {
+      statusIconSfx.textContent = hoverOn
+        ? "Đang bật âm thanh khi rê chuột qua icon"
+        : "Đã tắt tiếng khi rê chuột qua icon";
+    }
   }
 
   // ===== Event Wiring =====
@@ -3773,8 +3964,16 @@
     document.getElementById("btn-sound").addEventListener("click", () => {
       const on = window.PetitFX?.SFX.toggle();
       updateSoundButton();
-      showToast(on ? "Đã bật âm thanh hiệu ứng." : "Đã tắt âm thanh hiệu ứng.");
+      showToast(on ? "Đã bật âm thanh hiệu ứng." : "Đã tắt toàn bộ âm thanh hiệu ứng.");
     });
+
+    const handleToggleIconHoverSfx = () => {
+      const hoverOn = window.PetitFX?.SFX.toggleIconHover();
+      updateSoundButton();
+      showToast(hoverOn ? "Đã bật âm thanh khi rê chuột qua icon." : "Đã tắt âm thanh khi rê chuột qua icon.");
+    };
+    document.getElementById("btn-icon-sfx")?.addEventListener("click", handleToggleIconHoverSfx);
+    document.getElementById("btn-settings-icon-sfx")?.addEventListener("click", handleToggleIconHoverSfx);
 
     document.getElementById("btn-sync").addEventListener("click", () => {
       updateSyncUI();
@@ -4090,14 +4289,14 @@
     );
 
     document.addEventListener("click", (e) => {
-      if (!e.target.closest(".nb-theme-popover, .nb-theme-trigger")) {
-        closeAllCardThemePopovers();
+      if (!e.target.closest(".nb-theme-popover, .nb-theme-trigger, .nb-order-popover, .nb-serial-btn")) {
+        closeAllCardPopovers();
       }
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && document.querySelector(".neighbor-card.is-picking-theme")) {
-        closeAllCardThemePopovers();
+      if (e.key === "Escape" && document.querySelector(".neighbor-card.is-picking-theme, .neighbor-card.is-picking-order")) {
+        closeAllCardPopovers();
       }
       const modal = document.querySelector(".modal-backdrop:not([hidden])");
       if (modal) {
