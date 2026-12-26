@@ -379,11 +379,14 @@
 
   function attach3DCardTilt(card, avatarSelector = null, maxDeg = 2.4) {
     if (reducedMotion() || !hasGsap() || !finePointer()) return;
-    const rotX = gsap.quickTo(card, "rotationX", { duration: 0.36, ease: "power2.out" });
-    const rotY = gsap.quickTo(card, "rotationY", { duration: 0.36, ease: "power2.out" });
-    const liftY = gsap.quickTo(card, "y", { duration: 0.32, ease: "power2.out" });
+    const rotX = gsap.quickTo(card, "rotationX", { duration: 0.34, ease: "power2.out" });
+    const rotY = gsap.quickTo(card, "rotationY", { duration: 0.34, ease: "power2.out" });
+    const liftY = gsap.quickTo(card, "y", { duration: 0.28, ease: "power2.out" });
     let cachedRect = null;
     let rectEpoch = -1;
+    let tiltRaf = 0;
+    let lastClientX = 0;
+    let lastClientY = 0;
 
     card.addEventListener("pointerenter", () => {
       if (document.body.classList.contains("is-dragging-card")) return;
@@ -393,23 +396,33 @@
 
     card.addEventListener("pointermove", (e) => {
       if (document.body.classList.contains("is-dragging-card")) return;
-      if (!cachedRect || rectEpoch !== layoutEpoch || cachedRect.width <= 0) {
-        cachedRect = card.getBoundingClientRect();
-        rectEpoch = layoutEpoch;
-      }
-      const r = cachedRect;
-      if (r.width <= 0 || r.height <= 0) return;
-      const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-      const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-      card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
-      card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-      card.style.setProperty("--foil-angle", `${Math.round(118 + (px - 0.5) * 44)}deg`);
-      rotX((0.5 - py) * maxDeg * 2);
-      rotY((px - 0.5) * maxDeg * 2);
-      liftY(-1.8);
-    });
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      if (tiltRaf) return;
+      tiltRaf = requestAnimationFrame(() => {
+        tiltRaf = 0;
+        if (!cachedRect || rectEpoch !== layoutEpoch || cachedRect.width <= 0) {
+          cachedRect = card.getBoundingClientRect();
+          rectEpoch = layoutEpoch;
+        }
+        const r = cachedRect;
+        if (r.width <= 0 || r.height <= 0) return;
+        const px = Math.min(1, Math.max(0, (lastClientX - r.left) / r.width));
+        const py = Math.min(1, Math.max(0, (lastClientY - r.top) / r.height));
+        card.style.setProperty("--mx", `${Math.round(px * 100)}%`);
+        card.style.setProperty("--my", `${Math.round(py * 100)}%`);
+        card.style.setProperty("--foil-angle", `${Math.round(118 + (px - 0.5) * 44)}deg`);
+        rotX((0.5 - py) * maxDeg * 2);
+        rotY((px - 0.5) * maxDeg * 2);
+        liftY(-1.8);
+      });
+    }, { passive: true });
 
     card.addEventListener("pointerleave", () => {
+      if (tiltRaf) {
+        cancelAnimationFrame(tiltRaf);
+        tiltRaf = 0;
+      }
       cachedRect = null;
       rotX(0);
       rotY(0);
@@ -463,6 +476,8 @@
     }
   }
 
+  let heroPlanetFloatTween = null;
+
   function initScrollChoreography() {
     if (!hasGsap() || !hasScrollTrigger() || reducedMotion()) return;
     ScrollTrigger.getAll().forEach((t) => t.kill());
@@ -477,25 +492,10 @@
           trigger: document.documentElement,
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.25,
+          scrub: 0.15,
         },
       });
     }
-
-    document.querySelectorAll(".stage-medallion").forEach((med) => {
-      const halo = med.querySelector(".stage-medallion-ring");
-      if (!halo) return;
-      gsap.to(halo, {
-        rotation: 160,
-        ease: "none",
-        scrollTrigger: {
-          trigger: med.closest(".journey-stage") || med,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.6,
-        },
-      });
-    });
   }
 
   function playEntranceChoreography() {
@@ -505,10 +505,10 @@
 
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.to(".orrery-planet-core", {
-        y: -6,
-        rotation: 4,
-        duration: 2.8,
+      heroPlanetFloatTween = gsap.to(".orrery-planet-core", {
+        y: -5,
+        rotation: 3,
+        duration: 3.2,
         repeat: -1,
         yoyo: true,
         ease: "sine.inOut",
@@ -2433,13 +2433,11 @@
       const nbChatCount = activeNbs.filter((n) => appState.neighbors[n.id]?.chat).length;
       const nbGiftCount = activeNbs.filter((n) => appState.neighbors[n.id]?.gift).length;
       const allNbsDone = activeNbs.length > 0 && activeNbs.every((n) => isNeighborDone(appState.neighbors[n.id]));
-      const stepTagText = g.tag && g.tag.trim() ? `✦ ${g.tag.trim()}` : `✦ Chặng ${String(stageIdx + 1).padStart(2, "0")}`;
 
       head.innerHTML = `
         <div class="section-heading-group">
           <span class="section-mobile-badge" aria-hidden="true">${mobileBadgeVisual}</span>
-          <span class="stage-step-tag" data-custom-tag="${g.tag ? "true" : "false"}"></span>
-          <h2 class="section-title" title="Bấm đúp hoặc bấm nút bút để đổi tên chặng"></h2>
+          <h2 class="section-title" title="Bấm đúp hoặc bấm nút bút để đổi tên mục lớn"></h2>
           ${isNeighborsStage ? `
             <div class="nb-legend-row">
               <span class="nb-legend-item"><i data-ui-icon="chat" class="ico-xs"></i><span id="nb-chat-summary">Đã trò chuyện ${nbChatCount}/${activeNbs.length}</span></span>
@@ -2466,11 +2464,9 @@
         </div>
       `;
 
-      head.querySelector(".stage-step-tag").textContent = stepTagText;
       const secTitleEl = head.querySelector(".section-title");
       secTitleEl.textContent = g.label;
       secTitleEl.addEventListener("dblclick", () => openGroupModal(g.id));
-      head.querySelector(".stage-step-tag")?.addEventListener("click", () => openGroupModal(g.id));
       const toggleBtn = head.querySelector(".section-toggle");
       toggleBtn.setAttribute("aria-label", `Thu gọn hoặc mở chặng ${g.label}`);
       toggleBtn.addEventListener("click", () => {
@@ -2570,11 +2566,18 @@
     stageVisibilityObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          entry.target.classList.toggle("is-offscreen", !entry.isIntersecting);
+          const off = !entry.isIntersecting;
+          entry.target.classList.toggle("is-offscreen", off);
+          if (entry.target.id === "hero-banner" && heroPlanetFloatTween) {
+            if (off) heroPlanetFloatTween.pause();
+            else heroPlanetFloatTween.play();
+          }
         });
       },
-      { rootMargin: "240px 0px" }
+      { rootMargin: "200px 0px" }
     );
+    const hero = document.getElementById("hero-banner");
+    if (hero) stageVisibilityObserver.observe(hero);
     document.querySelectorAll("#checklist-container .journey-stage").forEach((el) => {
       stageVisibilityObserver.observe(el);
     });
@@ -3257,12 +3260,10 @@
   function openGroupModal(id) {
     const group = appState.groups.find((item) => item.id === id);
     editingGroupId = id;
-    document.getElementById("modal-group-title").textContent = group ? "Sửa mục lớn (chặng)" : "Thêm chặng mới";
-    document.getElementById("btn-save-group").textContent = group ? "Lưu thay đổi" : "Lưu chặng";
+    document.getElementById("modal-group-title").textContent = group ? "Sửa mục lớn" : "Thêm mục lớn mới";
+    document.getElementById("btn-save-group").textContent = group ? "Lưu thay đổi" : "Lưu mục lớn";
     const input = document.getElementById("input-group-label");
-    const tagInput = document.getElementById("input-group-tag");
     input.value = group?.label ?? "";
-    if (tagInput) tagInput.value = group?.tag ?? "";
     const remove = document.getElementById("btn-delete-group");
     const message = document.getElementById("group-delete-message");
     const protectedStage = group?.id === "neighbors_stage";
@@ -3324,9 +3325,7 @@
     document.getElementById("form-group").addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("input-group-label");
-      const tagInput = document.getElementById("input-group-tag");
       const label = input.value.trim();
-      const tag = (tagInput?.value || "").trim().slice(0, 20);
       if (!label) {
         input.value = "";
         input.focus();
@@ -3334,15 +3333,15 @@
       }
       const icon = document.getElementById("group-icon-picker").dataset.selected || "sticker:teapot";
       if (editingGroupId) {
-        appState.groups = appState.groups.map((g) => (g.id === editingGroupId ? { ...g, label, tag, icon, edited: true } : g));
+        appState.groups = appState.groups.map((g) => (g.id === editingGroupId ? { ...g, label, icon, edited: true } : g));
       } else {
-        appState.groups = [...appState.groups, { id: `group_${crypto.randomUUID()}`, label, tag, icon, edited: true, custom: true }];
+        appState.groups = [...appState.groups, { id: `group_${crypto.randomUUID()}`, label, icon, edited: true, custom: true }];
       }
       window.PetitFX?.SFX.check();
       closeModal("modal-group");
       persistState();
       renderFullList(true);
-      showToast(editingGroupId ? "Đã cập nhật chặng." : "Đã thêm chặng mới.");
+      showToast(editingGroupId ? "Đã cập nhật mục lớn." : "Đã thêm mục lớn mới.");
     });
 
     document.getElementById("btn-delete-group").addEventListener("click", (e) => {
@@ -3402,17 +3401,6 @@
     return true;
   }
 
-  function refreshStageNumbersInDOM(container) {
-    [...container.querySelectorAll(".journey-stage")].forEach((row, idx) => {
-      const gid = row.dataset.group;
-      const g = appState.groups.find((item) => item.id === gid);
-      const tagEl = row.querySelector(".stage-step-tag");
-      if (tagEl && (!g?.tag || !g.tag.trim())) {
-        tagEl.textContent = `✦ Chặng ${String(idx + 1).padStart(2, "0")}`;
-      }
-    });
-  }
-
   function bindSectionDragAndDrop() {
     const container = document.getElementById("checklist-container");
     let sdrag = null;
@@ -3442,7 +3430,6 @@
           let ptr = 0;
           const reordered = domOrder.map((id) => appState.groups.find((g) => g.id === id)).filter(Boolean);
           appState.groups = appState.groups.map((g) => (posMap.has(g.id) ? reordered[ptr++] : g));
-          refreshStageNumbersInDOM(container);
           persistState();
           layoutEpoch++;
           if (hasScrollTrigger()) ScrollTrigger.refresh();
@@ -3450,7 +3437,7 @@
           void headerEl?.offsetWidth;
           headerEl?.classList.add("is-just-dropped");
           window.PetitFX?.SFX.step(4);
-          showToast("Đã đổi thứ tự chặng.");
+          showToast("Đã đổi thứ tự mục lớn.");
         }
       };
 
@@ -3542,7 +3529,6 @@
           sdrag.moved = true;
           lastSwapAt = now;
           layoutEpoch++;
-          refreshStageNumbersInDOM(container);
           window.PetitFX?.SFX.step(2);
           if (flipState) {
             Flip.from(flipState, { duration: 0.3, ease: "power2.out", scale: false, simple: true, overwrite: true });
@@ -3865,6 +3851,7 @@
 
     applyBgLayer("page-bg-layer", "page-bg-img", pageBg);
     applyBgLayer("hero-bg-layer", "hero-bg-img", heroBg);
+    document.body.classList.toggle("has-page-bg", Boolean(pageBg));
     document.getElementById("hero-banner")?.classList.toggle("has-hero-bg", Boolean(heroBg));
 
     const pThumb = document.getElementById("preview-page-bg");

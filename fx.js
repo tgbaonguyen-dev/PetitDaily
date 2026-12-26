@@ -276,7 +276,7 @@
       if (!canvas) return;
       ctx = canvas.getContext("2d");
       resize();
-      window.addEventListener("resize", resize);
+      window.addEventListener("resize", resize, { passive: true });
       motion.addEventListener("change", reconcileAmbient);
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
@@ -287,60 +287,23 @@
           reconcileAmbient();
         }
       });
-
-      window.addEventListener("pointermove", (e) => {
-        pointerX = e.clientX;
-        pointerY = e.clientY;
-        lastPointerWakeAt = performance.now();
-        if (motion.matches || e.pointerType === "touch") return;
-        ensureRunning();
-        const now = lastPointerWakeAt;
-        const dist = Math.hypot(e.clientX - lastTrailX, e.clientY - lastTrailY);
-        if (now - lastTrailAt > 48 && dist > 30 && particles.length < 96) {
-          lastTrailAt = now;
-          lastTrailX = e.clientX;
-          lastTrailY = e.clientY;
-          const dark = isDarkTheme();
-          const trailColors = dark
-            ? ["#fde68a", "#7dd3fc", "#c4b5fd", "#ffffff"]
-            : ["#3b82f6", "#8b5cf6", "#f59e0b", "#0ea5e9"];
-          particles.push({
-            kind: "star",
-            x: e.clientX + (Math.random() - 0.5) * 8,
-            y: e.clientY + (Math.random() - 0.5) * 8,
-            vx: (Math.random() - 0.5) * 0.7,
-            vy: -0.45 - Math.random() * 0.65,
-            gravity: -0.01,
-            drag: 0.98,
-            sway: 0.15,
-            phase: Math.random() * Math.PI * 2,
-            r: 2.6 + Math.random() * 2.4,
-            rot: Math.random() * Math.PI,
-            vrot: (Math.random() - 0.5) * 0.12,
-            color: trailColors[Math.floor(Math.random() * trailColors.length)],
-            life: 0.85,
-            decay: 0.032,
-          });
-          ensureRunning();
-        }
-      }, { passive: true });
     }
 
     function resize() {
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       reconcileAmbient();
     }
 
     function reconcileAmbient() {
       if (!ctx) return;
+      ambientStars = [];
       if (motion.matches || document.hidden) {
-        ambientStars = [];
         flakes = [];
         particles.length = 0;
         cancelAnimationFrame(rafId);
@@ -350,19 +313,7 @@
         return;
       }
 
-      const starCount = Math.min(20, Math.max(10, Math.round((width * height) / 72000)));
-      ambientStars = Array.from({ length: starCount }, (_, i) => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: i % 5 === 0 ? 3.4 + Math.random() * 1.8 : 1.6 + Math.random() * 1.5,
-        vy: -6 - Math.random() * 11,
-        vx: (Math.random() - 0.5) * 6,
-        phase: Math.random() * Math.PI * 2,
-        sparkle: i % 3 === 0,
-        hueIdx: i % 4,
-      }));
-
-      const snowCount = winter ? Math.min(88, Math.max(40, Math.round(width / 15))) : 0;
+      const snowCount = winter ? Math.min(64, Math.max(32, Math.round(width / 22))) : 0;
       flakes = snowCount ? Array.from({ length: snowCount }, (_, i) => {
         const layer = i % 10 === 0 ? 2 : i % 3 === 0 ? 1 : 0;
         return {
@@ -378,7 +329,14 @@
         };
       }) : [];
 
-      ensureRunning();
+      if (flakes.length || particles.length) {
+        ensureRunning();
+      } else {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+        lastFrame = 0;
+        ctx.clearRect(0, 0, width, height);
+      }
     }
 
     function setWinter(enabled) {
@@ -577,17 +535,16 @@
         }
       }
 
-      const pointerActive = (time - lastPointerWakeAt) < IDLE_SLEEP_MS;
-      if (particles.length || flakes.length || (ambientStars.length && pointerActive)) {
+      if (particles.length || flakes.length) {
         rafId = requestAnimationFrame(loop);
       } else {
         rafId = null;
         lastFrame = 0;
+        ctx.clearRect(0, 0, width, height);
       }
     }
 
     function ensureRunning() {
-      lastPointerWakeAt = performance.now();
       if (!rafId && ctx && !document.hidden) rafId = requestAnimationFrame(loop);
     }
 

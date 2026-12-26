@@ -19,7 +19,7 @@
   --nb-sky-top: #e6f2ff;
   --nb-sky-bot: #f5f9ff;
 
-  --nav-bg: rgba(255, 255, 255, 0.94);
+  --nav-bg: rgba(255, 255, 255, 0.97);
   --nav-border: #dce4f0;
   --nav-surface: #f0f4fb;
   --nav-tray: #edf2fa;
@@ -104,7 +104,7 @@
   --nb-sky-top: #213250;
   --nb-sky-bot: #182338;
 
-  --nav-bg: rgba(15, 22, 35, 0.94);
+  --nav-bg: rgba(15, 22, 35, 0.97);
   --nav-border: #222e44;
   --nav-surface: #1b263b;
   --nav-tray: #161f31;
@@ -258,66 +258,27 @@ jigg-icon > svg {
   overflow: visible;
 }
 
-/* ===== Ambient Starsea Aurora Mesh & Top Scroll Shooting-Star Laser ===== */
+/* ===== Ambient Starsea Aurora Mesh (Zero-Blur Static GPU-Free Radial Mesh) ===== */
 .aurora-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  background:
+    radial-gradient(560px circle at 8% 4%, rgba(56, 189, 248, 0.18) 0%, transparent 72%),
+    radial-gradient(620px circle at 92% 28%, rgba(167, 139, 250, 0.16) 0%, transparent 72%),
+    radial-gradient(520px circle at 38% 96%, rgba(251, 191, 36, 0.13) 0%, rgba(244, 114, 182, 0.08) 45%, transparent 74%);
 }
-
+:root[data-theme="dark"] .aurora-backdrop {
+  background:
+    radial-gradient(560px circle at 8% 4%, rgba(14, 165, 233, 0.16) 0%, transparent 72%),
+    radial-gradient(620px circle at 92% 28%, rgba(139, 92, 246, 0.17) 0%, transparent 72%),
+    radial-gradient(520px circle at 38% 96%, rgba(245, 158, 11, 0.11) 0%, rgba(236, 72, 153, 0.08) 48%, transparent 74%);
+}
+body.has-page-bg .aurora-backdrop,
 .aurora-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(76px);
-  will-change: transform;
-}
-
-.aurora-orb.orb-sky {
-  width: 560px;
-  height: 560px;
-  top: -160px;
-  left: -120px;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0) 72%);
-  animation: auroraDriftA 22s ease-in-out infinite alternate;
-}
-
-.aurora-orb.orb-violet {
-  width: 620px;
-  height: 620px;
-  top: 18%;
-  right: -180px;
-  background: radial-gradient(circle, rgba(167, 139, 250, 0.26) 0%, rgba(167, 139, 250, 0) 72%);
-  animation: auroraDriftB 26s ease-in-out infinite alternate;
-}
-
-.aurora-orb.orb-starlight {
-  width: 520px;
-  height: 520px;
-  bottom: -160px;
-  left: 28%;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.2) 0%, rgba(244, 114, 182, 0.14) 45%, transparent 74%);
-  animation: auroraDriftA 28s ease-in-out -8s infinite alternate-reverse;
-}
-
-:root[data-theme="dark"] .aurora-orb.orb-sky {
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.22) 0%, transparent 72%);
-}
-:root[data-theme="dark"] .aurora-orb.orb-violet {
-  background: radial-gradient(circle, rgba(139, 92, 246, 0.24) 0%, transparent 72%);
-}
-:root[data-theme="dark"] .aurora-orb.orb-starlight {
-  background: radial-gradient(circle, rgba(245, 158, 11, 0.16) 0%, rgba(236, 72, 153, 0.12) 48%, transparent 74%);
-}
-
-@keyframes auroraDriftA {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(64px, 42px, 0) scale(1.12); }
-}
-@keyframes auroraDriftB {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(-72px, 56px, 0) scale(1.14); }
+  display: none;
 }
 
 .scroll-star-track {
@@ -336,7 +297,6 @@ jigg-icon > svg {
   transform: scaleX(0);
   transform-origin: 0% 50%;
   background: linear-gradient(90deg, #38bdf8 0%, #818cf8 52%, #f59e0b 100%);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
 }
 
 /* ===== FX Canvas & Floating Stamp Badges ===== */
@@ -363,8 +323,6 @@ jigg-icon > svg {
   top: 0;
   z-index: 30;
   background: var(--nav-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   color: var(--nav-ink);
   border-bottom: 1.5px solid var(--nav-border);
 }
@@ -953,7 +911,6 @@ jigg-icon > svg {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  will-change: transform;
 }
 
 .orrery-svg {
@@ -971,6 +928,12 @@ jigg-icon > svg {
   transform-origin: 70px 70px;
   animation: orbitSpin 34s linear infinite;
 }
+.observatory-passport.is-offscreen .orrery-outer-ring,
+.observatory-passport.is-offscreen .orrery-track,
+.observatory-passport.is-offscreen .sky-star,
+.observatory-passport.is-offscreen .shooting-comet {
+  animation-play-state: paused !important;
+}
 @keyframes orbitSpin {
   to { transform: rotate(360deg); }
 }
@@ -979,7 +942,6 @@ jigg-icon > svg {
 }
 .orrery-progress {
   stroke: var(--dio-ring);
-  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.35));
 }
 .orrery-satellite-group {
   transition: transform 480ms var(--ease-out);
@@ -1003,7 +965,6 @@ jigg-icon > svg {
   display: flex;
   align-items: center;
   justify-content: center;
-  will-change: transform;
 }
 .orrery-planet-img {
   width: 74px;
@@ -1451,23 +1412,6 @@ jigg-icon > svg {
   color: #10b981;
 }
 
-.stage-step-tag {
-  padding: 3px 10px;
-  border-radius: 4px 12px 4px 12px;
-  background: var(--nav-toggle-on-bg);
-  border: 1px solid var(--nav-toggle-on-border);
-  color: var(--nav-toggle-on-ink);
-  font-family: var(--font-display);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.journey-stage.is-stage-complete .stage-step-tag {
-  background: var(--leaf-soft);
-  border-color: var(--leaf);
-  color: var(--leaf-ink);
-}
-
 .section-mobile-badge {
   display: none;
   width: 32px;
@@ -1582,7 +1526,7 @@ jigg-icon > svg {
   gap: 16px;
 }
 
-/* ===== Shared Holographic Diffraction Foil, Sweep Beam & HoYoverse Astral Filigree ===== */
+/* ===== Shared Holographic Diffraction Foil (Zero-Readback at Rest, Active Only on Hover) ===== */
 .holo-foil {
   position: absolute;
   inset: 0;
@@ -1590,6 +1534,7 @@ jigg-icon > svg {
   pointer-events: none;
   z-index: 3;
   opacity: 0;
+  visibility: hidden;
   background:
     radial-gradient(180px circle at var(--mx, 50%) var(--my, 35%), rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.14) 38%, transparent 66%),
     repeating-linear-gradient(
@@ -1602,8 +1547,7 @@ jigg-icon > svg {
       rgba(52, 211, 153, 0.14) 35%,
       rgba(56, 189, 248, 0) 42%
     );
-  mix-blend-mode: soft-light;
-  transition: opacity 220ms ease;
+  transition: opacity 180ms ease;
 }
 :root[data-theme="dark"] .holo-foil {
   background:
@@ -1618,11 +1562,16 @@ jigg-icon > svg {
       rgba(52, 211, 153, 0.2) 35%,
       rgba(56, 189, 248, 0) 42%
     );
-  mix-blend-mode: screen;
 }
 .task-card:hover .holo-foil,
 .neighbor-card:hover .holo-foil {
+  visibility: visible;
   opacity: 1;
+  mix-blend-mode: soft-light;
+}
+:root[data-theme="dark"] .task-card:hover .holo-foil,
+:root[data-theme="dark"] .neighbor-card:hover .holo-foil {
+  mix-blend-mode: screen;
 }
 
 .ticket-shimmer {
@@ -1717,7 +1666,6 @@ jigg-icon > svg {
   border: 1.5px solid var(--tile-border);
   box-shadow: 0 10px 24px rgba(20, 35, 66, 0.06), 0 3px 0 var(--tile-lip);
   cursor: pointer;
-  transform-style: preserve-3d;
   overflow: hidden;
   transition: background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease;
 }
@@ -1802,8 +1750,7 @@ jigg-icon > svg {
   height: 40px;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.14));
-  transition: transform 200ms var(--ease-out);
+  transition: transform 180ms var(--ease-out);
 }
 .task-card:hover .task-art img,
 .task-card:hover .petit-sticker-ico.ico-task {
@@ -2093,7 +2040,6 @@ jigg-icon > svg {
   );
   border: 1.5px solid var(--nb-frame-edge);
   box-shadow: 0 12px 26px rgba(20, 35, 66, 0.08), 0 3px 0 var(--nb-frame-lip);
-  transform-style: preserve-3d;
   overflow: hidden;
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
@@ -2506,7 +2452,6 @@ jigg-icon > svg {
   align-items: center;
   gap: 5px;
   border-radius: 10px;
-  transform-style: preserve-3d;
 }
 
 /* Zone 1: Top Celestial Crest Bar & Per-Card Theme Palette Trigger */
@@ -2768,7 +2713,7 @@ jigg-icon > svg {
   color: #fde68a;
 }
 
-/* Zone 2: Open Sacred Rose-Window Mandala + Airy Multi-Faceted Celestial Crest + 3D Pop-Out Chibi */
+/* Zone 2: Open Sacred Rose-Window Mandala + Airy Multi-Faceted Celestial Crest + Chibi */
 .nb-mandala-stage {
   position: relative;
   width: 100%;
@@ -2776,7 +2721,6 @@ jigg-icon > svg {
   display: flex;
   align-items: center;
   justify-content: center;
-  transform-style: preserve-3d;
 }
 
 .nb-preset-mandala-wrap {
@@ -2806,7 +2750,7 @@ jigg-icon > svg {
   transform: scale(1.1);
 }
 
-/* Counter-Rotating Inner Astrolabe Star Ring */
+/* Counter-Rotating Inner Astrolabe Star Ring (Paused at rest -> Zero Idle CPU/GPU; spins smoothly on card hover!) */
 .nb-mandala-inner-svg {
   position: absolute;
   top: 35px;
@@ -2816,6 +2760,7 @@ jigg-icon > svg {
   pointer-events: none;
   opacity: 0.72;
   animation: orbitSpinReverse 32s linear infinite;
+  animation-play-state: paused;
 }
 @keyframes orbitSpinReverse {
   from { transform: rotate(360deg); }
@@ -2832,14 +2777,13 @@ jigg-icon > svg {
   margin-left: -56px;
   z-index: 2;
   pointer-events: none;
-  filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.14));
-  transition: transform 280ms var(--ease-out);
+  transition: transform 240ms var(--ease-out);
 }
 .neighbor-card:hover .nb-star-crown-svg {
   transform: translateY(-1.5px) scale(1.025);
 }
 
-/* Sacred Rose-Window Wheel with Multi-Color Faceted Medallions */
+/* Sacred Rose-Window Wheel (Paused at rest -> Zero Idle CPU/GPU; spins smoothly on card hover!) */
 .nb-mandala-svg {
   position: absolute;
   top: 23px;
@@ -2848,6 +2792,13 @@ jigg-icon > svg {
   z-index: 0;
   pointer-events: none;
   animation: orbitSpin 44s linear infinite;
+  animation-play-state: paused;
+}
+.neighbor-card:hover .nb-mandala-svg,
+.neighbor-card:hover .nb-mandala-inner-svg,
+.neighbor-card:focus-within .nb-mandala-svg,
+.neighbor-card:focus-within .nb-mandala-inner-svg {
+  animation-play-state: running;
 }
 .nb-rosette-disc {
   fill: rgba(255, 255, 255, 0.88);
@@ -2864,7 +2815,7 @@ jigg-icon > svg {
   fill: rgba(15, 23, 40, 0.64);
 }
 
-/* Unclipped 3D Pop-Out Chibi Spaced Cleanly Below the Celestial Crest */
+/* Unclipped Chibi Spaced Cleanly Below the Celestial Crest (Zero per-frame drop-shadow re-raster) */
 .nb-chibi-stage {
   position: relative;
   z-index: 3;
@@ -2872,15 +2823,12 @@ jigg-icon > svg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transform: translateZ(16px);
 }
 .nb-chibi-stage img {
   width: 70px;
   height: 70px;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.2));
-  animation: chibiFloat 4.8s ease-in-out var(--float-delay, 0s) infinite alternate;
 }
 
 /* Pause off-screen continuous animations to save CPU/GPU while scrolling */
