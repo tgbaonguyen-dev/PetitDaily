@@ -17,7 +17,7 @@
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Be+Vietnam+Pro:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
   <script>try{if(localStorage.getItem("pp_theme")==="dark")document.documentElement.dataset.theme="dark";}catch(_){}</script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/Flip.min.js" defer></script>
@@ -332,7 +332,7 @@
         </button>
       </div>
 
-      <div class="customize-body">
+      <div class="customize-body modal-scroll-body">
         <section class="customize-block">
           <div class="customize-block-head">
             <h3>Chạm vào Hàng Xóm bạn chưa gặp</h3>
@@ -356,23 +356,29 @@
 
         <form id="form-quick-task" class="quick-task-form">
           <label class="field" for="input-quick-task">
-            <span class="field-label">Thêm việc riêng của bạn</span>
+            <span class="field-label">Thêm nhanh việc riêng</span>
             <div class="quick-task-row">
               <input id="input-quick-task" type="text" maxlength="80" autocomplete="off" placeholder="Ví dụ: Tưới hoa giúp bạn bè" />
               <button type="submit" class="gameta-btn gameta-btn-gold">Thêm</button>
             </div>
           </label>
-          <div class="customize-extra-actions">
-            <button id="btn-add-group" class="gameta-btn gameta-btn-soft" type="button">
-              <i data-ui-icon="plus" class="ico-sm"></i>
-              <span>Thêm chặng mới</span>
-            </button>
-            <button id="btn-customize-advanced-task" class="gameta-btn gameta-btn-soft" type="button">
-              <i data-ui-icon="sliders" class="ico-sm"></i>
-              <span>Tạo việc chi tiết</span>
-            </button>
-          </div>
         </form>
+      </div>
+
+      <div class="modal-footer">
+        <div class="customize-extra-actions">
+          <button id="btn-add-group" class="gameta-btn gameta-btn-soft" type="button">
+            <i data-ui-icon="plus" class="ico-sm"></i>
+            <span>Thêm mục lớn</span>
+          </button>
+          <button id="btn-customize-advanced-task" class="gameta-btn gameta-btn-soft" type="button">
+            <i data-ui-icon="sliders" class="ico-sm"></i>
+            <span>Tạo việc chi tiết</span>
+          </button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="gameta-btn gameta-btn-gold" data-close="modal-customize">Xong</button>
+        </div>
       </div>
     </div>
   </div>
@@ -390,73 +396,75 @@
         </button>
       </div>
 
-      <div class="nb-profile-top">
-        <div class="nb-avatar-stage">
-          <img id="nb-modal-avatar" src="assets/neighbors/yunguo.webp" alt="" width="76" height="76" />
-        </div>
-        <div class="nb-profile-meta">
-          <div class="nb-meta-line">
-            <span class="nb-meta-label">Quê nhà:</span>
-            <strong id="nb-modal-planet"></strong>
+      <div class="modal-scroll-body">
+        <div class="nb-profile-top">
+          <div class="nb-avatar-stage">
+            <img id="nb-modal-avatar" src="assets/neighbors/yunguo.webp" alt="" width="64" height="64" />
           </div>
-          <div class="nb-meta-line">
-            <span class="nb-meta-label">Sinh nhật:</span>
-            <strong id="nb-modal-birthday"></strong>
-            <span id="nb-modal-bday-tag" class="nb-bday-tag" hidden></span>
+          <div class="nb-profile-meta">
+            <div class="nb-meta-line">
+              <span class="nb-meta-label">Quê nhà:</span>
+              <strong id="nb-modal-planet"></strong>
+            </div>
+            <div class="nb-meta-line">
+              <span class="nb-meta-label">Sinh nhật:</span>
+              <strong id="nb-modal-birthday"></strong>
+              <span id="nb-modal-bday-tag" class="nb-bday-tag" hidden></span>
+            </div>
+            <p id="nb-modal-specialty" class="nb-specialty-text"></p>
           </div>
-          <p id="nb-modal-specialty" class="nb-specialty-text"></p>
         </div>
-      </div>
 
-      <div class="nb-today-actions" role="group" aria-label="Tiến độ hôm nay với Hàng Xóm này">
-        <button id="btn-nb-modal-chat" type="button" class="nb-action-pill">
-          <i data-ui-icon="chat" class="ico-sm"></i>
-          <span id="nb-modal-chat-text">Đánh dấu đã trò chuyện</span>
-        </button>
-        <button id="btn-nb-modal-gift" type="button" class="nb-action-pill">
-          <i data-ui-icon="gift_box" class="ico-sm"></i>
-          <span id="nb-modal-gift-text">Đánh dấu đã tặng quà</span>
-        </button>
-      </div>
-
-      <div class="nb-gifts-section">
-        <span class="field-label">Món quà yêu thích</span>
-        <div id="nb-modal-gifts" class="nb-gifts-grid"></div>
-      </div>
-
-      <div class="nb-card-theme-section">
-        <div class="nb-affinity-head">
-          <span class="field-label">Giao diện & hoa văn thẻ sưu tầm</span>
-          <strong id="nb-card-theme-label" class="nb-affinity-val">Mặc định</strong>
+        <div class="nb-today-actions" role="group" aria-label="Tiến độ hôm nay với Hàng Xóm này">
+          <button id="btn-nb-modal-chat" type="button" class="nb-action-pill">
+            <i data-ui-icon="chat" class="ico-sm"></i>
+            <span id="nb-modal-chat-text">Đánh dấu đã trò chuyện</span>
+          </button>
+          <button id="btn-nb-modal-gift" type="button" class="nb-action-pill">
+            <i data-ui-icon="gift_box" class="ico-sm"></i>
+            <span id="nb-modal-gift-text">Đánh dấu đã tặng quà</span>
+          </button>
         </div>
-        <div id="nb-card-theme-track" class="nb-theme-chip-grid" role="radiogroup" aria-label="Chọn giao diện màu sắc và hoa văn cho thẻ Hàng Xóm"></div>
-      </div>
 
-      <div class="nb-card-order-section" id="nb-card-order-section">
-        <div class="nb-affinity-head">
-          <span class="field-label">Số thứ tự thẻ trên kệ</span>
-          <strong id="nb-card-order-label" class="nb-affinity-val">#01</strong>
+        <div class="nb-gifts-section">
+          <span class="field-label">Món quà yêu thích</span>
+          <div id="nb-modal-gifts" class="nb-gifts-grid"></div>
         </div>
-        <div id="nb-card-order-track" class="nb-order-chip-grid" role="radiogroup" aria-label="Đổi số thứ tự vị trí thẻ Hàng Xóm"></div>
-      </div>
 
-      <div class="nb-affinity-section">
-        <div class="nb-affinity-head">
-          <span class="field-label">Cấp Độ Thân Thiết hiện tại</span>
-          <strong id="nb-affinity-label" class="nb-affinity-val">Cấp 1 / 7</strong>
+        <div class="nb-card-theme-section">
+          <div class="nb-affinity-head">
+            <span class="field-label">Giao diện &amp; hoa văn thẻ sưu tầm</span>
+            <strong id="nb-card-theme-label" class="nb-affinity-val">Mặc định</strong>
+          </div>
+          <div id="nb-card-theme-track" class="nb-theme-chip-grid" role="radiogroup" aria-label="Chọn giao diện màu sắc và hoa văn cho thẻ Hàng Xóm"></div>
         </div>
-        <div id="nb-affinity-track" class="nb-affinity-track" role="radiogroup" aria-label="Chọn cấp Độ Thân Thiết từ 1 đến 7"></div>
-      </div>
 
-      <div class="field-row">
-        <label class="field" for="nb-modal-nickname">
-          <span class="field-label">Tên gọi riêng <span class="field-opt">(tùy chọn)</span></span>
-          <input id="nb-modal-nickname" type="text" maxlength="32" autocomplete="off" placeholder="Để trống dùng tên gốc" />
-        </label>
-        <label class="field" for="nb-modal-memo">
-          <span class="field-label">Ghi chú quà tặng <span class="field-opt">(tùy chọn)</span></span>
-          <input id="nb-modal-memo" type="text" maxlength="120" autocomplete="off" placeholder="Ví dụ: Mai tặng Cơm Chiên" />
-        </label>
+        <div class="nb-card-order-section" id="nb-card-order-section">
+          <div class="nb-affinity-head">
+            <span class="field-label">Số thứ tự thẻ trên kệ</span>
+            <strong id="nb-card-order-label" class="nb-affinity-val">#01</strong>
+          </div>
+          <div id="nb-card-order-track" class="nb-order-chip-grid" role="radiogroup" aria-label="Đổi số thứ tự vị trí thẻ Hàng Xóm"></div>
+        </div>
+
+        <div class="nb-affinity-section">
+          <div class="nb-affinity-head">
+            <span class="field-label">Cấp Độ Thân Thiết hiện tại</span>
+            <strong id="nb-affinity-label" class="nb-affinity-val">Cấp 1 / 7</strong>
+          </div>
+          <div id="nb-affinity-track" class="nb-affinity-track" role="radiogroup" aria-label="Chọn cấp Độ Thân Thiết từ 1 đến 7"></div>
+        </div>
+
+        <div class="field-row">
+          <label class="field" for="nb-modal-nickname">
+            <span class="field-label">Tên gọi riêng <span class="field-opt">(tùy chọn)</span></span>
+            <input id="nb-modal-nickname" type="text" maxlength="32" autocomplete="off" placeholder="Mặc định theo tên gốc" />
+          </label>
+          <label class="field" for="nb-modal-memo">
+            <span class="field-label">Ghi chú quà tặng <span class="field-opt">(tùy chọn)</span></span>
+            <input id="nb-modal-memo" type="text" maxlength="120" autocomplete="off" placeholder="Ví dụ: Mai tặng Cơm Chiên" />
+          </label>
+        </div>
       </div>
 
       <div class="modal-footer">
@@ -480,60 +488,62 @@
         </button>
       </div>
       <form id="form-add-task" class="modal-form">
-        <label class="field" for="input-title">
-          <span class="field-label">Tên việc</span>
-          <input id="input-title" type="text" maxlength="80" spellcheck="false" autocomplete="off" placeholder="Ví dụ: Tưới luống hoa hồng xanh" required />
-        </label>
-        <label class="field" for="input-note">
-          <span class="field-label">Ghi chú <span class="field-opt">(tùy chọn)</span></span>
-          <input id="input-note" type="text" maxlength="160" spellcheck="false" autocomplete="off" placeholder="Vị trí, phần thưởng hoặc khung giờ" />
-        </label>
-        <div class="field">
-          <span class="field-label" id="group-select-label">Thuộc chặng</span>
-          <div class="pp-select" id="group-dropdown">
-            <button type="button" class="pp-select-trigger" id="group-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="group-select-label group-select-value">
-              <span class="pp-select-current" id="group-select-value"></span>
-              <span class="pp-select-chevron" aria-hidden="true">
-                <i data-ui-icon="chevron-down" class="ico-sm"></i>
-              </span>
-            </button>
-            <div class="pp-select-menu" id="group-pills" role="listbox" aria-labelledby="group-select-label" hidden></div>
-          </div>
-        </div>
-        <div id="task-icon-picker" class="field"></div>
-        <div class="field">
-          <span class="field-label">Màu huy hiệu</span>
-          <div id="task-tones" class="tone-options" role="group" aria-label="Màu huy hiệu"></div>
-        </div>
-        <div class="field-row">
-          <label class="field" for="input-target">
-            <span class="field-label">Số lần <span class="field-opt">(tùy chọn)</span></span>
-            <input id="input-target" type="number" inputmode="numeric" min="0" max="99" placeholder="Để trống nếu 1 lần" />
+        <div class="modal-scroll-body">
+          <label class="field" for="input-title">
+            <span class="field-label">Tên việc</span>
+            <input id="input-title" type="text" maxlength="80" spellcheck="false" autocomplete="off" placeholder="Ví dụ: Tưới luống hoa hồng xanh" required />
           </label>
-          <label class="field" for="input-unit">
-            <span class="field-label">Đơn vị <span class="field-opt">(tùy chọn)</span></span>
-            <input id="input-unit" type="text" maxlength="16" spellcheck="false" autocomplete="off" placeholder="mỏ neo, món, lần…" />
+          <label class="field" for="input-note">
+            <span class="field-label">Ghi chú <span class="field-opt">(tùy chọn)</span></span>
+            <input id="input-note" type="text" maxlength="160" spellcheck="false" autocomplete="off" placeholder="Vị trí, phần thưởng hoặc khung giờ" />
           </label>
-        </div>
-        <div class="field">
-          <span class="field-label">Chu kỳ làm mới</span>
-          <div class="cadence-pills" id="cadence-pills" role="radiogroup" aria-label="Chu kỳ làm mới">
-            <button type="button" class="cadence-pill is-active" data-cadence="daily" aria-pressed="true">Hằng ngày</button>
-            <button type="button" class="cadence-pill" data-cadence="weekly" aria-pressed="false">Hằng tuần (Thứ Hai)</button>
+          <div class="field">
+            <span class="field-label" id="group-select-label">Thuộc mục lớn</span>
+            <div class="pp-select" id="group-dropdown">
+              <button type="button" class="pp-select-trigger" id="group-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="group-select-label group-select-value">
+                <span class="pp-select-current" id="group-select-value"></span>
+                <span class="pp-select-chevron" aria-hidden="true">
+                  <i data-ui-icon="chevron-down" class="ico-sm"></i>
+                </span>
+              </button>
+              <div class="pp-select-menu" id="group-pills" role="listbox" aria-labelledby="group-select-label" hidden></div>
+            </div>
           </div>
-        </div>
-        <label class="pp-checkbox" for="input-priority">
-          <input id="input-priority" type="checkbox" />
-          <span class="pp-checkbox-box" aria-hidden="true">
-            <i data-ui-icon="check" class="ico-xs"></i>
-          </span>
-          <span>Đánh dấu việc ưu tiên giữ chuỗi</span>
-        </label>
-        <div id="task-order-row" class="order-step-bar" hidden>
-          <span class="field-label">Vị trí trong chặng</span>
-          <div class="order-step-btns">
-            <button id="btn-task-move-up" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Đưa lên trước</button>
-            <button id="btn-task-move-down" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Đưa ra sau</button>
+          <div id="task-icon-picker" class="field"></div>
+          <div class="field">
+            <span class="field-label">Màu thanh nguyên tố</span>
+            <div id="task-tones" class="tone-options" role="group" aria-label="Màu thanh nguyên tố"></div>
+          </div>
+          <div class="field-row">
+            <label class="field" for="input-target">
+              <span class="field-label">Số lần <span class="field-opt">(tùy chọn)</span></span>
+              <input id="input-target" type="number" inputmode="numeric" min="0" max="99" placeholder="Trống = 1 lần" />
+            </label>
+            <label class="field" for="input-unit">
+              <span class="field-label">Đơn vị <span class="field-opt">(tùy chọn)</span></span>
+              <input id="input-unit" type="text" maxlength="16" spellcheck="false" autocomplete="off" placeholder="mỏ neo, món, lần…" />
+            </label>
+          </div>
+          <div class="field">
+            <span class="field-label">Chu kỳ làm mới</span>
+            <div class="cadence-pills" id="cadence-pills" role="radiogroup" aria-label="Chu kỳ làm mới">
+              <button type="button" class="cadence-pill is-active" data-cadence="daily" aria-pressed="true">Hằng ngày</button>
+              <button type="button" class="cadence-pill" data-cadence="weekly" aria-pressed="false">Hằng tuần (Thứ Hai)</button>
+            </div>
+          </div>
+          <label class="pp-checkbox" for="input-priority">
+            <input id="input-priority" type="checkbox" />
+            <span class="pp-checkbox-box" aria-hidden="true">
+              <i data-ui-icon="check" class="ico-xs"></i>
+            </span>
+            <span>Đánh dấu việc ưu tiên giữ chuỗi</span>
+          </label>
+          <div id="task-order-row" class="order-step-bar" hidden>
+            <span class="field-label">Vị trí trong mục</span>
+            <div class="order-step-btns">
+              <button id="btn-task-move-up" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Đưa lên trước</button>
+              <button id="btn-task-move-down" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Đưa ra sau</button>
+            </div>
           </div>
         </div>
         <div class="modal-footer">
@@ -568,30 +578,32 @@
   <div id="modal-group" class="modal-backdrop" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-group-title">
       <div class="modal-head">
-        <h2 id="modal-group-title">Thêm chặng mới</h2>
+        <h2 id="modal-group-title">Thêm mục lớn mới</h2>
         <button class="modal-close" type="button" data-close="modal-group" aria-label="Đóng">
           <i data-ui-icon="x" class="ico-sm"></i>
         </button>
       </div>
       <form id="form-group" class="modal-form">
-        <label class="field" for="input-group-label">
-          <span class="field-label">Tên mục lớn</span>
-          <input id="input-group-label" type="text" maxlength="60" autocomplete="off" placeholder="Ví dụ: Ghé đảo bạn bè" required />
-        </label>
-        <div id="group-icon-picker" class="field"></div>
-        <div id="group-order-row" class="order-step-bar" hidden>
-          <span class="field-label">Thứ tự chặng</span>
-          <div class="order-step-btns">
-            <button id="btn-group-move-up" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Đưa lên trên</button>
-            <button id="btn-group-move-down" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Đưa xuống dưới</button>
+        <div class="modal-scroll-body">
+          <label class="field" for="input-group-label">
+            <span class="field-label">Tên mục lớn</span>
+            <input id="input-group-label" type="text" maxlength="60" autocomplete="off" placeholder="Ví dụ: Ghé đảo bạn bè" required />
+          </label>
+          <div id="group-icon-picker" class="field"></div>
+          <div id="group-order-row" class="order-step-bar" hidden>
+            <span class="field-label">Thứ tự hiển thị</span>
+            <div class="order-step-btns">
+              <button id="btn-group-move-up" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Đưa lên trên</button>
+              <button id="btn-group-move-down" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Đưa xuống dưới</button>
+            </div>
           </div>
+          <p id="group-delete-message" class="settings-hint" role="status" hidden></p>
         </div>
-        <p id="group-delete-message" class="settings-hint" role="status" hidden></p>
         <div class="modal-footer">
-          <button id="btn-delete-group" class="gameta-btn gameta-btn-danger-soft" type="button" hidden>Xóa chặng</button>
+          <button id="btn-delete-group" class="gameta-btn gameta-btn-danger-soft" type="button" hidden>Xóa mục lớn</button>
           <div class="modal-actions">
             <button class="gameta-btn gameta-btn-soft" type="button" data-close="modal-group">Hủy</button>
-            <button id="btn-save-group" class="gameta-btn gameta-btn-gold" type="submit">Lưu chặng</button>
+            <button id="btn-save-group" class="gameta-btn gameta-btn-gold" type="submit">Lưu mục lớn</button>
           </div>
         </div>
       </form>
@@ -600,7 +612,7 @@
 
   <!-- Sync Code Modal -->
   <div id="modal-sync" class="modal-backdrop" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-sync-title">
+    <div class="modal-card modal-card-sync" role="dialog" aria-modal="true" aria-labelledby="modal-sync-title">
       <div class="modal-head">
         <div class="modal-title-wrap">
           <h2 id="modal-sync-title">Đồng bộ bằng mã</h2>
@@ -609,7 +621,7 @@
           <i data-ui-icon="x" class="ico-sm"></i>
         </button>
       </div>
-      <div class="modal-form">
+      <div class="modal-scroll-body">
         <div id="sync-view-off" class="sync-panel">
           <p class="settings-hint">
             Tạo mã đồng bộ để dùng chung tiến độ nhiệm vụ và Hàng Xóm giữa máy tính với điện thoại, không cần tài khoản.
@@ -651,7 +663,7 @@
             </div>
           </div>
 
-          <div class="modal-footer">
+          <div class="sync-bottom-actions">
             <button id="btn-sync-unlink" type="button" class="gameta-btn gameta-btn-soft">Ngắt đồng bộ</button>
             <button id="btn-sync-now" type="button" class="gameta-btn gameta-btn-gold">Đồng bộ ngay</button>
           </div>
@@ -662,7 +674,7 @@
 
   <!-- Settings Modal -->
   <div id="modal-settings" class="modal-backdrop" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+    <div class="modal-card modal-settings-card" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
       <div class="modal-head">
         <div class="modal-title-wrap">
           <h2 id="modal-settings-title">Cài đặt</h2>
@@ -672,93 +684,99 @@
         </button>
       </div>
       <form id="form-settings" class="modal-form">
-        <div class="reset-clock-box">
-          <div class="reset-clock-info">
-            <label class="field-label" for="input-reset-time">Giờ bắt đầu ngày mới (chế độ Tự chỉnh)</label>
-            <p class="settings-hint">Kéo kim vàng trên mặt đồng hồ 24 giờ hoặc nhập giờ và phút.</p>
-            <input id="input-reset-time" type="time" value="05:00" class="reset-time-input" />
+        <div class="modal-scroll-body">
+          <div class="reset-clock-box">
+            <div class="reset-clock-info">
+              <label class="field-label" for="input-reset-time">Giờ bắt đầu ngày mới (chế độ Tự chỉnh)</label>
+              <p class="settings-hint">Kéo kim vàng trên mặt đồng hồ 24 giờ hoặc nhập giờ và phút.</p>
+              <input id="input-reset-time" type="time" value="05:00" class="reset-time-input" />
+            </div>
+            <div id="reset-dial-wrap" class="reset-dial-wrap" title="Kéo để chỉnh giờ bắt đầu ngày mới">
+              <svg id="reset-dial-svg" viewBox="0 0 150 150" width="120" height="120" aria-hidden="true">
+                <circle cx="75" cy="75" r="66" fill="#ffffff" stroke="#e5e0c2" stroke-width="2.5" />
+                <circle cx="75" cy="75" r="52" fill="none" stroke="#f0ebd6" stroke-width="8" />
+                <text x="75" y="27" text-anchor="middle" class="dial-num">00</text>
+                <text x="124" y="79" text-anchor="middle" class="dial-num">06</text>
+                <text x="75" y="132" text-anchor="middle" class="dial-num">12</text>
+                <text x="26" y="79" text-anchor="middle" class="dial-num">18</text>
+                <line id="dial-hand" x1="75" y1="75" x2="120" y2="55" stroke="#c8961e" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="75" cy="75" r="4.5" fill="#34312a" />
+                <circle id="dial-knob" cx="120" cy="55" r="9.5" fill="#f0c865" stroke="#34312a" stroke-width="2" />
+              </svg>
+            </div>
           </div>
-          <div id="reset-dial-wrap" class="reset-dial-wrap" title="Kéo để chỉnh giờ bắt đầu ngày mới">
-            <svg id="reset-dial-svg" viewBox="0 0 150 150" width="124" height="124" aria-hidden="true">
-              <circle cx="75" cy="75" r="66" fill="#ffffff" stroke="#e5e0c2" stroke-width="2.5" />
-              <circle cx="75" cy="75" r="52" fill="none" stroke="#f0ebd6" stroke-width="8" />
-              <text x="75" y="27" text-anchor="middle" class="dial-num">00</text>
-              <text x="124" y="79" text-anchor="middle" class="dial-num">06</text>
-              <text x="75" y="132" text-anchor="middle" class="dial-num">12</text>
-              <text x="26" y="79" text-anchor="middle" class="dial-num">18</text>
-              <line id="dial-hand" x1="75" y1="75" x2="120" y2="55" stroke="#c8961e" stroke-width="3.5" stroke-linecap="round" />
-              <circle cx="75" cy="75" r="4.5" fill="#34312a" />
-              <circle id="dial-knob" cx="120" cy="55" r="9.5" fill="#f0c865" stroke="#34312a" stroke-width="2" />
-            </svg>
-          </div>
-        </div>
 
-        <div class="field custom-bg-box">
-          <span class="field-label">Tên sổ tay &amp; Ảnh nền tùy chỉnh</span>
-          <label class="field" for="input-island-title">
-            <span class="field-opt">Tiêu đề đài quan sát (để trống dùng mặc định)</span>
-            <input id="input-island-title" type="text" maxlength="64" autocomplete="off" placeholder="Checklist Hằng Ngày Petit Planet" />
-          </label>
-          <div class="custom-bg-row">
-            <div class="custom-bg-info">
-              <span id="preview-page-bg" class="custom-bg-thumb" aria-hidden="true"></span>
-              <div class="custom-bg-meta">
-                <strong>Ảnh nền trang</strong>
-                <span id="status-page-bg" class="settings-hint">Mặc định</span>
+          <div class="field custom-bg-box">
+            <span class="field-label">Tên sổ tay &amp; Ảnh nền tùy chỉnh</span>
+            <label class="field" for="input-island-title">
+              <span class="field-opt">Tiêu đề đài quan sát (để trống dùng mặc định)</span>
+              <input id="input-island-title" type="text" maxlength="64" autocomplete="off" placeholder="Checklist Hằng Ngày Petit Planet" />
+            </label>
+            <div class="custom-bg-row">
+              <div class="custom-bg-info">
+                <span id="preview-page-bg" class="custom-bg-thumb" aria-hidden="true"></span>
+                <div class="custom-bg-meta">
+                  <strong>Ảnh nền trang</strong>
+                  <span id="status-page-bg" class="settings-hint">Mặc định</span>
+                </div>
+              </div>
+              <div class="custom-bg-actions">
+                <button id="btn-pick-page-bg" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Chọn ảnh</button>
+                <button id="btn-clear-page-bg" type="button" class="gameta-btn gameta-btn-danger-soft custom-bg-btn" hidden>Gỡ</button>
+                <input id="input-page-bg" type="file" accept="image/*" hidden />
               </div>
             </div>
-            <div class="custom-bg-actions">
-              <button id="btn-pick-page-bg" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Chọn ảnh</button>
-              <button id="btn-clear-page-bg" type="button" class="gameta-btn gameta-btn-danger-soft custom-bg-btn" hidden>Gỡ</button>
-              <input id="input-page-bg" type="file" accept="image/*" hidden />
-            </div>
-          </div>
-          <div class="custom-bg-row">
-            <div class="custom-bg-info">
-              <span id="preview-hero-bg" class="custom-bg-thumb" aria-hidden="true"></span>
-              <div class="custom-bg-meta">
-                <strong>Ảnh đài quan sát</strong>
-                <span id="status-hero-bg" class="settings-hint">Theo bầu trời thực</span>
+            <div class="custom-bg-row">
+              <div class="custom-bg-info">
+                <span id="preview-hero-bg" class="custom-bg-thumb" aria-hidden="true"></span>
+                <div class="custom-bg-meta">
+                  <strong>Ảnh đài quan sát</strong>
+                  <span id="status-hero-bg" class="settings-hint">Theo bầu trời thực</span>
+                </div>
+              </div>
+              <div class="custom-bg-actions">
+                <button id="btn-pick-hero-bg" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Chọn ảnh</button>
+                <button id="btn-clear-hero-bg" type="button" class="gameta-btn gameta-btn-danger-soft custom-bg-btn" hidden>Gỡ</button>
+                <input id="input-hero-bg" type="file" accept="image/*" hidden />
               </div>
             </div>
-            <div class="custom-bg-actions">
-              <button id="btn-pick-hero-bg" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn">Chọn ảnh</button>
-              <button id="btn-clear-hero-bg" type="button" class="gameta-btn gameta-btn-danger-soft custom-bg-btn" hidden>Gỡ</button>
-              <input id="input-hero-bg" type="file" accept="image/*" hidden />
-            </div>
           </div>
-        </div>
 
-        <div class="field custom-bg-box">
-          <span class="field-label">Âm thanh biểu tượng</span>
-          <div class="custom-bg-row">
-            <div class="custom-bg-meta">
-              <strong>Âm thanh khi rê chuột qua icon</strong>
-              <span id="status-icon-sfx" class="settings-hint">Đang bật hiệu ứng âm thanh Jiggicons</span>
-            </div>
-            <div class="custom-bg-actions">
-              <button id="btn-settings-icon-sfx" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn" aria-pressed="true">Đang bật</button>
+          <div class="field custom-bg-box">
+            <span class="field-label">Âm thanh biểu tượng</span>
+            <div class="custom-bg-row">
+              <div class="custom-bg-meta">
+                <strong>Âm thanh khi rê chuột qua icon</strong>
+                <span id="status-icon-sfx" class="settings-hint">Đang bật âm thanh khi rê chuột qua icon</span>
+              </div>
+              <div class="custom-bg-actions">
+                <button id="btn-settings-icon-sfx" type="button" class="gameta-btn gameta-btn-soft custom-bg-btn" aria-pressed="true">Đang bật</button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="field music-volume">
-          <div class="music-volume-head">
-            <label class="field-label" for="bgm-volume">Nhạc nền · <output id="bgm-volume-value" for="bgm-volume">35%</output></label>
-            <span id="bgm-now-playing" class="music-now-tag"></span>
+          <div class="field music-volume">
+            <div class="music-volume-head">
+              <label class="field-label" for="bgm-volume">Nhạc nền · <output id="bgm-volume-value" for="bgm-volume">35%</output></label>
+              <span id="bgm-now-playing" class="music-now-tag"></span>
+            </div>
+            <input id="bgm-volume" type="range" min="0" max="100" value="35" />
+            <div id="bgm-track-list" class="bgm-track-list" role="listbox" aria-label="Danh sách bài nhạc"></div>
           </div>
-          <input id="bgm-volume" type="range" min="0" max="100" value="35" />
-          <div id="bgm-track-list" class="bgm-track-list" role="listbox" aria-label="Danh sách bài nhạc"></div>
+
+          <div class="field custom-bg-box">
+            <span class="field-label">Sao lưu &amp; Thông tin phiên bản</span>
+            <div class="backup-row">
+              <button id="btn-whats-new" type="button" class="gameta-btn gameta-btn-soft">Bản cập nhật</button>
+              <button id="btn-export-json" type="button" class="gameta-btn gameta-btn-soft">Xuất JSON</button>
+              <button id="btn-import-json" type="button" class="gameta-btn gameta-btn-soft">Nhập JSON</button>
+              <button id="btn-restore-defaults" type="button" class="gameta-btn gameta-btn-danger-soft">Khôi phục gốc</button>
+              <input id="input-import-file" type="file" accept="application/json" hidden />
+            </div>
+          </div>
         </div>
 
         <div class="modal-footer">
-          <div class="backup-row">
-            <button id="btn-whats-new" type="button" class="gameta-btn gameta-btn-soft">Bản cập nhật</button>
-            <button id="btn-export-json" type="button" class="gameta-btn gameta-btn-soft">Xuất JSON</button>
-            <button id="btn-import-json" type="button" class="gameta-btn gameta-btn-soft">Nhập JSON</button>
-            <button id="btn-restore-defaults" type="button" class="gameta-btn gameta-btn-danger-soft">Khôi phục gốc</button>
-            <input id="input-import-file" type="file" accept="application/json" hidden />
-          </div>
           <div class="modal-actions">
             <button type="button" class="gameta-btn gameta-btn-soft" data-close="modal-settings">Đóng</button>
             <button type="submit" class="gameta-btn gameta-btn-gold">Lưu cài đặt</button>
@@ -773,13 +791,13 @@
     <div class="modal-card modal-whats-new" role="dialog" aria-modal="true" aria-labelledby="modal-whats-new-title">
       <div class="wn-banner">
         <div class="wn-banner-top">
-          <span class="wn-version-pill" id="wn-version-pill">Phiên bản Sổ Hành Tinh · v3</span>
+          <span class="wn-version-pill" id="wn-version-pill">Bản cập nhật mới · Sổ Hành Tinh v5</span>
           <button class="modal-close wn-close" type="button" data-close="modal-whats-new" aria-label="Đóng">
             <i data-ui-icon="x" class="ico-sm"></i>
           </button>
         </div>
-        <h2 id="modal-whats-new-title">Đài Quan Sát Biển Sao &amp; Thẻ Hàng Xóm Sống Động</h2>
-        <p class="wn-subtitle">Phong cách Sổ Hành Tinh chạm khắc nổi, hiệu ứng đóng dấu vật lý và chuyển động GSAP 60fps.</p>
+        <h2 id="modal-whats-new-title">Thẻ Sưu Tầm 12 Chủ Đề, 47 Nhãn Dán &amp; Kéo Thả Trực Tiếp</h2>
+        <p class="wn-subtitle">Nâng cấp toàn diện giao diện thẻ Hàng Xóm, kho sticker Petit Planet, tùy biến tự do và khóa cứng 60/120 FPS.</p>
       </div>
 
       <div id="wn-list" class="wn-list"></div>
@@ -802,10 +820,12 @@
           <i data-ui-icon="x" class="ico-sm"></i>
         </button>
       </div>
-      <div class="modal-form">
+      <div class="modal-scroll-body">
         <p class="modal-body-text">
           Toàn bộ dấu tích nhiệm vụ, vòng Dấu Chân và lượt trò chuyện, tặng quà Hàng Xóm hôm nay sẽ trở về 0. Cấp Độ Thân Thiết vẫn được giữ nguyên. Hành động này không thể hoàn tác.
         </p>
+      </div>
+      <div class="modal-footer">
         <div class="modal-actions">
           <button type="button" class="gameta-btn gameta-btn-soft" data-close="modal-reset">Giữ nguyên</button>
           <button id="btn-confirm-reset" type="button" class="gameta-btn gameta-btn-danger">Đặt lại tiến độ</button>
@@ -814,10 +834,10 @@
     </div>
   </div>
 
-  <script src="icons.js?v=12" defer></script>
-  <script src="card-presets.js?v=12" defer></script>
-  <script src="neighbors.js?v=12" defer></script>
-  <script src="fx.js?v=12" defer></script>
-  <script src="app.js?v=12" defer></script>
+  <script src="icons.js?v=13" defer></script>
+  <script src="card-presets.js?v=13" defer></script>
+  <script src="neighbors.js?v=13" defer></script>
+  <script src="fx.js?v=13" defer></script>
+  <script src="app.js?v=13" defer></script>
 </body>
 </html>

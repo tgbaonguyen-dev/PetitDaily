@@ -41,7 +41,7 @@
   const HERO_BG_KEY = "pp_custom_hero_bg";
   const EMPTY_PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
   const RELEASE_KEY = "pp_seen_release";
-  const APP_RELEASE = "2026.12.25.v3";
+  const APP_RELEASE = "2026.12.26.v5";
 
   const SKY_MODES = ["auto", "dawn", "day", "sunset", "night"];
   const SKY_META = {
@@ -53,28 +53,34 @@
 
   const WHATS_NEW_ITEMS = [
     {
-      icon: "planet",
-      tone: "sky",
-      title: "Đài Quan Sát Biển Sao & Vé Hành Tinh đục lỗ",
-      desc: "Hành tinh thu nhỏ quay quỹ đạo theo tiến độ thật. Chạm vào hành tinh hoặc nút bầu trời để đổi Bình minh, Ban ngày, Hoàng hôn và Đêm sao.",
-    },
-    {
-      icon: "heart",
+      icon: "sticker:nb",
       tone: "peach",
-      title: "Thẻ sưu tầm Hàng Xóm sống động & Pháo tim",
-      desc: "11 Hàng Xóm phản hồi khi di chuột, gật đầu khi Trò chuyện, tung tim khi Tặng quà và mở Sổ tay Quà Chuẩn Gu khi chạm vào chân dung.",
+      title: "Thẻ sưu tầm Hàng Xóm 12 chủ đề & đổi số thứ tự",
+      desc: "Chọn 12 giao diện hoa văn nguyên tố riêng cho từng thẻ, bấm #01..#11 để đổi vị trí thẻ và đặt tên gọi riêng cho từng Hàng Xóm.",
     },
     {
-      icon: "sparkles",
+      icon: "sticker:teapot",
       tone: "gold",
-      title: "Chuyển động GSAP 60fps & Nút đóng dấu vật lý",
-      desc: "Hiệu ứng nghiêng 3D theo chuột, con dấu dập mực đàn hồi, thanh trượt máy chủ mượt, đường nối chặng tự dâng đầy và đếm Combo liên hoàn.",
+      title: "Kho 47 nhãn dán Petit Planet & tải sticker riêng",
+      desc: "Bổ sung 16 nhãn dán vẽ mới cùng 31 sticker gốc và 56 icon động Jiggicons; hỗ trợ nút + Tải ảnh làm biểu tượng riêng.",
     },
     {
-      icon: "compass",
+      icon: "sticker:telescope",
+      tone: "sky",
+      title: "Kéo thả trực tiếp GSAP Flip & bỏ viền icon cũ",
+      desc: "Kéo đổi vị trí Task và Mục lớn trượt mượt theo thời gian thực, bỏ hộp viền quanh icon nhiệm vụ và cho đổi tên, đổi icon mọi mục.",
+    },
+    {
+      icon: "sticker:planet_build",
+      tone: "lavender",
+      title: "Ảnh Đài Quan Sát, tắt tiếng rê icon & 5 nhạc nền",
+      desc: "Hiển thị trọn vẹn ảnh Đài Quan Sát tự chọn, thêm nút tắt tiếng khi rê chuột qua icon và phát tức thì 5 bản nhạc nền nội bộ.",
+    },
+    {
+      icon: "sticker:star",
       tone: "leaf",
-      title: "Sửa danh sách & Đồng bộ mã PP-XXXX-XXXX",
-      desc: "Ẩn nhanh Hàng Xóm chưa gặp, bật thêm nhiệm vụ phụ và đồng bộ xuyên máy tính – điện thoại qua Upstash Redis.",
+      title: "Tối ưu khóa cứng 60/120 FPS & căn chỉnh toàn bộ popup",
+      desc: "Loại bỏ các lớp làm mờ gây tụt khung hình khi cuộn, đóng khung popup 3 tầng gọn gàng không tràn viền trên mọi màn hình.",
     },
   ];
 
@@ -3924,8 +3930,10 @@
     if (!pop || !btn) return;
     if (open) {
       const r = btn.getBoundingClientRect();
-      pop.style.top = `${Math.round(r.bottom + 8)}px`;
-      const rightOffset = Math.max(12, Math.round(window.innerWidth - r.right));
+      pop.style.top = `${Math.max(8, Math.round(r.bottom + 8))}px`;
+      const popWidth = Math.min(320, window.innerWidth - 24);
+      const maxRight = Math.max(12, window.innerWidth - popWidth - 12);
+      const rightOffset = Math.min(maxRight, Math.max(12, Math.round(window.innerWidth - r.right)));
       pop.style.right = `${rightOffset}px`;
     }
     pop.hidden = !open;
@@ -4208,7 +4216,7 @@
         const row = document.createElement("div");
         row.className = "wn-item";
         row.innerHTML = `
-          <span class="emblem-badge emblem-${item.tone}" aria-hidden="true">${renderIcon(item.icon, "ico-md")}</span>
+          <span class="wn-item-art" aria-hidden="true">${renderIcon(item.icon, "picker-sticker")}</span>
           <div class="wn-item-body">
             <span class="wn-item-title"></span>
             <p class="wn-item-desc"></p>
@@ -4237,7 +4245,13 @@
     document.getElementById("app").inert = true;
     backdrop.hidden = false;
     card.scrollTop = 0;
-    card.querySelector("button, input")?.focus({ preventScroll: true });
+    const scrollBody = card.querySelector(".modal-scroll-body, .wn-list");
+    if (scrollBody) scrollBody.scrollTop = 0;
+    if (!card.hasAttribute("tabindex")) card.setAttribute("tabindex", "-1");
+    const primaryInput = (id === "modal-add" || id === "modal-group")
+      ? card.querySelector(".modal-scroll-body input[type='text']")
+      : null;
+    (primaryInput || card).focus({ preventScroll: true });
     if (hasGsap() && !reducedMotion()) {
       gsap.fromTo(backdrop, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.18, clearProps: "visibility" });
       gsap.fromTo(card, { y: 18, scale: 0.94, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.28, ease: "back.out(1.55)", clearProps: "transform,visibility" });
@@ -4251,6 +4265,9 @@
     }
     if (id === "modal-neighbor") {
       inspectingNeighborId = null;
+    }
+    if (id === "modal-whats-new") {
+      try { localStorage.setItem(RELEASE_KEY, APP_RELEASE); } catch (_) {}
     }
     const backdrop = document.getElementById(id);
     if (!backdrop) return;
@@ -4893,6 +4910,16 @@
       movePillGlider("server-region-group", "server-pill-glider", ".server-pill.is-active", false);
       playEntranceChoreography();
     });
+
+    let seenRelease = "";
+    try { seenRelease = localStorage.getItem(RELEASE_KEY) || ""; } catch (_) {}
+    if (seenRelease !== APP_RELEASE) {
+      setTimeout(() => {
+        if (!document.querySelector(".modal-backdrop:not([hidden])")) {
+          openWhatsNew(true);
+        }
+      }, 480);
+    }
 
     if (syncCode && isHttp()) {
       pullFromCloud(syncCode, joiningFromLink ? () => true : isRemoteNewer, urlSync ? showToast : console.warn).then((res) => {
