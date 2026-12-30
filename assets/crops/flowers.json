@@ -1,0 +1,685 @@
+[
+ {
+  "file": "flowers/amethyst-dwarf-dahlia.webp",
+  "vi": "Thược Dược Nhỏ Tím Thắm",
+  "en": "Amethyst Dwarf Dahlia",
+  "groups": [
+   "do",
+   "tim"
+  ]
+ },
+ {
+  "file": "flowers/baby-blue-agapanthus.webp",
+  "vi": "Thanh Anh Xanh Baby",
+  "en": "Baby Blue Agapanthus",
+  "groups": [
+   "lam"
+  ]
+ },
+ {
+  "file": "flowers/black-velvet-agapanthus.webp",
+  "vi": "Thanh Anh Nhung Đen",
+  "en": "Black Velvet Agapanthus",
+  "groups": [
+   "tim"
+  ]
+ },
+ {
+  "file": "flowers/black-velvet-lily.webp",
+  "vi": "Bách Hợp Nhung Đen",
+  "en": "Black Velvet Lily",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/black-velvet-mooncycle-rose.webp",
+  "vi": "Nguyệt Quý Nhung Đen",
+  "en": "Black Velvet Mooncycle Rose",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/black-velvet-violet.webp",
+  "vi": "Violet Nhung Sương",
+  "en": "Dusty Stock",
+  "groups": []
+ },
+ {
+  "file": "flowers/blue-agapanthus.webp",
+  "vi": "Thanh Anh Lam",
+  "en": "Blue Agapanthus",
+  "groups": [
+   "lam"
+  ]
+ },
+ {
+  "file": "flowers/blue-and-white-agapanthus.webp",
+  "vi": "Thanh Anh Lam Trắng",
+  "en": "Blue Ice Agapanthus",
+  "groups": [
+   "lam"
+  ]
+ },
+ {
+  "file": "flowers/blue-mooncycle-rose.webp",
+  "vi": "Nguyệt Quý Lam",
+  "en": "Blue Mooncycle Rose",
+  "groups": [
+   "lam"
+  ]
+ },
+ {
+  "file": "flowers/blush-agapanthus.webp",
+  "vi": "Thanh Anh Đào Sữa",
+  "en": "Blush Agapanthus",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/blush-amaryllis.webp",
+  "vi": "Huệ Tây Đào Sữa",
+  "en": "Blush Amaryllis",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/blush-canna.webp",
+  "vi": "Chuối Hoa Đào Sữa",
+  "en": "Blush Canna",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/blush-dwarf-dahlia.webp",
+  "vi": "Thược Dược Nhỏ Đào Sữa",
+  "en": "Blush Dwarf Dahlia",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/blush-king-protea.webp",
+  "vi": "Thảo Đường Hoàng Đế Đào Sữa",
+  "en": "Blush King Protea",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/blush-moss-rose.webp",
+  "vi": "Hoa Mười Giờ Đào Sữa",
+  "en": "Blush Moss Rose",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/blush-winter-adonis.webp",
+  "vi": "Adonis Băng Đào Sữa",
+  "en": "Blush Winter Adonis",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/canary-amaryllis.webp",
+  "vi": "Huệ Tây Vàng Nhạt",
+  "en": "Canary Amaryllis",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/champagne-canna.webp",
+  "vi": "Chuối Hoa Champagne",
+  "en": "Champagne Canna",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/champagne-daisy.webp",
+  "vi": "Cúc Dại Hồng Nhạt",
+  "en": "Pastel Pink Daisy",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/coral-bellflower.webp",
+  "vi": "Hoa Chuông Hồng Phấn",
+  "en": "Coral Bellflower",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/cream-dwarf-dahlia.webp",
+  "vi": "Thược Dược Nhỏ Vàng Sữa",
+  "en": "Cream Dwarf Dahlia",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/cream-mooncycle-rose.webp",
+  "vi": "Nguyệt Quý Vàng Sữa",
+  "en": "Cream Mooncycle Rose",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/cream-sunflower.webp",
+  "vi": "Hướng Dương Vàng Sữa",
+  "en": "Cream Sunflower",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/cream-winter-adonis.webp",
+  "vi": "Adonis Băng Vàng Sữa",
+  "en": "Cream Winter Adonis",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/frostwhite-winter-adonis.webp",
+  "vi": "Adonis Băng Sương Giá",
+  "en": "Frostwhite Winter Adonis",
+  "groups": [
+   "lam"
+  ]
+ },
+ {
+  "file": "flowers/fuchsia-moss-rose.webp",
+  "vi": "Hoa Mười Giờ Đỏ Tía",
+  "en": "Fuchsia Moss Rose",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/fuchsia-violet.webp",
+  "vi": "Violet Đỏ Tía",
+  "en": "Fuchsia Stock",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/golden-yellow-lily.webp",
+  "vi": "Bách Hợp Vàng Rực",
+  "en": "Golden Yellow Lily",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/green-sunflower.webp",
+  "vi": "Hướng Dương Lục",
+  "en": "Green Sunflower",
+  "groups": [
+   "luc"
+  ]
+ },
+ {
+  "file": "flowers/jade-gold-canna.webp",
+  "vi": "Chuối Hoa Vàng Ngọc",
+  "en": "Jade Gold Canna",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/lime-amaryllis.webp",
+  "vi": "Huệ Tây Hè Xanh",
+  "en": "Lime Amaryllis",
+  "groups": [
+   "luc"
+  ]
+ },
+ {
+  "file": "flowers/lime-daisy.webp",
+  "vi": "Cúc Dại Hè Xanh",
+  "en": "Lime Daisy",
+  "groups": [
+   "luc"
+  ]
+ },
+ {
+  "file": "flowers/mauve-lily.webp",
+  "vi": "Bách Hợp Mây Tím",
+  "en": "Mauve Lily",
+  "groups": [
+   "tim"
+  ]
+ },
+ {
+  "file": "flowers/mauve-mooncycle-rose.webp",
+  "vi": "Nguyệt Quý Mây Tím",
+  "en": "Mauve Mooncycle Rose",
+  "groups": [
+   "tim"
+  ]
+ },
+ {
+  "file": "flowers/nightstar-violet.webp",
+  "vi": "Violet Sao Đêm",
+  "en": "Nightstar Stock",
+  "groups": [
+   "tim"
+  ]
+ },
+ {
+  "file": "flowers/orange-amaryllis.webp",
+  "vi": "Huệ Tây Cam",
+  "en": "Orange Amaryllis",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/orange-canna.webp",
+  "vi": "Chuối Hoa Cam",
+  "en": "Orange Canna",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/orange-dwarf-dahlia.webp",
+  "vi": "Thược Dược Nhỏ Cam",
+  "en": "Orange Dwarf Dahlia",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/orange-winter-adonis.webp",
+  "vi": "Adonis Băng Cam",
+  "en": "Orange Winter Adonis",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/pastel-pink-dwarf-dahlia.webp",
+  "vi": "Thược Dược Nhỏ Hồng Nhạt",
+  "en": "Pastel Pink Dwarf Dahlia",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/pastel-pink-sunflower.webp",
+  "vi": "Hướng Dương Hồng Nhạt",
+  "en": "Pastel Pink Sunflower",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/pink-mooncycle-rose.webp",
+  "vi": "Nguyệt Quý Hồng",
+  "en": "Pink Mooncycle Rose",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/pink-stock.webp",
+  "vi": "Violet Hồng",
+  "en": "Pink Stock",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/pink-sunset-moss-rose.webp",
+  "vi": "Hoa Mười Giờ Ráng Hồng",
+  "en": "Alpenglow Moss Rose",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/primrose-violet.webp",
+  "vi": "Violet Vàng Tơ",
+  "en": "Primrose Stock",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/purple-agapanthus.webp",
+  "vi": "Thanh Anh Tím",
+  "en": "Purple Agapanthus",
+  "groups": [
+   "tim"
+  ]
+ },
+ {
+  "file": "flowers/purple-king-protea.webp",
+  "vi": "Thảo Đường Hoàng Đế Tím",
+  "en": "Purple King Protea",
+  "groups": [
+   "tim"
+  ]
+ },
+ {
+  "file": "flowers/purple-moss-rose.webp",
+  "vi": "Hoa Mười Giờ Tím",
+  "en": "Purple Moss Rose",
+  "groups": [
+   "tim"
+  ]
+ },
+ {
+  "file": "flowers/purple-stock.webp",
+  "vi": "Violet",
+  "en": "Purple Stock",
+  "groups": [
+   "tim"
+  ]
+ },
+ {
+  "file": "flowers/red-amaryllis.webp",
+  "vi": "Huệ Tây Đỏ",
+  "en": "Red Amaryllis",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/red-canna.webp",
+  "vi": "Chuối Hoa Đỏ",
+  "en": "Red Canna",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/red-king-protea.webp",
+  "vi": "Thảo Đường Hoàng Đế Đỏ",
+  "en": "Red King Protea",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/red-sunflower.webp",
+  "vi": "Hướng Dương Đỏ",
+  "en": "Red Sunflower",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/red-winter-adonis.webp",
+  "vi": "Adonis Băng Đỏ",
+  "en": "Red Winter Adonis",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/rose-pink-bellflower.webp",
+  "vi": "Hoa Chuông Hồng Đào",
+  "en": "Rose Pink Bellflower",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/russet-king-protea.webp",
+  "vi": "Thảo Đường Hoàng Đế Trà Hồng",
+  "en": "Russet King Protea",
+  "groups": [
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/saffron-canna.webp",
+  "vi": "Chuối Hoa Vàng Rực",
+  "en": "Saffron Canna",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/sky-blue-bellflower.webp",
+  "vi": "Hoa Chuông Lam Nhạt",
+  "en": "Sky Blue Bellflower",
+  "groups": [
+   "lam"
+  ]
+ },
+ {
+  "file": "flowers/sky-blue-winter-adonis.webp",
+  "vi": "Adonis Băng Lam Nhạt",
+  "en": "Sky Blue Winter Adonis",
+  "groups": [
+   "lam"
+  ]
+ },
+ {
+  "file": "flowers/starlace-bellflower.webp",
+  "vi": "Hoa Chuông Sao Giăng",
+  "en": "Starlace Bellflower",
+  "groups": [
+   "tim"
+  ]
+ },
+ {
+  "file": "flowers/sunset-king-protea.webp",
+  "vi": "Thảo Đường Hoàng Đế Ráng Đỏ",
+  "en": "Sunset King Protea",
+  "groups": [
+   "vang",
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/sunset-moss-rose.webp",
+  "vi": "Hoa Mười Giờ Ráng Gấm",
+  "en": "Amberglow Moss Rose",
+  "groups": [
+   "vang",
+   "do"
+  ]
+ },
+ {
+  "file": "flowers/tangerine-moss-rose.webp",
+  "vi": "Hoa Mười Giờ Cam Rực",
+  "en": "Tangerine Moss Rose",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/tangerine-sunflower.webp",
+  "vi": "Hướng Dương Cam Rực",
+  "en": "Tangerine Sunflower",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/teal-bellflower.webp",
+  "vi": "Hoa Chuông Xanh",
+  "en": "Teal Bellflower",
+  "groups": [
+   "ngoc"
+  ]
+ },
+ {
+  "file": "flowers/teal-daisy.webp",
+  "vi": "Cúc Dại Xanh",
+  "en": "Teal Daisy",
+  "groups": [
+   "ngoc"
+  ]
+ },
+ {
+  "file": "flowers/teal-dwarf-dahlia.webp",
+  "vi": "Thược Dược Nhỏ Xanh",
+  "en": "Teal Dwarf Dahlia",
+  "groups": [
+   "ngoc"
+  ]
+ },
+ {
+  "file": "flowers/teal-lily.webp",
+  "vi": "Bách Hợp Xanh",
+  "en": "Teal Lily",
+  "groups": [
+   "ngoc"
+  ]
+ },
+ {
+  "file": "flowers/teal-mooncycle-rose.webp",
+  "vi": "Nguyệt Quý Xanh",
+  "en": "Teal Mooncycle Rose",
+  "groups": [
+   "ngoc"
+  ]
+ },
+ {
+  "file": "flowers/teal-stock.webp",
+  "vi": "Violet Xanh",
+  "en": "Teal Stock",
+  "groups": [
+   "ngoc"
+  ]
+ },
+ {
+  "file": "flowers/twilight-violet.webp",
+  "vi": "Violet Chạng Vạng",
+  "en": "Twilight Stock",
+  "groups": [
+   "lam",
+   "tim"
+  ]
+ },
+ {
+  "file": "flowers/violet-daisy.webp",
+  "vi": "Cúc Dại Tím Violet",
+  "en": "Violet Daisy",
+  "groups": [
+   "lam",
+   "tim"
+  ]
+ },
+ {
+  "file": "flowers/white-agapanthus.webp",
+  "vi": "Thanh Anh Trắng",
+  "en": "White Agapanthus",
+  "groups": []
+ },
+ {
+  "file": "flowers/white-amaryllis.webp",
+  "vi": "Huệ Tây Trắng",
+  "en": "White Amaryllis",
+  "groups": []
+ },
+ {
+  "file": "flowers/white-bellflower.webp",
+  "vi": "Hoa Chuông Trắng",
+  "en": "White Bellflower",
+  "groups": []
+ },
+ {
+  "file": "flowers/white-daisy.webp",
+  "vi": "Cúc Dại Trắng",
+  "en": "White Daisy",
+  "groups": []
+ },
+ {
+  "file": "flowers/white-king-protea.webp",
+  "vi": "Thảo Đường Hoàng Đế Trắng",
+  "en": "White King Protea",
+  "groups": []
+ },
+ {
+  "file": "flowers/white-lily.webp",
+  "vi": "Bách Hợp Trắng",
+  "en": "White Lily",
+  "groups": []
+ },
+ {
+  "file": "flowers/white-moss-rose.webp",
+  "vi": "Hoa Mười Giờ Trắng",
+  "en": "White Moss Rose",
+  "groups": []
+ },
+ {
+  "file": "flowers/white-winter-adonis.webp",
+  "vi": "Adonis Băng Trắng",
+  "en": "White Winter Adonis",
+  "groups": []
+ },
+ {
+  "file": "flowers/yellow-bellflower.webp",
+  "vi": "Hoa Chuông Vàng",
+  "en": "Yellow Bellflower",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/yellow-canna.webp",
+  "vi": "Chuối Hoa Vàng",
+  "en": "Yellow Canna",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/yellow-daisy.webp",
+  "vi": "Cúc Dại Vàng",
+  "en": "Yellow Daisy",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/yellow-dwarf-dahlia.webp",
+  "vi": "Thược Dược Nhỏ Vàng",
+  "en": "Yellow Dwarf Dahlia",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/yellow-lily.webp",
+  "vi": "Bách Hợp Vàng",
+  "en": "Yellow Lily",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/yellow-moss-rose.webp",
+  "vi": "Hoa Mười Giờ Vàng",
+  "en": "Yellow Moss Rose",
+  "groups": [
+   "vang"
+  ]
+ },
+ {
+  "file": "flowers/yellow-sunflower.webp",
+  "vi": "Hướng Dương Vàng",
+  "en": "Yellow Sunflower",
+  "groups": [
+   "vang"
+  ]
+ }
+]

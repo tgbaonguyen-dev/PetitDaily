@@ -1,0 +1,2687 @@
+{
+ "blueberry": {
+  "variants": [
+   {
+    "name": "Việt Quất Nhỏ Còm",
+    "image": "plants/blueberry--viet-quat-nho-com.webp"
+   },
+   {
+    "name": "Việt Quất",
+    "image": "plants/blueberry--viet-quat.webp"
+   },
+   {
+    "name": "Việt Quất Kỳ Dị",
+    "image": "plants/blueberry--viet-quat-ky-di.webp"
+   },
+   {
+    "name": "Việt Quất Tươi Tốt",
+    "image": "plants/blueberry--viet-quat-tuoi-tot.webp"
+   },
+   {
+    "name": "Việt Quất Vua Mộng Ảo",
+    "image": "plants/blueberry--viet-quat-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Việt Quất Hồ Xanh",
+    "image": "plants/blueberry--vua-viet-quat-ho-xanh.webp"
+   },
+   {
+    "name": "Vua Việt Quất Vàng Óng",
+    "image": "plants/blueberry--vua-viet-quat-vang-ong.webp"
+   },
+   {
+    "name": "Vua Việt Quất Tím Sen",
+    "image": "plants/blueberry--vua-viet-quat-tim-sen.webp"
+   },
+   {
+    "name": "Vua Việt Quất Xanh Ngọc",
+    "image": "plants/blueberry--vua-viet-quat-xanh-ngoc.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Việt Quất Hồ Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/blueberry--vua-viet-quat-ho-xanh.webp"
+   },
+   {
+    "name": "Vua Việt Quất Vàng Óng",
+    "min": 2,
+    "colors": [
+     "Vàng"
+    ],
+    "plants": [
+     {
+      "name": "Bách Hợp Vàng",
+      "image": "flowers/yellow-lily.webp"
+     },
+     {
+      "name": "Cúc Dại Vàng",
+      "image": "flowers/yellow-daisy.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Vàng",
+      "image": "flowers/canary-amaryllis.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Cam",
+      "image": "flowers/orange-dwarf-dahlia.webp"
+     },
+     {
+      "name": "Cây Ngân Hạnh",
+      "image": null
+     }
+    ],
+    "image": "plants/blueberry--vua-viet-quat-vang-ong.webp"
+   },
+   {
+    "name": "Vua Việt Quất Tím Sen",
+    "min": 2,
+    "colors": [
+     "Tím"
+    ],
+    "plants": [
+     {
+      "name": "Violet",
+      "image": "flowers/purple-stock.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Tím",
+      "image": "flowers/purple-king-protea.webp"
+     },
+     {
+      "name": "Hoa Mười Giờ Tím",
+      "image": "flowers/purple-moss-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Tím",
+      "image": "flowers/purple-agapanthus.webp"
+     }
+    ],
+    "image": "plants/blueberry--vua-viet-quat-tim-sen.webp"
+   },
+   {
+    "name": "Vua Việt Quất Xanh Ngọc",
+    "min": 4,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/blueberry--vua-viet-quat-xanh-ngoc.webp"
+   }
+  ]
+ },
+ "cabbage": {
+  "variants": [
+   {
+    "name": "Bắp Cải Nhỏ Còm",
+    "image": "plants/cabbage--bap-cai-nho-com.webp"
+   },
+   {
+    "name": "Bắp Cải",
+    "image": "plants/cabbage--bap-cai.webp"
+   },
+   {
+    "name": "Bắp Cải Kỳ Dị",
+    "image": "plants/cabbage--bap-cai-ky-di.webp"
+   },
+   {
+    "name": "Bắp Cải Tươi Tốt",
+    "image": "plants/cabbage--bap-cai-tuoi-tot.webp"
+   },
+   {
+    "name": "Bắp Cải Vua Mộng Ảo",
+    "image": "plants/cabbage--bap-cai-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Bắp Cải Hồng Đào",
+    "image": "plants/cabbage--vua-bap-cai-hong-dao.webp"
+   },
+   {
+    "name": "Vua Bắp Cải Vàng Óng",
+    "image": "plants/cabbage--vua-bap-cai-vang-ong.webp"
+   },
+   {
+    "name": "Vua Bắp Cải Xanh Thiên Thanh",
+    "image": "plants/cabbage--vua-bap-cai-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Bắp Cải Vàng Khói",
+    "image": "plants/cabbage--vua-bap-cai-vang-khoi.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Bắp Cải Hồng Đào",
+    "min": 2,
+    "colors": [
+     "Đỏ"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Hồng",
+      "image": "flowers/pink-mooncycle-rose.webp"
+     },
+     {
+      "name": "Violet Hồng",
+      "image": "flowers/pink-stock.webp"
+     },
+     {
+      "name": "Hoa Hướng Dương Đỏ",
+      "image": "flowers/red-sunflower.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Đỏ",
+      "image": "flowers/red-king-protea.webp"
+     },
+     {
+      "name": "Cây Hoa Hexia",
+      "image": null
+     }
+    ],
+    "image": "plants/cabbage--vua-bap-cai-hong-dao.webp"
+   },
+   {
+    "name": "Vua Bắp Cải Vàng Óng",
+    "min": 2,
+    "colors": [
+     "Vàng"
+    ],
+    "plants": [
+     {
+      "name": "Bách Hợp Vàng",
+      "image": "flowers/yellow-lily.webp"
+     },
+     {
+      "name": "Cúc Dại Vàng",
+      "image": "flowers/yellow-daisy.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Vàng",
+      "image": "flowers/canary-amaryllis.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Cam",
+      "image": "flowers/orange-dwarf-dahlia.webp"
+     },
+     {
+      "name": "Cây Ngân Hạnh",
+      "image": null
+     }
+    ],
+    "image": "plants/cabbage--vua-bap-cai-vang-ong.webp"
+   },
+   {
+    "name": "Vua Bắp Cải Xanh Thiên Thanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lam"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Lam",
+      "image": "flowers/blue-mooncycle-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Lam",
+      "image": "flowers/blue-agapanthus.webp"
+     },
+     {
+      "name": "Cúc Dại Tím Violet",
+      "image": "flowers/violet-daisy.webp"
+     },
+     {
+      "name": "Cây Hoa Chuông Lam Nhạt",
+      "image": "flowers/sky-blue-bellflower.webp"
+     }
+    ],
+    "image": "plants/cabbage--vua-bap-cai-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Bắp Cải Vàng Khói",
+    "min": 4,
+    "colors": [
+     "Vàng"
+    ],
+    "plants": [
+     {
+      "name": "Bách Hợp Vàng",
+      "image": "flowers/yellow-lily.webp"
+     },
+     {
+      "name": "Cúc Dại Vàng",
+      "image": "flowers/yellow-daisy.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Vàng",
+      "image": "flowers/canary-amaryllis.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Cam",
+      "image": "flowers/orange-dwarf-dahlia.webp"
+     },
+     {
+      "name": "Cây Ngân Hạnh",
+      "image": null
+     }
+    ],
+    "image": "plants/cabbage--vua-bap-cai-vang-khoi.webp"
+   }
+  ]
+ },
+ "carrot": {
+  "variants": [
+   {
+    "name": "Cà Rốt Nhỏ Còm",
+    "image": "plants/carrot--ca-rot-nho-com.webp"
+   },
+   {
+    "name": "Cà Rốt",
+    "image": "plants/carrot--ca-rot.webp"
+   },
+   {
+    "name": "Cà Rốt Kỳ Dị",
+    "image": "plants/carrot--ca-rot-ky-di.webp"
+   },
+   {
+    "name": "Cà Rốt Tươi Tốt",
+    "image": "plants/carrot--ca-rot-tuoi-tot.webp"
+   },
+   {
+    "name": "Cà Rốt Vua Mộng Ảo",
+    "image": "plants/carrot--ca-rot-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Cà Rốt Hồ Xanh",
+    "image": "plants/carrot--vua-ca-rot-ho-xanh.webp"
+   },
+   {
+    "name": "Vua Cà Rốt Xuân Xanh",
+    "image": "plants/carrot--vua-ca-rot-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Cà Rốt Tím Sen",
+    "image": "plants/carrot--vua-ca-rot-tim-sen.webp"
+   },
+   {
+    "name": "Vua Cà Rốt Vàng Khói",
+    "image": "plants/carrot--vua-ca-rot-vang-khoi.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Cà Rốt Hồ Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/carrot--vua-ca-rot-ho-xanh.webp"
+   },
+   {
+    "name": "Vua Cà Rốt Xuân Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/carrot--vua-ca-rot-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Cà Rốt Tím Sen",
+    "min": 2,
+    "colors": [
+     "Tím"
+    ],
+    "plants": [
+     {
+      "name": "Violet",
+      "image": "flowers/purple-stock.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Tím",
+      "image": "flowers/purple-king-protea.webp"
+     },
+     {
+      "name": "Hoa Mười Giờ Tím",
+      "image": "flowers/purple-moss-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Tím",
+      "image": "flowers/purple-agapanthus.webp"
+     }
+    ],
+    "image": "plants/carrot--vua-ca-rot-tim-sen.webp"
+   },
+   {
+    "name": "Vua Cà Rốt Vàng Khói",
+    "min": 6,
+    "colors": [
+     "Vàng"
+    ],
+    "plants": [
+     {
+      "name": "Bách Hợp Vàng",
+      "image": "flowers/yellow-lily.webp"
+     },
+     {
+      "name": "Cúc Dại Vàng",
+      "image": "flowers/yellow-daisy.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Vàng",
+      "image": "flowers/canary-amaryllis.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Cam",
+      "image": "flowers/orange-dwarf-dahlia.webp"
+     },
+     {
+      "name": "Cây Ngân Hạnh",
+      "image": null
+     }
+    ],
+    "image": "plants/carrot--vua-ca-rot-vang-khoi.webp"
+   }
+  ]
+ },
+ "corn": {
+  "variants": [
+   {
+    "name": "Ngô Nhỏ Còm",
+    "image": "plants/corn--ngo-nho-com.webp"
+   },
+   {
+    "name": "Ngô",
+    "image": "plants/corn--ngo.webp"
+   },
+   {
+    "name": "Ngô Kỳ Dị",
+    "image": "plants/corn--ngo-ky-di.webp"
+   },
+   {
+    "name": "Ngô Tươi Tốt",
+    "image": "plants/corn--ngo-tuoi-tot.webp"
+   },
+   {
+    "name": "Ngô Vua Mộng Ảo",
+    "image": "plants/corn--ngo-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Ngô Tím Sen",
+    "image": "plants/corn--vua-ngo-tim-sen.webp"
+   },
+   {
+    "name": "Vua Ngô Xanh Thiên Thanh",
+    "image": "plants/corn--vua-ngo-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Ngô Xuân Xanh",
+    "image": "plants/corn--vua-ngo-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Ngô Mây Xanh",
+    "image": "plants/corn--vua-ngo-may-xanh.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Ngô Tím Sen",
+    "min": 2,
+    "colors": [
+     "Tím"
+    ],
+    "plants": [
+     {
+      "name": "Violet",
+      "image": "flowers/purple-stock.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Tím",
+      "image": "flowers/purple-king-protea.webp"
+     },
+     {
+      "name": "Hoa Mười Giờ Tím",
+      "image": "flowers/purple-moss-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Tím",
+      "image": "flowers/purple-agapanthus.webp"
+     }
+    ],
+    "image": "plants/corn--vua-ngo-tim-sen.webp"
+   },
+   {
+    "name": "Vua Ngô Xanh Thiên Thanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lam"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Lam",
+      "image": "flowers/blue-mooncycle-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Lam",
+      "image": "flowers/blue-agapanthus.webp"
+     },
+     {
+      "name": "Cúc Dại Tím Violet",
+      "image": "flowers/violet-daisy.webp"
+     },
+     {
+      "name": "Cây Hoa Chuông Lam Nhạt",
+      "image": "flowers/sky-blue-bellflower.webp"
+     }
+    ],
+    "image": "plants/corn--vua-ngo-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Ngô Xuân Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/corn--vua-ngo-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Ngô Mây Xanh",
+    "min": 4,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/corn--vua-ngo-may-xanh.webp"
+   }
+  ]
+ },
+ "cucumber": {
+  "variants": [
+   {
+    "name": "Dưa Chuột Nhỏ Còm",
+    "image": "plants/cucumber--dua-chuot-nho-com.webp"
+   },
+   {
+    "name": "Dưa Chuột",
+    "image": "plants/cucumber--dua-chuot.webp"
+   },
+   {
+    "name": "Dưa Chuột Kỳ Dị",
+    "image": "plants/cucumber--dua-chuot-ky-di.webp"
+   },
+   {
+    "name": "Dưa Chuột Tươi Tốt",
+    "image": "plants/cucumber--dua-chuot-tuoi-tot.webp"
+   },
+   {
+    "name": "Dưa Chuột Vua Mộng Ảo",
+    "image": "plants/cucumber--dua-chuot-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Dưa Chuột Xanh Thiên Thanh",
+    "image": "plants/cucumber--vua-dua-chuot-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Dưa Chuột Hồng Đào",
+    "image": "plants/cucumber--vua-dua-chuot-hong-dao.webp"
+   },
+   {
+    "name": "Vua Dưa Chuột Vàng Óng",
+    "image": "plants/cucumber--vua-dua-chuot-vang-ong.webp"
+   },
+   {
+    "name": "Vua Dưa Chuột Ánh Dương",
+    "image": "plants/cucumber--vua-dua-chuot-anh-duong.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Dưa Chuột Xanh Thiên Thanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lam"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Lam",
+      "image": "flowers/blue-mooncycle-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Lam",
+      "image": "flowers/blue-agapanthus.webp"
+     },
+     {
+      "name": "Cúc Dại Tím Violet",
+      "image": "flowers/violet-daisy.webp"
+     },
+     {
+      "name": "Cây Hoa Chuông Lam Nhạt",
+      "image": "flowers/sky-blue-bellflower.webp"
+     }
+    ],
+    "image": "plants/cucumber--vua-dua-chuot-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Dưa Chuột Hồng Đào",
+    "min": 2,
+    "colors": [
+     "Đỏ"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Hồng",
+      "image": "flowers/pink-mooncycle-rose.webp"
+     },
+     {
+      "name": "Violet Hồng",
+      "image": "flowers/pink-stock.webp"
+     },
+     {
+      "name": "Hoa Hướng Dương Đỏ",
+      "image": "flowers/red-sunflower.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Đỏ",
+      "image": "flowers/red-king-protea.webp"
+     },
+     {
+      "name": "Cây Hoa Hexia",
+      "image": null
+     }
+    ],
+    "image": "plants/cucumber--vua-dua-chuot-hong-dao.webp"
+   },
+   {
+    "name": "Vua Dưa Chuột Vàng Óng",
+    "min": 2,
+    "colors": [
+     "Vàng"
+    ],
+    "plants": [
+     {
+      "name": "Bách Hợp Vàng",
+      "image": "flowers/yellow-lily.webp"
+     },
+     {
+      "name": "Cúc Dại Vàng",
+      "image": "flowers/yellow-daisy.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Vàng",
+      "image": "flowers/canary-amaryllis.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Cam",
+      "image": "flowers/orange-dwarf-dahlia.webp"
+     },
+     {
+      "name": "Cây Ngân Hạnh",
+      "image": null
+     }
+    ],
+    "image": "plants/cucumber--vua-dua-chuot-vang-ong.webp"
+   },
+   {
+    "name": "Vua Dưa Chuột Ánh Dương",
+    "min": 4,
+    "colors": [
+     "Đỏ"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Hồng",
+      "image": "flowers/pink-mooncycle-rose.webp"
+     },
+     {
+      "name": "Violet Hồng",
+      "image": "flowers/pink-stock.webp"
+     },
+     {
+      "name": "Hoa Hướng Dương Đỏ",
+      "image": "flowers/red-sunflower.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Đỏ",
+      "image": "flowers/red-king-protea.webp"
+     },
+     {
+      "name": "Cây Hoa Hexia",
+      "image": null
+     }
+    ],
+    "image": "plants/cucumber--vua-dua-chuot-anh-duong.webp"
+   }
+  ]
+ },
+ "dragon-fruit": {
+  "variants": [
+   {
+    "name": "Thanh Long Nhỏ Còm",
+    "image": "plants/dragon-fruit--thanh-long-nho-com.webp"
+   },
+   {
+    "name": "Thanh Long",
+    "image": "plants/dragon-fruit--thanh-long.webp"
+   },
+   {
+    "name": "Thanh Long Kỳ Dị",
+    "image": "plants/dragon-fruit--thanh-long-ky-di.webp"
+   },
+   {
+    "name": "Thanh Long Tươi Tốt",
+    "image": "plants/dragon-fruit--thanh-long-tuoi-tot.webp"
+   },
+   {
+    "name": "Thanh Long Vua Mộng Ảo",
+    "image": "plants/dragon-fruit--thanh-long-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Thanh Long Tím Sen",
+    "image": "plants/dragon-fruit--vua-thanh-long-tim-sen.webp"
+   },
+   {
+    "name": "Vua Thanh Long Xanh Thiên Thanh",
+    "image": "plants/dragon-fruit--vua-thanh-long-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Thanh Long Xuân Xanh",
+    "image": "plants/dragon-fruit--vua-thanh-long-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Thanh Long Ánh Cầu Vồng",
+    "image": "plants/dragon-fruit--vua-thanh-long-anh-cau-vong.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Thanh Long Tím Sen",
+    "min": 2,
+    "colors": [
+     "Tím"
+    ],
+    "plants": [
+     {
+      "name": "Violet",
+      "image": "flowers/purple-stock.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Tím",
+      "image": "flowers/purple-king-protea.webp"
+     },
+     {
+      "name": "Hoa Mười Giờ Tím",
+      "image": "flowers/purple-moss-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Tím",
+      "image": "flowers/purple-agapanthus.webp"
+     }
+    ],
+    "image": "plants/dragon-fruit--vua-thanh-long-tim-sen.webp"
+   },
+   {
+    "name": "Vua Thanh Long Xanh Thiên Thanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lam"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Lam",
+      "image": "flowers/blue-mooncycle-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Lam",
+      "image": "flowers/blue-agapanthus.webp"
+     },
+     {
+      "name": "Cúc Dại Tím Violet",
+      "image": "flowers/violet-daisy.webp"
+     },
+     {
+      "name": "Cây Hoa Chuông Lam Nhạt",
+      "image": "flowers/sky-blue-bellflower.webp"
+     }
+    ],
+    "image": "plants/dragon-fruit--vua-thanh-long-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Thanh Long Xuân Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/dragon-fruit--vua-thanh-long-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Thanh Long Ánh Cầu Vồng",
+    "min": 4,
+    "colors": [
+     "Tím"
+    ],
+    "plants": [
+     {
+      "name": "Violet",
+      "image": "flowers/purple-stock.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Tím",
+      "image": "flowers/purple-king-protea.webp"
+     },
+     {
+      "name": "Hoa Mười Giờ Tím",
+      "image": "flowers/purple-moss-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Tím",
+      "image": "flowers/purple-agapanthus.webp"
+     }
+    ],
+    "image": "plants/dragon-fruit--vua-thanh-long-anh-cau-vong.webp"
+   }
+  ]
+ },
+ "eggplant": {
+  "variants": [
+   {
+    "name": "Cà Tím Nhỏ Còm",
+    "image": "plants/eggplant--ca-tim-nho-com.webp"
+   },
+   {
+    "name": "Cà Tím",
+    "image": "plants/eggplant--ca-tim.webp"
+   },
+   {
+    "name": "Cà Tím Kỳ Dị",
+    "image": "plants/eggplant--ca-tim-ky-di.webp"
+   },
+   {
+    "name": "Cà Tím Tươi Tốt",
+    "image": "plants/eggplant--ca-tim-tuoi-tot.webp"
+   },
+   {
+    "name": "Cà Tím Vua Mộng Ảo",
+    "image": "plants/eggplant--ca-tim-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Cà Tím Vàng Óng",
+    "image": "plants/eggplant--vua-ca-tim-vang-ong.webp"
+   },
+   {
+    "name": "Vua Cà Tím Hồ Xanh",
+    "image": "plants/eggplant--vua-ca-tim-ho-xanh.webp"
+   },
+   {
+    "name": "Vua Cà Tím Xuân Xanh",
+    "image": "plants/eggplant--vua-ca-tim-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Cà Tím Ánh Dương",
+    "image": "plants/eggplant--vua-ca-tim-anh-duong.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Cà Tím Vàng Óng",
+    "min": 2,
+    "colors": [
+     "Vàng"
+    ],
+    "plants": [
+     {
+      "name": "Bách Hợp Vàng",
+      "image": "flowers/yellow-lily.webp"
+     },
+     {
+      "name": "Cúc Dại Vàng",
+      "image": "flowers/yellow-daisy.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Vàng",
+      "image": "flowers/canary-amaryllis.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Cam",
+      "image": "flowers/orange-dwarf-dahlia.webp"
+     },
+     {
+      "name": "Cây Ngân Hạnh",
+      "image": null
+     }
+    ],
+    "image": "plants/eggplant--vua-ca-tim-vang-ong.webp"
+   },
+   {
+    "name": "Vua Cà Tím Hồ Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/eggplant--vua-ca-tim-ho-xanh.webp"
+   },
+   {
+    "name": "Vua Cà Tím Xuân Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/eggplant--vua-ca-tim-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Cà Tím Ánh Dương",
+    "min": 4,
+    "colors": [
+     "Đỏ"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Hồng",
+      "image": "flowers/pink-mooncycle-rose.webp"
+     },
+     {
+      "name": "Violet Hồng",
+      "image": "flowers/pink-stock.webp"
+     },
+     {
+      "name": "Hoa Hướng Dương Đỏ",
+      "image": "flowers/red-sunflower.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Đỏ",
+      "image": "flowers/red-king-protea.webp"
+     },
+     {
+      "name": "Cây Hoa Hexia",
+      "image": null
+     }
+    ],
+    "image": "plants/eggplant--vua-ca-tim-anh-duong.webp"
+   }
+  ]
+ },
+ "garlic": {
+  "variants": [
+   {
+    "name": "Tỏi Nhỏ Còm",
+    "image": "plants/garlic--toi-nho-com.webp"
+   },
+   {
+    "name": "Tỏi",
+    "image": "plants/garlic--toi.webp"
+   },
+   {
+    "name": "Tỏi Kỳ Dị",
+    "image": "plants/garlic--toi-ky-di.webp"
+   },
+   {
+    "name": "Tỏi Tươi Tốt",
+    "image": "plants/garlic--toi-tuoi-tot.webp"
+   },
+   {
+    "name": "Tỏi Vua Mộng Ảo",
+    "image": "plants/garlic--toi-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Tỏi Xuân Xanh",
+    "image": "plants/garlic--vua-toi-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Tỏi Hồ Xanh",
+    "image": "plants/garlic--vua-toi-ho-xanh.webp"
+   },
+   {
+    "name": "Vua Tỏi Tím Sen",
+    "image": "plants/garlic--vua-toi-tim-sen.webp"
+   },
+   {
+    "name": "Vua Tỏi Vàng Khói",
+    "image": "plants/garlic--vua-toi-vang-khoi.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Tỏi Xuân Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/garlic--vua-toi-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Tỏi Hồ Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/garlic--vua-toi-ho-xanh.webp"
+   },
+   {
+    "name": "Vua Tỏi Tím Sen",
+    "min": 2,
+    "colors": [
+     "Tím"
+    ],
+    "plants": [
+     {
+      "name": "Violet",
+      "image": "flowers/purple-stock.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Tím",
+      "image": "flowers/purple-king-protea.webp"
+     },
+     {
+      "name": "Hoa Mười Giờ Tím",
+      "image": "flowers/purple-moss-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Tím",
+      "image": "flowers/purple-agapanthus.webp"
+     }
+    ],
+    "image": "plants/garlic--vua-toi-tim-sen.webp"
+   },
+   {
+    "name": "Vua Tỏi Vàng Khói",
+    "min": 6,
+    "colors": [
+     "Vàng"
+    ],
+    "plants": [
+     {
+      "name": "Bách Hợp Vàng",
+      "image": "flowers/yellow-lily.webp"
+     },
+     {
+      "name": "Cúc Dại Vàng",
+      "image": "flowers/yellow-daisy.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Vàng",
+      "image": "flowers/canary-amaryllis.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Cam",
+      "image": "flowers/orange-dwarf-dahlia.webp"
+     },
+     {
+      "name": "Cây Ngân Hạnh",
+      "image": null
+     }
+    ],
+    "image": "plants/garlic--vua-toi-vang-khoi.webp"
+   }
+  ]
+ },
+ "melon": {
+  "variants": [
+   {
+    "name": "Dưa Lưới Nhỏ Còm",
+    "image": "plants/melon--dua-luoi-nho-com.webp"
+   },
+   {
+    "name": "Dưa Lưới",
+    "image": "plants/melon--dua-luoi.webp"
+   },
+   {
+    "name": "Dưa Lưới Kỳ Dị",
+    "image": "plants/melon--dua-luoi-ky-di.webp"
+   },
+   {
+    "name": "Dưa Lưới Tươi Tốt",
+    "image": "plants/melon--dua-luoi-tuoi-tot.webp"
+   },
+   {
+    "name": "Dưa Lưới Vua Mộng Ảo",
+    "image": "plants/melon--dua-luoi-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Dưa Lưới Hồng Đào",
+    "image": "plants/melon--vua-dua-luoi-hong-dao.webp"
+   },
+   {
+    "name": "Vua Dưa Lưới Hồ Xanh",
+    "image": "plants/melon--vua-dua-luoi-ho-xanh.webp"
+   },
+   {
+    "name": "Vua Dưa Lưới Tím Sen",
+    "image": "plants/melon--vua-dua-luoi-tim-sen.webp"
+   },
+   {
+    "name": "Vua Dưa Lưới Sương Xanh",
+    "image": "plants/melon--vua-dua-luoi-suong-xanh.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Dưa Lưới Hồng Đào",
+    "min": 2,
+    "colors": [
+     "Đỏ"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Hồng",
+      "image": "flowers/pink-mooncycle-rose.webp"
+     },
+     {
+      "name": "Violet Hồng",
+      "image": "flowers/pink-stock.webp"
+     },
+     {
+      "name": "Hoa Hướng Dương Đỏ",
+      "image": "flowers/red-sunflower.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Đỏ",
+      "image": "flowers/red-king-protea.webp"
+     },
+     {
+      "name": "Cây Hoa Hexia",
+      "image": null
+     }
+    ],
+    "image": "plants/melon--vua-dua-luoi-hong-dao.webp"
+   },
+   {
+    "name": "Vua Dưa Lưới Hồ Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     },
+     {
+      "name": "Bách Hợp Xanh",
+      "image": "flowers/teal-lily.webp"
+     },
+     {
+      "name": "Cúc Dại Xanh",
+      "image": "flowers/teal-daisy.webp"
+     },
+     {
+      "name": "Nguyệt Quý Xanh",
+      "image": "flowers/teal-mooncycle-rose.webp"
+     }
+    ],
+    "image": "plants/melon--vua-dua-luoi-ho-xanh.webp"
+   },
+   {
+    "name": "Vua Dưa Lưới Tím Sen",
+    "min": 2,
+    "colors": [
+     "Tím"
+    ],
+    "plants": [
+     {
+      "name": "Violet",
+      "image": "flowers/purple-stock.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Tím",
+      "image": "flowers/purple-king-protea.webp"
+     },
+     {
+      "name": "Hoa Mười Giờ Tím",
+      "image": "flowers/purple-moss-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Tím",
+      "image": "flowers/purple-agapanthus.webp"
+     }
+    ],
+    "image": "plants/melon--vua-dua-luoi-tim-sen.webp"
+   },
+   {
+    "name": "Vua Dưa Lưới Sương Xanh",
+    "min": 4,
+    "colors": [
+     "Xanh Lam"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Lam",
+      "image": "flowers/blue-mooncycle-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Lam",
+      "image": "flowers/blue-agapanthus.webp"
+     },
+     {
+      "name": "Cúc Dại Tím Violet",
+      "image": "flowers/violet-daisy.webp"
+     },
+     {
+      "name": "Cây Hoa Chuông Lam Nhạt",
+      "image": "flowers/sky-blue-bellflower.webp"
+     }
+    ],
+    "image": "plants/melon--vua-dua-luoi-suong-xanh.webp"
+   }
+  ]
+ },
+ "passion-fruit": {
+  "variants": [
+   {
+    "name": "Chanh Dây Nhỏ Còm",
+    "image": "plants/passion-fruit--chanh-day-nho-com.webp"
+   },
+   {
+    "name": "Chanh Dây",
+    "image": "plants/passion-fruit--chanh-day.webp"
+   },
+   {
+    "name": "Chanh Dây Kỳ Dị",
+    "image": "plants/passion-fruit--chanh-day-ky-di.webp"
+   },
+   {
+    "name": "Chanh Dây Tươi Tốt",
+    "image": "plants/passion-fruit--chanh-day-tuoi-tot.webp"
+   },
+   {
+    "name": "Chanh Dây Vua Mộng Ảo",
+    "image": "plants/passion-fruit--chanh-day-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Chanh Dây Hồng Đào",
+    "image": "plants/passion-fruit--vua-chanh-day-hong-dao.webp"
+   },
+   {
+    "name": "Vua Chanh Dây Xuân Xanh",
+    "image": "plants/passion-fruit--vua-chanh-day-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Chanh Dây Xanh Thiên Thanh",
+    "image": "plants/passion-fruit--vua-chanh-day-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Chanh Dây Xanh Ngọc",
+    "image": "plants/passion-fruit--vua-chanh-day-xanh-ngoc.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Chanh Dây Hồng Đào",
+    "min": 2,
+    "colors": [
+     "Đỏ"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Hồng",
+      "image": "flowers/pink-mooncycle-rose.webp"
+     },
+     {
+      "name": "Violet Hồng",
+      "image": "flowers/pink-stock.webp"
+     },
+     {
+      "name": "Hoa Hướng Dương Đỏ",
+      "image": "flowers/red-sunflower.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Đỏ",
+      "image": "flowers/red-king-protea.webp"
+     },
+     {
+      "name": "Cây Hoa Hexia",
+      "image": null
+     }
+    ],
+    "image": "plants/passion-fruit--vua-chanh-day-hong-dao.webp"
+   },
+   {
+    "name": "Vua Chanh Dây Xuân Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/passion-fruit--vua-chanh-day-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Chanh Dây Xanh Thiên Thanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lam"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Lam",
+      "image": "flowers/blue-mooncycle-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Lam",
+      "image": "flowers/blue-agapanthus.webp"
+     },
+     {
+      "name": "Cúc Dại Tím Violet",
+      "image": "flowers/violet-daisy.webp"
+     },
+     {
+      "name": "Cây Hoa Chuông Lam Nhạt",
+      "image": "flowers/sky-blue-bellflower.webp"
+     }
+    ],
+    "image": "plants/passion-fruit--vua-chanh-day-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Chanh Dây Xanh Ngọc",
+    "min": 4,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/passion-fruit--vua-chanh-day-xanh-ngoc.webp"
+   }
+  ]
+ },
+ "pepper": {
+  "variants": [
+   {
+    "name": "Ớt Nhỏ Còm",
+    "image": "plants/pepper--ot-nho-com.webp"
+   },
+   {
+    "name": "Ớt",
+    "image": "plants/pepper--ot.webp"
+   },
+   {
+    "name": "Ớt Kỳ Dị",
+    "image": "plants/pepper--ot-ky-di.webp"
+   },
+   {
+    "name": "Ớt Tươi Tốt",
+    "image": "plants/pepper--ot-tuoi-tot.webp"
+   },
+   {
+    "name": "Ớt Vua Mộng Ảo",
+    "image": "plants/pepper--ot-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Ớt Tím Sen",
+    "image": "plants/pepper--vua-ot-tim-sen.webp"
+   },
+   {
+    "name": "Vua Ớt Xuân Xanh",
+    "image": "plants/pepper--vua-ot-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Ớt Hồng Đào",
+    "image": "plants/pepper--vua-ot-hong-dao.webp"
+   },
+   {
+    "name": "Vua Ớt Sương Xanh",
+    "image": "plants/pepper--vua-ot-suong-xanh.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Ớt Tím Sen",
+    "min": 2,
+    "colors": [
+     "Tím"
+    ],
+    "plants": [
+     {
+      "name": "Violet",
+      "image": "flowers/purple-stock.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Tím",
+      "image": "flowers/purple-king-protea.webp"
+     },
+     {
+      "name": "Hoa Mười Giờ Tím",
+      "image": "flowers/purple-moss-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Tím",
+      "image": "flowers/purple-agapanthus.webp"
+     }
+    ],
+    "image": "plants/pepper--vua-ot-tim-sen.webp"
+   },
+   {
+    "name": "Vua Ớt Xuân Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/pepper--vua-ot-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Ớt Hồng Đào",
+    "min": 4,
+    "colors": [
+     "Đỏ"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Hồng",
+      "image": "flowers/pink-mooncycle-rose.webp"
+     },
+     {
+      "name": "Violet Hồng",
+      "image": "flowers/pink-stock.webp"
+     },
+     {
+      "name": "Hoa Hướng Dương Đỏ",
+      "image": "flowers/red-sunflower.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Đỏ",
+      "image": "flowers/red-king-protea.webp"
+     },
+     {
+      "name": "Cây Hoa Hexia",
+      "image": null
+     }
+    ],
+    "image": "plants/pepper--vua-ot-hong-dao.webp"
+   },
+   {
+    "name": "Vua Ớt Sương Xanh",
+    "min": 4,
+    "colors": [
+     "Xanh Lam"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Lam",
+      "image": "flowers/blue-mooncycle-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Lam",
+      "image": "flowers/blue-agapanthus.webp"
+     },
+     {
+      "name": "Cúc Dại Tím Violet",
+      "image": "flowers/violet-daisy.webp"
+     },
+     {
+      "name": "Cây Hoa Chuông Lam Nhạt",
+      "image": "flowers/sky-blue-bellflower.webp"
+     }
+    ],
+    "image": "plants/pepper--vua-ot-suong-xanh.webp"
+   }
+  ]
+ },
+ "pineapple": {
+  "variants": [
+   {
+    "name": "Dứa Nhỏ Còm",
+    "image": "plants/pineapple--dua-nho-com.webp"
+   },
+   {
+    "name": "Dứa",
+    "image": "plants/pineapple--dua.webp"
+   },
+   {
+    "name": "Dứa Kỳ Dị",
+    "image": "plants/pineapple--dua-ky-di.webp"
+   },
+   {
+    "name": "Dứa Tươi Tốt",
+    "image": "plants/pineapple--dua-tuoi-tot.webp"
+   },
+   {
+    "name": "Dứa Vua Mộng Ảo",
+    "image": "plants/pineapple--dua-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Dứa Hồng Đào",
+    "image": "plants/pineapple--vua-dua-hong-dao.webp"
+   },
+   {
+    "name": "Vua Dứa Xanh Thiên Thanh",
+    "image": "plants/pineapple--vua-dua-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Dứa Xuân Xanh",
+    "image": "plants/pineapple--vua-dua-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Dứa Xanh Ngọc",
+    "image": "plants/pineapple--vua-dua-xanh-ngoc.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Dứa Hồng Đào",
+    "min": 2,
+    "colors": [
+     "Đỏ"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Hồng",
+      "image": "flowers/pink-mooncycle-rose.webp"
+     },
+     {
+      "name": "Violet Hồng",
+      "image": "flowers/pink-stock.webp"
+     },
+     {
+      "name": "Hoa Hướng Dương Đỏ",
+      "image": "flowers/red-sunflower.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Đỏ",
+      "image": "flowers/red-king-protea.webp"
+     },
+     {
+      "name": "Cây Hoa Hexia",
+      "image": null
+     }
+    ],
+    "image": "plants/pineapple--vua-dua-hong-dao.webp"
+   },
+   {
+    "name": "Vua Dứa Xanh Thiên Thanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lam"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Lam",
+      "image": "flowers/blue-mooncycle-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Lam",
+      "image": "flowers/blue-agapanthus.webp"
+     },
+     {
+      "name": "Cúc Dại Tím Violet",
+      "image": "flowers/violet-daisy.webp"
+     },
+     {
+      "name": "Cây Hoa Chuông Lam Nhạt",
+      "image": "flowers/sky-blue-bellflower.webp"
+     }
+    ],
+    "image": "plants/pineapple--vua-dua-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Dứa Xuân Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/pineapple--vua-dua-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Dứa Xanh Ngọc",
+    "min": 4,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/pineapple--vua-dua-xanh-ngoc.webp"
+   }
+  ]
+ },
+ "potato": {
+  "variants": [
+   {
+    "name": "Khoai Tây Nhỏ Còm",
+    "image": "plants/potato--khoai-tay-nho-com.webp"
+   },
+   {
+    "name": "Khoai Tây",
+    "image": "plants/potato--khoai-tay.webp"
+   },
+   {
+    "name": "Khoai Tây Kỳ Dị",
+    "image": "plants/potato--khoai-tay-ky-di.webp"
+   },
+   {
+    "name": "Khoai Tây Tươi Tốt",
+    "image": "plants/potato--khoai-tay-tuoi-tot.webp"
+   },
+   {
+    "name": "Khoai Tây Vua Mộng Ảo",
+    "image": "plants/potato--khoai-tay-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Khoai Tây Hồng Đào",
+    "image": "plants/potato--vua-khoai-tay-hong-dao.webp"
+   },
+   {
+    "name": "Vua Khoai Tây Vàng Óng",
+    "image": "plants/potato--vua-khoai-tay-vang-ong.webp"
+   },
+   {
+    "name": "Vua Khoai Tây Xuân Xanh",
+    "image": "plants/potato--vua-khoai-tay-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Khoai Tây Ánh Cầu Vồng",
+    "image": "plants/potato--vua-khoai-tay-anh-cau-vong.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Khoai Tây Hồng Đào",
+    "min": 2,
+    "colors": [
+     "Đỏ"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Hồng",
+      "image": "flowers/pink-mooncycle-rose.webp"
+     },
+     {
+      "name": "Violet Hồng",
+      "image": "flowers/pink-stock.webp"
+     },
+     {
+      "name": "Hoa Hướng Dương Đỏ",
+      "image": "flowers/red-sunflower.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Đỏ",
+      "image": "flowers/red-king-protea.webp"
+     },
+     {
+      "name": "Cây Hoa Hexia",
+      "image": null
+     }
+    ],
+    "image": "plants/potato--vua-khoai-tay-hong-dao.webp"
+   },
+   {
+    "name": "Vua Khoai Tây Vàng Óng",
+    "min": 4,
+    "colors": [
+     "Vàng"
+    ],
+    "plants": [
+     {
+      "name": "Bách Hợp Vàng",
+      "image": "flowers/yellow-lily.webp"
+     },
+     {
+      "name": "Cúc Dại Vàng",
+      "image": "flowers/yellow-daisy.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Vàng",
+      "image": "flowers/canary-amaryllis.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Cam",
+      "image": "flowers/orange-dwarf-dahlia.webp"
+     },
+     {
+      "name": "Cây Ngân Hạnh",
+      "image": null
+     }
+    ],
+    "image": "plants/potato--vua-khoai-tay-vang-ong.webp"
+   },
+   {
+    "name": "Vua Khoai Tây Xuân Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/potato--vua-khoai-tay-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Khoai Tây Ánh Cầu Vồng",
+    "min": 4,
+    "colors": [
+     "Tím"
+    ],
+    "plants": [
+     {
+      "name": "Violet",
+      "image": "flowers/purple-stock.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Tím",
+      "image": "flowers/purple-king-protea.webp"
+     },
+     {
+      "name": "Hoa Mười Giờ Tím",
+      "image": "flowers/purple-moss-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Tím",
+      "image": "flowers/purple-agapanthus.webp"
+     }
+    ],
+    "image": "plants/potato--vua-khoai-tay-anh-cau-vong.webp"
+   }
+  ]
+ },
+ "rice": {
+  "variants": [
+   {
+    "name": "Lúa Nước Nhỏ Còm",
+    "image": "plants/rice--lua-nuoc-nho-com.webp"
+   },
+   {
+    "name": "Lúa Gạo",
+    "image": "plants/rice--lua-gao.webp"
+   },
+   {
+    "name": "Lúa Nước Kỳ Dị",
+    "image": "plants/rice--lua-nuoc-ky-di.webp"
+   },
+   {
+    "name": "Lúa Nước Tươi Tốt",
+    "image": "plants/rice--lua-nuoc-tuoi-tot.webp"
+   },
+   {
+    "name": "Lúa Nước Vua Mộng Ảo",
+    "image": "plants/rice--lua-nuoc-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Lúa Nước Tím Sen",
+    "image": "plants/rice--vua-lua-nuoc-tim-sen.webp"
+   },
+   {
+    "name": "Vua Lúa Nước Hồng Đào",
+    "image": "plants/rice--vua-lua-nuoc-hong-dao.webp"
+   },
+   {
+    "name": "Vua Lúa Nước Xuân Xanh",
+    "image": "plants/rice--vua-lua-nuoc-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Lúa Nước Mây Xanh",
+    "image": "plants/rice--vua-lua-nuoc-may-xanh.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Lúa Nước Tím Sen",
+    "min": 2,
+    "colors": [
+     "Tím"
+    ],
+    "plants": [
+     {
+      "name": "Violet",
+      "image": "flowers/purple-stock.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Tím",
+      "image": "flowers/purple-king-protea.webp"
+     },
+     {
+      "name": "Hoa Mười Giờ Tím",
+      "image": "flowers/purple-moss-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Tím",
+      "image": "flowers/purple-agapanthus.webp"
+     }
+    ],
+    "image": "plants/rice--vua-lua-nuoc-tim-sen.webp"
+   },
+   {
+    "name": "Vua Lúa Nước Hồng Đào",
+    "min": 2,
+    "colors": [
+     "Đỏ"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Hồng",
+      "image": "flowers/pink-mooncycle-rose.webp"
+     },
+     {
+      "name": "Violet Hồng",
+      "image": "flowers/pink-stock.webp"
+     },
+     {
+      "name": "Hoa Hướng Dương Đỏ",
+      "image": "flowers/red-sunflower.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Đỏ",
+      "image": "flowers/red-king-protea.webp"
+     },
+     {
+      "name": "Cây Hoa Hexia",
+      "image": null
+     }
+    ],
+    "image": "plants/rice--vua-lua-nuoc-hong-dao.webp"
+   },
+   {
+    "name": "Vua Lúa Nước Xuân Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/rice--vua-lua-nuoc-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Lúa Nước Mây Xanh",
+    "min": 4,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/rice--vua-lua-nuoc-may-xanh.webp"
+   }
+  ]
+ },
+ "strawberry": {
+  "variants": [
+   {
+    "name": "Dâu Tây Nhỏ Còm",
+    "image": "plants/strawberry--dau-tay-nho-com.webp"
+   },
+   {
+    "name": "Dâu Tây",
+    "image": "plants/strawberry--dau-tay.webp"
+   },
+   {
+    "name": "Dâu Tây Kỳ Dị",
+    "image": "plants/strawberry--dau-tay-ky-di.webp"
+   },
+   {
+    "name": "Dâu Tây Tươi Tốt",
+    "image": "plants/strawberry--dau-tay-tuoi-tot.webp"
+   },
+   {
+    "name": "Dâu Tây Vua Mộng Ảo",
+    "image": "plants/strawberry--dau-tay-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Dâu Tây Vàng Óng",
+    "image": "plants/strawberry--vua-dau-tay-vang-ong.webp"
+   },
+   {
+    "name": "Vua Dâu Tây Xanh Thiên Thanh",
+    "image": "plants/strawberry--vua-dau-tay-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Dâu Tây Tím Sen",
+    "image": "plants/strawberry--vua-dau-tay-tim-sen.webp"
+   },
+   {
+    "name": "Vua Dâu Tây Sương Xanh",
+    "image": "plants/strawberry--vua-dau-tay-suong-xanh.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Dâu Tây Vàng Óng",
+    "min": 2,
+    "colors": [
+     "Vàng"
+    ],
+    "plants": [
+     {
+      "name": "Bách Hợp Vàng",
+      "image": "flowers/yellow-lily.webp"
+     },
+     {
+      "name": "Cúc Dại Vàng",
+      "image": "flowers/yellow-daisy.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Vàng",
+      "image": "flowers/canary-amaryllis.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Cam",
+      "image": "flowers/orange-dwarf-dahlia.webp"
+     },
+     {
+      "name": "Cây Ngân Hạnh",
+      "image": null
+     }
+    ],
+    "image": "plants/strawberry--vua-dau-tay-vang-ong.webp"
+   },
+   {
+    "name": "Vua Dâu Tây Xanh Thiên Thanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lam"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Lam",
+      "image": "flowers/blue-mooncycle-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Lam",
+      "image": "flowers/blue-agapanthus.webp"
+     },
+     {
+      "name": "Cúc Dại Tím Violet",
+      "image": "flowers/violet-daisy.webp"
+     },
+     {
+      "name": "Cây Hoa Chuông Lam Nhạt",
+      "image": "flowers/sky-blue-bellflower.webp"
+     }
+    ],
+    "image": "plants/strawberry--vua-dau-tay-xanh-thien-thanh.webp"
+   },
+   {
+    "name": "Vua Dâu Tây Tím Sen",
+    "min": 2,
+    "colors": [
+     "Tím"
+    ],
+    "plants": [
+     {
+      "name": "Violet",
+      "image": "flowers/purple-stock.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Tím",
+      "image": "flowers/purple-king-protea.webp"
+     },
+     {
+      "name": "Hoa Mười Giờ Tím",
+      "image": "flowers/purple-moss-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Tím",
+      "image": "flowers/purple-agapanthus.webp"
+     }
+    ],
+    "image": "plants/strawberry--vua-dau-tay-tim-sen.webp"
+   },
+   {
+    "name": "Vua Dâu Tây Sương Xanh",
+    "min": 4,
+    "colors": [
+     "Xanh Lam"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Lam",
+      "image": "flowers/blue-mooncycle-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Lam",
+      "image": "flowers/blue-agapanthus.webp"
+     },
+     {
+      "name": "Cúc Dại Tím Violet",
+      "image": "flowers/violet-daisy.webp"
+     },
+     {
+      "name": "Cây Hoa Chuông Lam Nhạt",
+      "image": "flowers/sky-blue-bellflower.webp"
+     }
+    ],
+    "image": "plants/strawberry--vua-dau-tay-suong-xanh.webp"
+   }
+  ]
+ },
+ "tomato": {
+  "variants": [
+   {
+    "name": "Cà Chua Nhỏ Còm",
+    "image": "plants/tomato--ca-chua-nho-com.webp"
+   },
+   {
+    "name": "Cà Chua",
+    "image": "plants/tomato--ca-chua.webp"
+   },
+   {
+    "name": "Cà Chua Kỳ Dị",
+    "image": "plants/tomato--ca-chua-ky-di.webp"
+   },
+   {
+    "name": "Cà Chua Tươi Tốt",
+    "image": "plants/tomato--ca-chua-tuoi-tot.webp"
+   },
+   {
+    "name": "Cà Chua Vua Mộng Ảo",
+    "image": "plants/tomato--ca-chua-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Cà Chua Hồng Đào",
+    "image": "plants/tomato--vua-ca-chua-hong-dao.webp"
+   },
+   {
+    "name": "Vua Cà Chua Vàng Óng",
+    "image": "plants/tomato--vua-ca-chua-vang-ong.webp"
+   },
+   {
+    "name": "Vua Cà Chua Xuân Xanh",
+    "image": "plants/tomato--vua-ca-chua-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Cà Chua Ánh Cầu Vồng",
+    "image": "plants/tomato--vua-ca-chua-anh-cau-vong.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Cà Chua Hồng Đào",
+    "min": 4,
+    "colors": [
+     "Đỏ"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Hồng",
+      "image": "flowers/pink-mooncycle-rose.webp"
+     },
+     {
+      "name": "Violet Hồng",
+      "image": "flowers/pink-stock.webp"
+     },
+     {
+      "name": "Hoa Hướng Dương Đỏ",
+      "image": "flowers/red-sunflower.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Đỏ",
+      "image": "flowers/red-king-protea.webp"
+     },
+     {
+      "name": "Cây Hoa Hexia",
+      "image": null
+     }
+    ],
+    "image": "plants/tomato--vua-ca-chua-hong-dao.webp"
+   },
+   {
+    "name": "Vua Cà Chua Vàng Óng",
+    "min": 2,
+    "colors": [
+     "Vàng"
+    ],
+    "plants": [
+     {
+      "name": "Bách Hợp Vàng",
+      "image": "flowers/yellow-lily.webp"
+     },
+     {
+      "name": "Cúc Dại Vàng",
+      "image": "flowers/yellow-daisy.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Vàng",
+      "image": "flowers/canary-amaryllis.webp"
+     },
+     {
+      "name": "Thược Dược Nhỏ Cam",
+      "image": "flowers/orange-dwarf-dahlia.webp"
+     },
+     {
+      "name": "Cây Ngân Hạnh",
+      "image": null
+     }
+    ],
+    "image": "plants/tomato--vua-ca-chua-vang-ong.webp"
+   },
+   {
+    "name": "Vua Cà Chua Xuân Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/tomato--vua-ca-chua-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Cà Chua Ánh Cầu Vồng",
+    "min": 4,
+    "colors": [
+     "Tím"
+    ],
+    "plants": [
+     {
+      "name": "Violet",
+      "image": "flowers/purple-stock.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Tím",
+      "image": "flowers/purple-king-protea.webp"
+     },
+     {
+      "name": "Hoa Mười Giờ Tím",
+      "image": "flowers/purple-moss-rose.webp"
+     },
+     {
+      "name": "Thanh Anh Tím",
+      "image": "flowers/purple-agapanthus.webp"
+     }
+    ],
+    "image": "plants/tomato--vua-ca-chua-anh-cau-vong.webp"
+   }
+  ]
+ },
+ "wheat": {
+  "variants": [
+   {
+    "name": "Lúa Mì Nhỏ Còm",
+    "image": "plants/wheat--lua-mi-nho-com.webp"
+   },
+   {
+    "name": "Lúa Mì",
+    "image": "plants/wheat--lua-mi.webp"
+   },
+   {
+    "name": "Lúa Mì Kỳ Dị",
+    "image": "plants/wheat--lua-mi-ky-di.webp"
+   },
+   {
+    "name": "Lúa Mì Tươi Tốt",
+    "image": "plants/wheat--lua-mi-tuoi-tot.webp"
+   },
+   {
+    "name": "Lúa Mì Vua Mộng Ảo",
+    "image": "plants/wheat--lua-mi-vua-mong-ao.webp"
+   },
+   {
+    "name": "Vua Lúa Mì Hồ Xanh",
+    "image": "plants/wheat--vua-lua-mi-ho-xanh.webp"
+   },
+   {
+    "name": "Vua Lúa Mì Hồng Đào",
+    "image": "plants/wheat--vua-lua-mi-hong-dao.webp"
+   },
+   {
+    "name": "Vua Lúa Mì Xuân Xanh",
+    "image": "plants/wheat--vua-lua-mi-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Lúa Mì Mây Xanh",
+    "image": "plants/wheat--vua-lua-mi-may-xanh.webp"
+   }
+  ],
+  "radiant": [
+   {
+    "name": "Vua Lúa Mì Hồ Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/wheat--vua-lua-mi-ho-xanh.webp"
+   },
+   {
+    "name": "Vua Lúa Mì Hồng Đào",
+    "min": 2,
+    "colors": [
+     "Đỏ"
+    ],
+    "plants": [
+     {
+      "name": "Nguyệt Quý Hồng",
+      "image": "flowers/pink-mooncycle-rose.webp"
+     },
+     {
+      "name": "Violet Hồng",
+      "image": "flowers/pink-stock.webp"
+     },
+     {
+      "name": "Hoa Hướng Dương Đỏ",
+      "image": "flowers/red-sunflower.webp"
+     },
+     {
+      "name": "Thảo Đường Hoàng Đế Đỏ",
+      "image": "flowers/red-king-protea.webp"
+     },
+     {
+      "name": "Cây Hoa Hexia",
+      "image": null
+     }
+    ],
+    "image": "plants/wheat--vua-lua-mi-hong-dao.webp"
+   },
+   {
+    "name": "Vua Lúa Mì Xuân Xanh",
+    "min": 2,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/wheat--vua-lua-mi-xuan-xanh.webp"
+   },
+   {
+    "name": "Vua Lúa Mì Mây Xanh",
+    "min": 4,
+    "colors": [
+     "Xanh Lá",
+     "Xanh Cổ Vịt"
+    ],
+    "plants": [
+     {
+      "name": "Hoa Hướng Dương Lục",
+      "image": "flowers/green-sunflower.webp"
+     },
+     {
+      "name": "Cúc Dại Hè Xanh",
+      "image": "flowers/lime-daisy.webp"
+     },
+     {
+      "name": "Hoa Huệ Tây Hè Xanh",
+      "image": "flowers/lime-amaryllis.webp"
+     },
+     {
+      "name": "Cây Lãnh Sam",
+      "image": null
+     },
+     {
+      "name": "Hoa Chuông Xanh",
+      "image": "flowers/teal-stock.webp"
+     }
+    ],
+    "image": "plants/wheat--vua-lua-mi-may-xanh.webp"
+   }
+  ]
+ }
+}
