@@ -15,7 +15,7 @@
           document.documentElement.dataset.theme = "dark";
       } catch (_) {}
     </script>
-    <link rel="stylesheet" href="guide.css?v=1" />
+    <link rel="stylesheet" href="guide.css?v=4" />
   </head>
   <body>
     <main class="g">
@@ -51,6 +51,22 @@
         </p>
       </header>
 
+      <details class="help">
+        <summary>Mới chơi? Đọc nhanh trước</summary>
+        <ol>
+          <li>
+            Bạn cần Năng Lực Trồng Trọt tối đa, và có cả bản
+            <b>Tươi tốt</b> lẫn <b>Kỳ dị</b> của cây muốn trồng.
+          </li>
+          <li>Ở mục 1, bấm chọn cây trồng và hoa bạn đang có.</li>
+          <li>
+            Ở mục 2, bấm vào một Vua rồi trồng theo lưới. Hoa quyết định màu của
+            Vua.
+          </li>
+        </ol>
+        <p>Kết quả không chắc chắn, chưa ra thì trồng lại.</p>
+      </details>
+
       <div class="search">
         <input
           id="q"
@@ -63,12 +79,12 @@
       <section id="v-pick">
         <h2><span class="step">1</span>Bạn có gì?</h2>
         <div class="card">
-          <div class="row">
-            <span id="count"></span
+          <div class="row whole">
+            <b>Toàn bộ:</b><span id="count"></span
             ><button type="button" class="pill" id="all">Chọn tất cả</button
             ><button type="button" class="pill" id="clear">
               Bỏ chọn tất cả</button
-            ><button type="button" class="pill" id="share">
+            ><button type="button" class="pill share" id="share">
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.700l-1.5 1.500M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.7 5.700l1.5-1.500"
@@ -77,12 +93,17 @@
               Sao chép link đồ của tôi</button
             ><span id="msg" role="status"></span>
           </div>
-          <div class="row" id="tabs"></div>
+          <div id="tabs"></div>
           <p id="hint"></p>
           <div class="row" id="colors"></div>
+          <div class="secbar" id="secbar"></div>
           <div class="tiles" id="pick"></div>
         </div>
       </section>
+      <details id="mix">
+        <summary>Lai ghép 2 loại cây khác nhau</summary>
+        <div id="graft"></div>
+      </details>
       <section id="v-res">
         <h2><span class="step">2</span>Lưới trồng cho bạn</h2>
         <label class="row"
@@ -181,7 +202,9 @@
         tab = "crop",
         color = "",
         only = "",
-        current = null;
+        current = null,
+        shown = [];
+      const graft = { a: "", wa: "", mode: "same", wb: "", size: 0 };
 
       const img = (src, alt = "") =>
         `<img src="${BASE + src}" alt="${alt}" loading="lazy">`;
@@ -359,8 +382,173 @@
           c.map((x) => tile("crop", x)).join("") +
             p.map((x) => tile("plant", x)).join("") ||
           "<p>Không tìm thấy. Hoa trắng không dùng để lai Vua Rực Rỡ.</p>";
+        const label = q
+          ? "kết quả tìm"
+          : tab === "crop"
+            ? "Cây trồng"
+            : (tab === "flower" ? "Hoa" : "Cây, bụi & hoa khác") +
+              (color ? ", màu " + COL[color][0].toLowerCase() : "");
+        shown = [
+          ...c.map((x) => [mine, x.name]),
+          ...p.map((x) => [have, x.name]),
+        ];
+        const on = shown.filter(([s, n]) => s.has(n)).length;
+        $("secbar").innerHTML =
+          `<span>Riêng mục <b>${label}</b>: đã chọn <b>${on}/${shown.length}</b></span><span class="acts"><button type="button" class="pill" data-sec="all">Chọn hết mục này</button><button type="button" class="pill" data-sec="none">Bỏ chọn mục này</button></span>`;
+        renderGraft();
         $("count").textContent =
           `Đã chọn ${mine.size} cây trồng, ${plants.filter((x) => have.has(x.name)).length} hoa, cây.`;
+      }
+
+      // Lai ghép: chọn cây A, màu Vua của A, rồi cây B (cùng hoặc khác màu hoa)
+      const GLAYS = {
+        2: { title: "Hàng dài", shape: LAYS[2][1], rows: "2/5", cols: [2, 4] },
+        4: { title: "Cụm gọn", shape: LAYS[4][1], rows: "2/4", cols: [2, 5] },
+      };
+      const shared = (a, b) => a.groups.filter((g) => b.groups.includes(g));
+      const names = (groups) =>
+        groups.map((g) => COL[g][0].toLowerCase()).join(" hoặc ");
+
+      // Chọn hoa cho một màu: giống khối "1 loại hoa / Nhiều loại" trong lưới Vua
+      function flowersFor(groups) {
+        const all = usable({ groups }),
+          own = all.filter((p) => have.has(p.name));
+        // Chưa có loại nào thì xen kẽ hình minh họa trong lưới
+        const use = own.length
+          ? chosen({ groups }, own)
+          : all.filter((p) => p.file);
+        return { all, own, use };
+      }
+
+      function flowerBox(label, groups, f, i, open) {
+        const flowers = `<div class="row">${[
+          ["all", "Chọn tất cả"],
+          ["none", "Bỏ chọn tất cả"],
+        ]
+          .map(
+            ([k, t]) =>
+              `<button type="button" class="pill" data-gbulk="${k}" data-gg="${groups.join()}">${t}</button>`,
+          )
+          .join(
+            "",
+          )}</div><div class="tiles">${f.all.map((p) => tile("plant", p)).join("")}</div>`;
+        return `<div class="anyflower" style="--c:${COL[groups[0]][1]}">
+  <b><span class="dot"></span>${label}: hoa, cây màu ${names(groups)} nào cũng được</b>
+  ${
+    f.own.length
+      ? `<div class="row">${[
+          ["", "1 loại hoa"],
+          ["mix", "Nhiều loại"],
+        ]
+          .map(
+            ([m, t]) =>
+              `<button type="button" class="pill" data-mode="${m}" aria-pressed="${style.mix === !!m}">${t}</button>`,
+          )
+          .join("")}</div>
+  <p>${style.mix ? "Bấm vào hình để bỏ hoặc thêm lại vào lưới:" : "Bấm vào hình để chọn loại muốn trồng:"}</p><div class="used">${f.own.map((p) => `<button type="button" data-flower="${p.name}" data-group="${groups.join()}" aria-label="${p.name}" data-tip="${p.name}" aria-pressed="${f.use.includes(p)}">${pic(p)}</button>`).join("")}</div>
+  <p>Trong lưới: <b>${f.use.length > 3 ? f.use.length + " loại" : f.use.map((p) => p.name).join(", ")}</b></p><details id="g-more-${i}"${open ? " open" : ""}><summary>Đổi hoa, cây dùng trong lưới</summary>${flowers}</details>`
+      : `<p><b>Bạn chưa chọn hoa, cây màu này.</b> Bấm để thêm (lưới đang minh họa):</p>${flowers}`
+  }</div>`;
+      }
+
+      function renderGraft() {
+        const sorted = [...crops].sort(
+          (a, b) => mine.has(b.name) - mine.has(a.name),
+        );
+        const a = crops.find((c) => c.id === graft.a) || sorted[0];
+        const wa = a.crowns.find((x) => x.id === graft.wa) || a.crowns[0];
+        graft.a = a.id;
+        graft.wa = wa.id;
+        const same = graft.mode === "same";
+        const list = sorted
+          .filter((c) => c.id !== a.id)
+          .flatMap((c) => c.crowns.map((w) => ({ c, w })))
+          .filter(({ w }) => !!shared(wa, w).length === same);
+        const picked = list.find((x) => x.w.id === graft.wb) || list[0];
+        const { c: b, w: wb } = picked;
+        graft.wb = wb.id;
+
+        const need = Math.max(wa.min, wb.min);
+        const size = graft.size || (need >= 4 ? 4 : 2);
+        const lay = GLAYS[size];
+        const common = shared(wa, wb);
+        const sides = (
+          same
+            ? [{ label: "Cả lưới", groups: common }]
+            : [
+                { label: "Bên A", groups: wa.groups },
+                { label: "Bên B", groups: wb.groups },
+              ]
+        ).map((x) => ({ ...x, f: flowersFor(x.groups) }));
+
+        const rows = lay.shape.split(","),
+          mid = (rows[0].length - 1) / 2;
+        const used = [0, 0];
+        const cells = rows
+          .flatMap((row, y) =>
+            [...row].map((k, x) => {
+              // Cột hoa giữa của Cụm gọn nằm chung hai bên: xen kẽ A, B
+              const i = x === mid ? y % 2 : x < mid ? 0 : 1;
+              const at = `grid-area:${y + 1}/${x + 1}`;
+              if (k === "H") {
+                const n = same ? 0 : i,
+                  { groups, f } = sides[n];
+                const p = f.use.length ? f.use[used[n]++ % f.use.length] : null;
+                return `<div class="cell H" style="${at};--c:${COL[groups[0]][1]}" title="${p ? p.name : "Hoa " + names(groups)}">${p ? pic(p) : "?"}</div>`;
+              }
+              const crop = i ? b : a;
+              const v = { M: crop.lush, K: crop.odd, T: crop.base }[k];
+              return `<div class="cell ${k}" style="${at}" title="${v.name}">${img(v.image, v.name)}</div>`;
+            }),
+          )
+          .join("");
+        const blocks = lay.cols
+          .map(
+            (col, i) =>
+              `<div class="block" style="grid-area:${lay.rows.split("/")[0]}/${col}/${lay.rows.split("/")[1]}/${col + 2}"><span>${"AB"[i]}</span></div>`,
+          )
+          .join("");
+
+        const dot = (w) =>
+          `<span class="dot" style="--c:${COL[w.groups[0]][1]}"></span>`;
+        const card = (attr, c, w, on, title, note) =>
+          `<button type="button" class="tile ${on ? "on" : ""}" ${attr}="${w.id}" aria-pressed="${on}" style="--c:${COL[w.groups[0]][1]}">${img(w.image)}<b>${title}</b><span>${dot(w)}${note}</span></button>`;
+        const oldScroll = $("g-b")?.scrollTop || 0;
+        const open = [0, 1].map((i) => $("g-more-" + i)?.open);
+        const warn =
+          need > size
+            ? `<p class="warn">Có Vua cần từ ${need} cây, bố cục ${lay.title} có thể không đủ.</p>`
+            : "";
+
+        $("graft").innerHTML = `
+  <h4><span class="step">A</span>Chọn cây A</h4>
+  <select id="g-a" aria-label="Cây A">${sorted
+    .map(
+      (c) =>
+        `<option value="${c.id}"${c.id === a.id ? " selected" : ""}>${c.name}${mine.has(c.name) ? " ✓ đang có" : ""}</option>`,
+    )
+    .join("")}</select>
+  <h4>Chọn màu Vua của ${a.name}</h4>
+  <div class="crowns">${a.crowns.map((w) => card("data-ga", a, w, w === wa, w.short, `Hoa ${names(w.groups)}`)).join("")}</div>
+  <h4><span class="step">B</span>Chọn cây B</h4>
+  <div class="row modes">
+    <button type="button" class="pill" data-gm="same" aria-pressed="${same}">Cùng màu hoa</button>
+    <button type="button" class="pill" data-gm="diff" aria-pressed="${!same}">Khác màu hoa</button>
+  </div>
+  <p>${same ? `Các Vua cũng dùng được hoa ${names(wa.groups)}.` : "Vẫn trồng được, nhưng tỷ lệ ra Vua không cao bằng cùng màu."}</p>
+  <div class="crowns picks" id="g-b">${list.map(({ c, w }) => card("data-gb", c, w, w === wb, c.name, `${w.short}${mine.has(c.name) ? " · đang có" : ""}`)).join("")}</div>
+  <h4>Lưới trồng: ${a.name} + ${b.name}</h4>
+  <div class="row">${Object.entries(GLAYS)
+    .map(
+      ([k, l]) =>
+        `<button type="button" class="pill" data-gs="${k}" aria-pressed="${size === +k}">${l.title}</button>`,
+    )
+    .join("")}</div>
+  ${warn}
+  ${sides.map((x, i) => flowerBox(x.label, x.groups, x.f, i, open[i])).join("")}
+  <div class="scroll"><div class="lay" style="grid-template-columns:repeat(${rows[0].length},1fr);max-width:${rows[0].length * 96}px">${cells}${blocks}</div></div>
+  <p>Khung A: ${a.name}. Khung B: ${b.name}. Mỗi khung gồm ${size === 2 ? "4 cây thường" : "2 cây thường"}, 1 Kỳ dị, 1 Tươi tốt.</p>`;
+        $("g-b").scrollTop = oldScroll;
       }
 
       const usable = (w) =>
@@ -473,22 +661,35 @@
           return;
         }
         const card = ({ c, w, n }) =>
-          `<button type="button" class="tile ${n ? "" : "miss"} ${current === w.id ? "on" : ""}" data-crown="${w.id}" aria-expanded="${current === w.id}" style="--c:${COL[w.groups[0]][1]}">${img(w.image)}<b>${c.name}</b><span>${w.short}</span>${n ? "" : `<span class="need">${w.groups.length > 1 ? "Cần 1 trong 2 màu:" : "Cần thêm:"}${w.groups.map((g) => `<span><span class="dot" style="--c:${COL[g][1]}"></span>${COL[g][0]}</span>`).join("")}</span>`}</button>`;
-        const group = (items, cls, label) =>
-          items.length
-            ? `<div class="status"><em class="badge ${cls}">${label} (${items.length})</em><span>Bấm để xem lưới</span></div><div class="crowns">${items.map(card).join("")}</div>`
-            : "";
+          `<button type="button" class="tile ${n ? "" : "miss"} ${current === w.id ? "on" : ""}" data-crown="${w.id}" aria-expanded="${current === w.id}" style="--c:${COL[w.groups[0]][1]}">${img(w.image)}<b>${c.name}</b><span>${w.short}</span></button>`;
+        const cards = (items) =>
+          `<div class="crowns">${items.map(card).join("")}</div>`;
+        const ready = list.filter((x) => x.n),
+          missing = list.filter((x) => !x.n),
+          byColor = {};
+        missing.forEach((x) => (byColor[x.w.groups.join()] ||= []).push(x));
+        const needBox = (items) => {
+          const w = items[0].w,
+            all = usable(w).filter((p) => p.file);
+          return `<div class="needbox" style="--c:${COL[w.groups[0]][1]};--c2:${COL[w.groups.at(-1)][1]}">
+  <div class="needhead"><span class="swatch"></span><div><b>Thiếu hoa ${colorNames(w)}</b><span>Thêm 1 loại là mở được ${items.length} Vua bên dưới</span></div></div>
+  <p>Bạn có hoa nào trong số này? Bấm để thêm:</p>
+  <div class="used">${all
+    .slice(0, 6)
+    .map(
+      (p) =>
+        `<button type="button" data-kind="plant" data-name="${p.name}" aria-label="Thêm ${p.name}" data-tip="${p.name}">${pic(p)}</button>`,
+    )
+    .join(
+      "",
+    )}<button type="button" class="pill" data-more="${w.groups[0]}">Xem tất cả</button></div>
+  ${cards(items)}</div>`;
+        };
         $("res").innerHTML =
-          group(
-            list.filter((x) => x.n),
-            "ok",
-            '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg> Trồng được',
-          ) +
-          group(
-            list.filter((x) => !x.n),
-            "no",
-            '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v9M12 19h.01"/></svg> Thiếu hoa',
-          ) +
+          (ready.length
+            ? `<div class="status"><em class="badge ok"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg> Trồng được (${ready.length})</em><span>Bấm vào Vua để xem lưới trồng</span></div>${cards(ready)}`
+            : "") +
+          Object.values(byColor).map(needBox).join("") +
           (list.some((x) => x.w.id === current) ? panel() : "");
         placeBack();
       }
@@ -522,6 +723,14 @@
           else manual();
           return;
         }
+        if (d.more) {
+          tab = "flower";
+          color = d.more;
+          $("q").value = "";
+          render();
+          $("tabs").scrollIntoView({ block: "center", behavior: "smooth" });
+          return;
+        }
         if (d.tab) {
           tab = d.tab;
           color = "";
@@ -535,11 +744,29 @@
           else if (style.off.includes(d.flower))
             style.off = style.off.filter((n) => n !== d.flower);
           else if (
-            $("panel").querySelectorAll("[data-flower][aria-pressed=true]")
-              .length > 1
+            b.closest(".used").querySelectorAll("[aria-pressed=true]").length >
+            1
           )
             style.off.push(d.flower);
           saveStyle();
+        } else if (d.ga) {
+          graft.wa = d.ga;
+          graft.wb = "";
+          graft.size = 0;
+        } else if (d.gm) {
+          graft.mode = d.gm;
+          graft.wb = "";
+          graft.size = 0;
+        } else if (d.gb) {
+          graft.wb = d.gb;
+          graft.size = 0;
+        } else if (d.gs) {
+          graft.size = +d.gs;
+        } else if (d.gbulk) {
+          usable({ groups: d.gg.split(",") }).forEach((p) =>
+            d.gbulk === "all" ? have.add(p.name) : have.delete(p.name),
+          );
+          save();
         } else if (d.kind) {
           const s = d.kind === "crop" ? mine : have;
           s.has(d.name) ? s.delete(d.name) : s.add(d.name);
@@ -556,6 +783,9 @@
         } else if (b.id === "all") {
           crops.forEach((c) => mine.add(c.name));
           plants.forEach((p) => have.add(p.name));
+          save();
+        } else if (d.sec) {
+          shown.forEach(([s, n]) => (d.sec === "all" ? s.add(n) : s.delete(n)));
           save();
         } else if (d.bulk) {
           const w = crops
@@ -611,6 +841,12 @@
         },
         { passive: true },
       );
+      $("graft").addEventListener("change", (e) => {
+        if (e.target.id !== "g-a") return;
+        Object.assign(graft, { a: e.target.value, wa: "", wb: "", size: 0 });
+        renderGraft();
+        $("g-a").focus({ preventScroll: true });
+      });
       $("q").addEventListener("input", render);
       $("only").addEventListener("change", (e) => {
         only = e.target.value;

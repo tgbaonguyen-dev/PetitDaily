@@ -1,9 +1,9 @@
-const CACHE_NAME = "petit-planet-daily-v15";
+const CACHE_NAME = "petit-planet-daily-v18";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
   "/guide.html",
-  "/guide.css?v=1",
+  "/guide.css?v=4",
   "/assets/crops/data.json",
   "/assets/crops/flowers.json",
   "/styles.css?v=13",
