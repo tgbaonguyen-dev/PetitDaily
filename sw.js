@@ -1,13 +1,18 @@
-const CACHE_NAME = "petit-planet-daily-v13";
+const CACHE_NAME = "petit-planet-daily-v18";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
-  "/styles.css?v=13",
+  "/guide",
+  "/guide.html",
+  "/guide.css?v=4",
+  "/assets/crops/data.json",
+  "/assets/crops/flowers.json",
+  "/styles.css?v=14",
   "/icons.js?v=13",
   "/card-presets.js?v=13",
   "/neighbors.js?v=13",
   "/fx.js?v=13",
-  "/app.js?v=13",
+  "/app.js?v=14",
   "/assets/tasks/planet_build.webp",
   "/site.webmanifest",
   "/favicon.svg",
@@ -42,7 +47,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
-  if (/\.(html|css|js|webmanifest)$/.test(url.pathname) || url.pathname === "/") {
+  if (/\.(html|css|js|json|webmanifest)$/.test(url.pathname) || url.pathname === "/" || url.pathname === "/guide") {
     event.respondWith(
       fetch(req)
         .then((res) => {
