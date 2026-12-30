@@ -2,16 +2,17 @@ const CACHE_NAME = "petit-planet-daily-v18";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
+  "/guide",
   "/guide.html",
   "/guide.css?v=4",
   "/assets/crops/data.json",
   "/assets/crops/flowers.json",
-  "/styles.css?v=13",
+  "/styles.css?v=14",
   "/icons.js?v=13",
   "/card-presets.js?v=13",
   "/neighbors.js?v=13",
   "/fx.js?v=13",
-  "/app.js?v=13",
+  "/app.js?v=14",
   "/assets/tasks/planet_build.webp",
   "/site.webmanifest",
   "/favicon.svg",
@@ -26,23 +27,16 @@ const STATIC_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(STATIC_ASSETS))
-      .catch(() => {}),
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {})
   );
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)),
-        ),
-      ),
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
   );
   self.clients.claim();
 });
@@ -51,26 +45,19 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/"))
-    return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
-  if (
-    /\.(html|css|js|json|webmanifest)$/.test(url.pathname) ||
-    url.pathname === "/"
-  ) {
+  if (/\.(html|css|js|json|webmanifest)$/.test(url.pathname) || url.pathname === "/" || url.pathname === "/guide") {
     event.respondWith(
       fetch(req)
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
-            caches
-              .open(CACHE_NAME)
-              .then((c) => c.put(req, copy))
-              .catch(() => {});
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match(req)),
+        .catch(() => caches.match(req))
     );
     return;
   }
@@ -81,13 +68,10 @@ self.addEventListener("fetch", (event) => {
       return fetch(req).then((res) => {
         if (res.ok) {
           const copy = res.clone();
-          caches
-            .open(CACHE_NAME)
-            .then((c) => c.put(req, copy))
-            .catch(() => {});
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
         }
         return res;
       });
-    }),
+    })
   );
 });

@@ -41,7 +41,7 @@
   const HERO_BG_KEY = "pp_custom_hero_bg";
   const EMPTY_PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
   const RELEASE_KEY = "pp_seen_release";
-  const APP_RELEASE = "2026.12.26.v5";
+  const APP_RELEASE = "2026.12.31.v6";
 
   const SKY_MODES = ["auto", "dawn", "day", "sunset", "night"];
   const SKY_META = {
@@ -53,34 +53,28 @@
 
   const WHATS_NEW_ITEMS = [
     {
-      icon: "sticker:nb",
-      tone: "peach",
-      title: "Thẻ sưu tầm Hàng Xóm 12 chủ đề & đổi số thứ tự",
-      desc: "Chọn 12 giao diện hoa văn nguyên tố riêng cho từng thẻ, bấm #01..#11 để đổi vị trí thẻ và đặt tên gọi riêng cho từng Hàng Xóm.",
-    },
-    {
-      icon: "sticker:teapot",
+      icon: "sticker:flowerbasket",
       tone: "gold",
-      title: "Kho 47 nhãn dán Petit Planet & tải sticker riêng",
-      desc: "Bổ sung 16 nhãn dán vẽ mới cùng 31 sticker gốc và 56 icon động Jiggicons; hỗ trợ nút + Tải ảnh làm biểu tượng riêng.",
+      title: "Ra mắt Cẩm nang Vua Rực Rỡ ngay trên trang chính",
+      desc: "Bấm vào thanh Cẩm nang Vua Rực Rỡ để tra cứu trọn bộ 17 loại cây trồng, 87 loài hoa và đầy đủ các biến thể Vua Rực Rỡ.",
     },
     {
-      icon: "sticker:telescope",
-      tone: "sky",
-      title: "Kéo thả trực tiếp GSAP Flip & bỏ viền icon cũ",
-      desc: "Kéo đổi vị trí Task và Mục lớn trượt mượt theo thời gian thực, bỏ hộp viền quanh icon nhiệm vụ và cho đổi tên, đổi icon mọi mục.",
-    },
-    {
-      icon: "sticker:planet_build",
-      tone: "lavender",
-      title: "Ảnh Đài Quan Sát, tắt tiếng rê icon & 5 nhạc nền",
-      desc: "Hiển thị trọn vẹn ảnh Đài Quan Sát tự chọn, thêm nút tắt tiếng khi rê chuột qua icon và phát tức thì 5 bản nhạc nền nội bộ.",
-    },
-    {
-      icon: "sticker:star",
+      icon: "sticker:luca",
       tone: "leaf",
-      title: "Tối ưu khóa cứng 60/120 FPS & căn chỉnh toàn bộ popup",
-      desc: "Loại bỏ các lớp làm mờ gây tụt khung hình khi cuộn, đóng khung popup 3 tầng gọn gàng không tràn viền trên mọi màn hình.",
+      title: "Tự vẽ lưới trồng 2, 4, 6 cây theo đồ bạn đang có",
+      desc: "Tích chọn cây trồng và hoa đang sở hữu để xem ngay Vua nào trồng được, báo thiếu màu hoa nào và hiển thị sơ đồ đặt từng ô.",
+    },
+    {
+      icon: "sticker:water",
+      tone: "sky",
+      title: "Hỗ trợ lai ghép 2 loại cây khác nhau",
+      desc: "Chọn cặp cây A + cây B theo chế độ cùng màu hoa hoặc khác màu hoa, tự động sinh lưới khung trồng cho từng ô Thường, Kỳ Dị, Tươi Tốt.",
+    },
+    {
+      icon: "sticker:memo",
+      tone: "lavender",
+      title: "Tìm kiếm không dấu & sao chép link đồ sang máy khác",
+      desc: "Gõ tên cây, hoa không dấu để lọc nhanh, tự lưu lựa chọn trên trình duyệt và chia sẻ danh sách đồ đang có chỉ bằng một đường link.",
     },
   ];
 
