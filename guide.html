@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cẩm nang Vua Rực Rỡ | PetitDaily</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=Be+Vietnam+Pro:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=13" />
+    <script>
+      try {
+        if (localStorage.getItem("pp_theme") === "dark")
+          document.documentElement.dataset.theme = "dark";
+      } catch (_) {}
+    </script>
+    <link rel="stylesheet" href="guide.css?v=1" />
+  </head>
+  <body>
+    <main class="g">
+      <a class="home" href="index.html"
+        ><span
+          ><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6" /></svg></span
+        >Về checklist</a
+      >
+      <header class="hero">
+        <div class="parade" aria-hidden="true">
+          <img
+            src="/assets/crops/plants/carrot--vua-ca-rot-ho-xanh.webp"
+            alt=""
+          /><img
+            src="/assets/crops/plants/strawberry--vua-dau-tay-tim-sen.webp"
+            alt=""
+          /><img
+            src="/assets/crops/plants/tomato--vua-ca-chua-anh-cau-vong.webp"
+            alt=""
+          /><img
+            src="/assets/crops/plants/cabbage--vua-bap-cai-hong-dao.webp"
+            alt=""
+          /><img
+            src="/assets/crops/plants/pineapple--vua-dua-xuan-xanh.webp"
+            alt=""
+          />
+        </div>
+        <h1>Cẩm nang Vua Rực Rỡ</h1>
+        <p>
+          Chọn đồ bạn đang có, trang sẽ vẽ sẵn lưới trồng cho từng Vua Rực Rỡ.
+          Cần Năng Lực Trồng Trọt tối đa. Kết quả không chắc chắn.
+        </p>
+      </header>
+
+      <div class="search">
+        <input
+          id="q"
+          type="search"
+          placeholder="Tìm cây trồng, hoa… (gõ không dấu cũng được)"
+          aria-label="Tìm cây trồng hoặc hoa"
+        />
+      </div>
+
+      <section id="v-pick">
+        <h2><span class="step">1</span>Bạn có gì?</h2>
+        <div class="card">
+          <div class="row">
+            <span id="count"></span
+            ><button type="button" class="pill" id="all">Chọn tất cả</button
+            ><button type="button" class="pill" id="clear">
+              Bỏ chọn tất cả</button
+            ><button type="button" class="pill" id="share">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.700l-1.5 1.500M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.7 5.700l1.5-1.500"
+                />
+              </svg>
+              Sao chép link đồ của tôi</button
+            ><span id="msg" role="status"></span>
+          </div>
+          <div class="row" id="tabs"></div>
+          <p id="hint"></p>
+          <div class="row" id="colors"></div>
+          <div class="tiles" id="pick"></div>
+        </div>
+      </section>
+      <section id="v-res">
+        <h2><span class="step">2</span>Lưới trồng cho bạn</h2>
+        <label class="row"
+          >Xem: <span class="select"><select id="only"></select></span
+        ></label>
+        <div id="res" aria-live="polite"></div>
+      </section>
+      <div id="tip" role="tooltip" hidden></div>
+      <button type="button" id="back" hidden>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 19V5M6 11l6-6 6 6" />
+        </svg>
+        Chọn Vua khác
+      </button>
+    </main>
+    <script>
+      const BASE = "/assets/crops/";
+      const COL = {
+        do: ["Đỏ, hồng", "#e0527a"],
+        vang: ["Vàng", "#eeb62b"],
+        luc: ["Xanh lá", "#57a83f"],
+        ngoc: ["Xanh ngọc", "#1fb5ac"],
+        lam: ["Xanh dương", "#3b7fd4"],
+        tim: ["Tím", "#8a64d0"],
+      };
+      const KEY = {
+        Đỏ: "do",
+        Vàng: "vang",
+        "Xanh Lá": "luc",
+        "Xanh Cổ Vịt": "ngoc",
+        "Xanh Lam": "lam",
+        Tím: "tim",
+      };
+      // Cây, bụi, hoa chưa có ảnh
+      const EXTRA = {
+        vang: "Bụi Thiên Điểu;Bụi Tre Thiên Đường;Cây Hoa Taffeh;Cây Ngân Hạnh",
+        luc: "Bụi Cây;Bụi Dành Dành;Bụi Thiên Điểu;Bụi Đỗ Quyên;Cây Bao Báp;Cây Bơ;Cây Huyết Long;Cây Lãnh Sam;Cây Mận;Cây Thông;Cây Táo;Cây Xoài;Thùa Mỹ;Tre;Tùng Nghênh Khách;Xương Rồng",
+        do: "Bụi Hồng Sa Mạc;Bụi Tre Thiên Đường;Bụi Đỗ Quyên;Cây Hoa Hexia;Dạ Yến Thảo Hừng Đông*;Dạ Yến Thảo Đỏ",
+        lam: "Dạ Yến Thảo Lam Nhạt",
+        tim: "Dạ Yến Thảo Tím;Dạ Yến Thảo Tím Nhạt",
+      };
+      const LAYS = {
+        2: ["Hàng dài", "HHHHHH,HTTTTH,HKMKMH,HTTTTH,HHHHHH"],
+        4: ["Cụm gọn", "HHHHHHH,HKMHKMH,HTTHTTH,HHHHHHH"],
+        6: ["5 hoa và 1 cây cùng màu quanh ô viền xanh", "HMK,HXT,HHH"],
+      };
+      const $ = (id) => document.getElementById(id);
+      const norm = (s) =>
+        s
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[đĐ]/g, "d")
+          .toLowerCase()
+          .trim();
+      const load = (k) => {
+        try {
+          return new Set(JSON.parse(localStorage.getItem(k)) || []);
+        } catch (_) {
+          return new Set();
+        }
+      };
+      const save = () => {
+        try {
+          localStorage.setItem("pp_guide_have", JSON.stringify([...have]));
+          localStorage.setItem("pp_guide_crops", JSON.stringify([...mine]));
+        } catch (_) {}
+      };
+      const have = load("pp_guide_have"),
+        mine = load("pp_guide_crops");
+      // Kiểu trồng hoa: 1 loại (mặc định) hoặc nhiều loại; nhớ theo từng màu
+      let style = { mix: false, one: {}, off: [] };
+      try {
+        Object.assign(
+          style,
+          JSON.parse(localStorage.getItem("pp_guide_style")),
+        );
+      } catch (_) {}
+      const saveStyle = () => {
+        try {
+          localStorage.setItem("pp_guide_style", JSON.stringify(style));
+        } catch (_) {}
+      };
+      function chosen(w, own) {
+        if (!style.mix) {
+          const f =
+            own.find((p) => p.name === style.one[w.groups.join()]) ||
+            own.find((p) => p.file) ||
+            own[0];
+          return f ? [f] : [];
+        }
+        const l = own.filter((p) => !style.off.includes(p.name));
+        return l.length ? l : own;
+      }
+      let crops = [],
+        plants = [],
+        tab = "crop",
+        color = "",
+        only = "",
+        current = null;
+
+      const img = (src, alt = "") =>
+        `<img src="${BASE + src}" alt="${alt}" loading="lazy">`;
+      const pic = (p) =>
+        p.file
+          ? img(p.file)
+          : `<span class="noimg" aria-hidden="true">${p.name
+              .split(" ")
+              .slice(-2)
+              .map((w) => w[0])
+              .join("")}</span>`;
+      const hit = (x, q) => x.search.includes(q);
+
+      async function init() {
+        const [data, flowers] = await Promise.all(
+          ["data.json", "flowers.json"].map((f) =>
+            fetch(BASE + f).then((r) => {
+              if (!r.ok) throw f;
+              return r.json();
+            }),
+          ),
+        );
+        crops = Object.entries(data)
+          .map(([id, d]) => {
+            const find = (re) => d.variants.find((v) => re.test(v.name));
+            const lush = find(/Tươi Tốt$/),
+              odd = find(/Kỳ Dị$/);
+            const name = lush.name.replace(" Tươi Tốt", "");
+            const base = d.variants.find(
+              (v) => !/Nhỏ Còm|Kỳ Dị|Tươi Tốt|Vua/.test(v.name),
+            );
+            return {
+              id,
+              name,
+              lush,
+              odd,
+              base,
+              search: norm(name + " " + base.name + " " + id),
+              crowns: d.radiant.map((r) => ({
+                id: id + "|" + r.name,
+                name: r.name,
+                short: r.name.replace(`Vua ${name} `, ""),
+                min: r.min,
+                groups: r.colors.map((c) => KEY[c]),
+                image: r.image,
+              })),
+            };
+          })
+          .sort((a, b) => a.name.localeCompare(b.name, "vi"));
+        const map = new Map(
+          flowers
+            .filter((f) => f.groups.length)
+            .map((f) => [
+              f.vi,
+              { name: f.vi, en: f.en, file: f.file, groups: f.groups },
+            ]),
+        );
+        Object.entries(EXTRA).forEach(([g, l]) =>
+          l.split(";").forEach((n) => {
+            if (!map.has(n)) map.set(n, { name: n, en: "", groups: [] });
+            if (!map.get(n).file) map.get(n).groups.push(g);
+          }),
+        );
+        plants = [...map.values()]
+          .map((p) => ({ ...p, search: norm(p.name + " " + p.en) }))
+          .sort((a, b) => a.name.localeCompare(b.name, "vi"));
+        $("only").innerHTML =
+          `<option value="">Cây tôi đã chọn</option>` +
+          crops
+            .map((c) => `<option value="${c.id}">${c.name}</option>`)
+            .join("");
+        readLink();
+        addEventListener("hashchange", () => {
+          readLink();
+          render();
+        });
+        render();
+      }
+
+      // Link chia sẻ: #do=<cây>~<hoa>, dùng tên không dấu cho gọn
+      const slug = (n) =>
+        norm(n)
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/-$/, "");
+      function shareLink() {
+        const c = crops.filter((x) => mine.has(x.name)).map((x) => x.id),
+          f = plants.filter((x) => have.has(x.name)).map((x) => slug(x.name));
+        return (
+          location.href.split("#")[0] + "#do=" + c.join(".") + "~" + f.join(".")
+        );
+      }
+      function readLink() {
+        const m = location.hash.match(/^#do=([a-z0-9.-]*)~([a-z0-9.-]*)$/);
+        if (!m) return;
+        const c = m[1].split("."),
+          f = m[2].split(".");
+        const newCrops = crops
+            .filter((x) => c.includes(x.id))
+            .map((x) => x.name),
+          newPlants = plants
+            .filter((x) => f.includes(slug(x.name)))
+            .map((x) => x.name);
+        const same = (set, list) =>
+          set.size === list.length && list.every((n) => set.has(n));
+        if (
+          (mine.size || have.size) &&
+          !(same(mine, newCrops) && same(have, newPlants)) &&
+          !confirm(
+            "Thay lựa chọn đang lưu trên máy này bằng lựa chọn trong link?",
+          )
+        ) {
+          history.replaceState(null, "", location.pathname + location.search);
+          return;
+        }
+        mine.clear();
+        have.clear();
+        newCrops.forEach((n) => mine.add(n));
+        newPlants.forEach((n) => have.add(n));
+        save();
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+
+      function tile(kind, x) {
+        const on = (kind === "crop" ? mine : have).has(x.name);
+        return `<button type="button" class="tile" data-kind="${kind}" data-name="${x.name}" aria-pressed="${on}">${kind === "crop" ? img(x.base.image) : pic(x)}<span>${x.name}</span></button>`;
+      }
+
+      function renderPick() {
+        const q = norm($("q").value);
+        $("tabs").innerHTML = [
+          ["crop", "Cây trồng", mine.size],
+          [
+            "flower",
+            "Hoa",
+            plants.filter((p) => p.file && have.has(p.name)).length,
+          ],
+          [
+            "tree",
+            "Cây, bụi & hoa khác",
+            plants.filter((p) => !p.file && have.has(p.name)).length,
+          ],
+        ]
+          .map(
+            ([id, t, n]) =>
+              `<button type="button" class="pill" data-tab="${id}" aria-pressed="${!q && tab === id}">${t}${n ? ` (${n})` : ""}</button>`,
+          )
+          .join("");
+        $("hint").textContent = q
+          ? "Kết quả tìm trong cả cây trồng và hoa:"
+          : tab === "crop"
+            ? "Chọn cây bạn đã có đủ cả bản Tươi tốt và Kỳ dị."
+            : "Bấm vào những thứ bạn đang trồng được.";
+        $("colors").hidden = !!q || tab === "crop";
+        $("colors").innerHTML = [
+          ["", "Mọi màu", "transparent"],
+          ...Object.entries(COL).map(([k, v]) => [k, ...v]),
+        ]
+          .map(
+            ([k, t, c]) =>
+              `<button type="button" class="pill" data-color="${k}" aria-pressed="${color === k}">${k ? `<span class="dot" style="--c:${c}"></span>` : ""}${t}</button>`,
+          )
+          .join("");
+        const c =
+          q || tab === "crop"
+            ? crops.filter((x) => (q ? hit(x, q) : true))
+            : [];
+        const p = plants.filter((x) =>
+          q
+            ? hit(x, q)
+            : tab !== "crop" &&
+              !!x.file === (tab === "flower") &&
+              (!color || x.groups.includes(color)),
+        );
+        $("pick").innerHTML =
+          c.map((x) => tile("crop", x)).join("") +
+            p.map((x) => tile("plant", x)).join("") ||
+          "<p>Không tìm thấy. Hoa trắng không dùng để lai Vua Rực Rỡ.</p>";
+        $("count").textContent =
+          `Đã chọn ${mine.size} cây trồng, ${plants.filter((x) => have.has(x.name)).length} hoa, cây.`;
+      }
+
+      const usable = (w) =>
+        plants.filter((p) => p.groups.some((g) => w.groups.includes(g)));
+      const colorNames = (w) =>
+        w.groups.map((g) => COL[g][0].toLowerCase()).join(" hoặc ");
+
+      function layout(crop, w, own, size) {
+        const [title, shape] = LAYS[size],
+          rows = shape.split(","),
+          cells = [...rows.join("")];
+        const n = (c) => cells.filter((x) => x === c).length;
+        let i = 0;
+        const parent = {
+          M: crop.lush,
+          K: crop.odd,
+          T: crop.base,
+          X: crop.base,
+        };
+        const grid = cells
+          .map((c) => {
+            if (c !== "H")
+              return `<div class="cell ${c}" title="${parent[c].name}">${img(parent[c].image, parent[c].name)}</div>`;
+            const f = own.length ? own[i++ % own.length] : null;
+            if (!f)
+              return `<div class="cell H" title="Hoa hoặc cây ${colorNames(w)}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 18h.01"/></svg></div>`;
+            return `<div class="cell H" title="${f.name}">${f.file ? img(f.file, f.name) : `<small>${f.name}</small>`}</div>`;
+          })
+          .join("");
+        const key = (c, pictureHtml, text) =>
+          `<span><span class="cell ${c}">${pictureHtml}</span>${text}</span>`;
+        return `<div class="box plan" style="--c:${COL[w.groups[0]][1]}">
+  <h4>Bố cục ${size} cây: ${title}</h4>
+  ${size === w.min ? `<em class="badge ok"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg> Đúng mức của Vua này</em>` : size < w.min ? `<span class="warn">Vua này cần từ ${w.min} cây, bố cục này có thể không đủ.</span>` : ""}
+  <div class="scroll"><div class="lay" style="grid-template-columns:repeat(${rows[0].length},1fr);max-width:${rows[0].length * 96}px">${grid}</div></div>
+  <div class="key">
+   ${key("H", own.length ? pic(own[0]) : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 18h.01"/></svg>', `${n("H")} ô hoa, cây cùng màu`)}
+   ${key("M", img(crop.lush.image), `${n("M")} Tươi tốt`)}
+   ${key("K", img(crop.odd.image), `${n("K")} Kỳ dị`)}
+   ${key("T", img(crop.base.image), `${n("T") + n("X")} cây thường`)}
+  </div></div>`;
+      }
+
+      function panel() {
+        const crop = crops.find((c) => current.startsWith(c.id + "|")),
+          w = crop.crowns.find((x) => x.id === current);
+        const all = usable(w),
+          own = all.filter((p) => have.has(p.name));
+        const use = chosen(w, own);
+        const sizes = [w.min, ...[2, 4, 6].filter((k) => k !== w.min)];
+        const flowers = `<div class="row">${[
+          ["all", "Chọn tất cả"],
+          ["none", "Bỏ chọn tất cả"],
+        ]
+          .map(
+            ([k, t]) =>
+              `<button type="button" class="pill" data-bulk="${k}">${t}</button>`,
+          )
+          .join(
+            "",
+          )}</div><div class="tiles">${all.map((p) => tile("plant", p)).join("")}</div>`;
+        return `<div class="panel" id="panel" style="--c:${COL[w.groups[0]][1]}"><div class="dhead">${img(w.image)}<h3>${w.name}</h3><button type="button" class="pill" id="close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Đóng</button></div>
+  <p style="--c:${COL[w.groups[0]][1]}"><span class="dot"></span>Cần từ ${w.min} cây ${colorNames(w)} xung quanh.</p>
+  ${
+    own.length
+      ? `<div class="row">${[
+          ["", "1 loại hoa"],
+          ["mix", "Nhiều loại"],
+        ]
+          .map(
+            ([m, t]) =>
+              `<button type="button" class="pill" data-mode="${m}" aria-pressed="${style.mix === !!m}">${t}</button>`,
+          )
+          .join("")}</div>
+  <p>${style.mix ? "Bấm vào hình để bỏ hoặc thêm lại vào lưới:" : "Bấm vào hình để chọn loại muốn trồng:"}</p><div class="used">${own.map((p) => `<button type="button" data-flower="${p.name}" data-group="${w.groups.join()}" aria-label="${p.name}" data-tip="${p.name}" aria-pressed="${use.includes(p)}">${pic(p)}</button>`).join("")}</div>
+  <p>Trong lưới: <b>${use.length > 3 ? use.length + " loại" : use.map((p) => p.name).join(", ")}</b></p><details id="more"><summary>Đổi hoa, cây dùng trong lưới</summary>${flowers}</details>`
+      : `<p><b>Bạn chưa chọn hoa, cây màu này.</b> Bấm để thêm:</p>${flowers}`
+  }
+  <div class="lays">${sizes.map((k) => layout(crop, w, use, k)).join("")}</div></div>`;
+      }
+
+      // Nút nổi: hiện khi đang xem lưới và các ô chọn đã cuộn khỏi màn hình
+      function placeBack() {
+        const p = $("panel");
+        $("back").hidden =
+          !p || p.getBoundingClientRect().top > innerHeight * 0.4;
+      }
+      function renderRes() {
+        const q = norm($("q").value);
+        const all = crops.flatMap((c) =>
+          c.crowns.map((w) => ({
+            c,
+            w,
+            n: usable(w).filter((p) => have.has(p.name)).length,
+          })),
+        );
+        const mineList = all.filter((x) => mine.has(x.c.name));
+        let list = only ? all.filter((x) => x.c.id === only) : mineList;
+        if (q) {
+          const named = all.filter(
+            (x) => hit(x.c, q) || norm(x.w.name).includes(q),
+          );
+          list = named.length
+            ? named
+            : mineList.filter((x) => usable(x.w).some((p) => hit(p, q)));
+        }
+        if (!list.length) {
+          $("res").innerHTML =
+            `<div class="box">${q ? "Không có lưới phù hợp với từ khóa này. Thử tìm tên cây trồng." : "Chọn cây trồng ở bước 1, hoặc chọn một cây ở ô Xem."}</div>`;
+          return;
+        }
+        const card = ({ c, w, n }) =>
+          `<button type="button" class="tile ${n ? "" : "miss"} ${current === w.id ? "on" : ""}" data-crown="${w.id}" aria-expanded="${current === w.id}" style="--c:${COL[w.groups[0]][1]}">${img(w.image)}<b>${c.name}</b><span>${w.short}</span>${n ? "" : `<span class="need">${w.groups.length > 1 ? "Cần 1 trong 2 màu:" : "Cần thêm:"}${w.groups.map((g) => `<span><span class="dot" style="--c:${COL[g][1]}"></span>${COL[g][0]}</span>`).join("")}</span>`}</button>`;
+        const group = (items, cls, label) =>
+          items.length
+            ? `<div class="status"><em class="badge ${cls}">${label} (${items.length})</em><span>Bấm để xem lưới</span></div><div class="crowns">${items.map(card).join("")}</div>`
+            : "";
+        $("res").innerHTML =
+          group(
+            list.filter((x) => x.n),
+            "ok",
+            '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg> Trồng được',
+          ) +
+          group(
+            list.filter((x) => !x.n),
+            "no",
+            '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v9M12 19h.01"/></svg> Thiếu hoa',
+          ) +
+          (list.some((x) => x.w.id === current) ? panel() : "");
+        placeBack();
+      }
+      const render = () => {
+        const more = $("more")?.open;
+        renderPick();
+        renderRes();
+        if ($("more")) $("more").open = !!more;
+      };
+
+      document.querySelector(".g").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        const d = b.dataset;
+        if (b.id === "back") {
+          const el = document.querySelector(`[data-crown="${current}"]`);
+          el?.scrollIntoView({ block: "center", behavior: "smooth" });
+          el?.focus({ preventScroll: true });
+          return;
+        }
+        if (b.id === "share") {
+          if (!crops.length) return;
+          const url = shareLink(),
+            manual = () => prompt("Sao chép link này:", url);
+          if (navigator.clipboard)
+            navigator.clipboard.writeText(url).then(() => {
+              $("msg").textContent =
+                "Đã sao chép. Mở link trên máy khác là có đủ đồ.";
+              setTimeout(() => ($("msg").textContent = ""), 4000);
+            }, manual);
+          else manual();
+          return;
+        }
+        if (d.tab) {
+          tab = d.tab;
+          color = "";
+          $("q").value = "";
+        } else if ("color" in d) color = d.color;
+        else if ("mode" in d) {
+          style.mix = !!d.mode;
+          saveStyle();
+        } else if (d.flower) {
+          if (!style.mix) style.one[d.group] = d.flower;
+          else if (style.off.includes(d.flower))
+            style.off = style.off.filter((n) => n !== d.flower);
+          else if (
+            $("panel").querySelectorAll("[data-flower][aria-pressed=true]")
+              .length > 1
+          )
+            style.off.push(d.flower);
+          saveStyle();
+        } else if (d.kind) {
+          const s = d.kind === "crop" ? mine : have;
+          s.has(d.name) ? s.delete(d.name) : s.add(d.name);
+          save();
+        } else if (d.crown || b.id === "close") {
+          const was = current;
+          current = b.id === "close" || current === d.crown ? null : d.crown;
+          render();
+          document
+            .querySelector(`[data-crown="${current || was}"]`)
+            ?.focus({ preventScroll: true });
+          $("panel")?.scrollIntoView({ block: "start", behavior: "smooth" });
+          return;
+        } else if (b.id === "all") {
+          crops.forEach((c) => mine.add(c.name));
+          plants.forEach((p) => have.add(p.name));
+          save();
+        } else if (d.bulk) {
+          const w = crops
+            .flatMap((c) => c.crowns)
+            .find((x) => x.id === current);
+          usable(w).forEach((p) =>
+            d.bulk === "all" ? have.add(p.name) : have.delete(p.name),
+          );
+          save();
+        } else if (b.id === "clear") {
+          have.clear();
+          mine.clear();
+          save();
+        } else return;
+        const inPanel = $("panel")?.contains(b);
+        render();
+        const same = [
+          ...(inPanel && $("panel") ? $("panel") : document).querySelectorAll(
+            "button",
+          ),
+        ].find(
+          (x) =>
+            Object.keys(d).length &&
+            Object.entries(d).every(([k, v]) => x.dataset[k] === v),
+        );
+        if (same) same.focus({ preventScroll: true });
+      });
+      const tip = $("tip"),
+        hideTip = () => (tip.hidden = true);
+      function showTip(e) {
+        const t = e.target.closest?.("[data-tip]");
+        if (!t) return hideTip();
+        tip.textContent = t.dataset.tip;
+        tip.hidden = false;
+        const r = t.getBoundingClientRect(),
+          half = tip.offsetWidth / 2;
+        tip.style.left =
+          Math.min(
+            Math.max(r.left + r.width / 2, half + 6),
+            document.documentElement.clientWidth - half - 6,
+          ) + "px";
+        tip.style.top = r.top - 6 + "px";
+      }
+      ["pointerover", "focusin", "click"].forEach((n) =>
+        document.addEventListener(n, showTip),
+      );
+      document.addEventListener("focusout", hideTip);
+      addEventListener(
+        "scroll",
+        () => {
+          hideTip();
+          placeBack();
+        },
+        { passive: true },
+      );
+      $("q").addEventListener("input", render);
+      $("only").addEventListener("change", (e) => {
+        only = e.target.value;
+        $("q").value = "";
+        render();
+      });
+      init().catch(() => {
+        $("res").innerHTML =
+          `<div class="box">Không tải được dữ liệu trong ${BASE}. Hãy mở trang qua web server, không mở trực tiếp file.</div>`;
+      });
+    </script>
+  </body>
+</html>
